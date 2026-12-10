@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="remove-ai-feel — 让 DeepSeek 与 ChatGPT 说人话">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#111c31"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="0.5" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101a2c"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <circle cx="1090" cy="120" r="280" fill="url(#glow)"/>
+  <circle cx="120" cy="290" r="180" fill="url(#glow)" opacity="0.5"/>
+
+  <g font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">
+    <text x="80" y="132" font-size="66" font-weight="700" letter-spacing="-1" fill="url(#accent)">remove-ai-feel</text>
+    <text x="82" y="190" font-size="30" font-weight="600" fill="#e2e8f0">让 DeepSeek / ChatGPT 说人话</text>
+    <text x="82" y="232" font-size="19" fill="#94a3b8" letter-spacing="0.5">prompt packs · deterministic detector · outbound cleaner · rewrite once · eval</text>
+    <text x="82" y="286" font-size="16" fill="#64748b">TypeScript · zero runtime deps · Node.js ≥ 24 · MIT</text>
+  </g>
+
+  <g>
+    <rect x="800" y="72" width="400" height="176" rx="20" fill="url(#panel)" stroke="#1e293b" stroke-width="1.5"/>
+    <circle cx="826" cy="98" r="5" fill="#ef4444" opacity="0.8"/>
+    <circle cx="844" cy="98" r="5" fill="#f59e0b" opacity="0.8"/>
+    <circle cx="862" cy="98" r="5" fill="#22c55e" opacity="0.8"/>
+    <g font-family="'SF Mono', 'JetBrains Mono', Menlo, monospace" font-size="15">
+      <text x="824" y="136" fill="#7dd3fc">$ raf lint draft.txt</text>
+      <text x="824" y="164" fill="#f87171">[ai] 82</text>
+      <text x="878" y="164" fill="#94a3b8">不是…而是… / 总结腔</text>
+      <text x="824" y="194" fill="#7dd3fc">$ raf prompt --provider deepseek</text>
+      <text x="824" y="222" fill="#34d399">pack 0.1.0 · temperature 1.1</text>
+    </g>
+  </g>
+</svg>

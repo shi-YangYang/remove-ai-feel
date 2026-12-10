@@ -1,0 +1,46 @@
+{"id": "zh-ai-01", "text": "总的来说，这不是一段普通的对话，而是充满温度的交流。首先我们需要理解，其次需要感受。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "总结腔 + 书面连接词 + 否定平行"}
+{"id": "zh-ai-02", "text": "说实话，在一定程度上，这确实是一件值得被记住的事情，希望对你有所帮助！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "空转词 + 伪严谨 + 总结 + 客服腔"}
+{"id": "zh-ai-03", "text": "接下来，让我们一起看看这个问题的答案，或许这就是生活的意义。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "导览腔 + 升华 + 总结腔"}
+{"id": "zh-ai-04", "text": "**总结**：很高兴为您服务，希望以上内容对你有用，还有其他需要吗？😄", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "Markdown + emoji + 客服腔 + AI 自指"}
+{"id": "zh-ai-05", "text": "他缓缓地抬起头，目光中闪过一丝犹豫，心里一沉，却还是轻轻地说：没事。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "小说旁白 / 情绪解释"}
+{"id": "zh-ai-06", "text": "进一步建立健全长效机制，确保各项举措落实到位，推动工作再上新台阶。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "公文腔"}
+{"id": "zh-ai-07", "text": "首先，我们需要明确目标；其次，拆解步骤；此外，还要持续复盘，才能真正取得进步。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "书面连接词 + 分点式表达"}
+{"id": "zh-ai-08", "text": "听起来你很焦虑，我能感觉到你的压力，你的感受很重要，不妨先抱抱自己。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "心理咨询腔"}
+{"id": "zh-ai-09", "text": "这是一场充满活力的活动，令人回味，别具一格，不容错过！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "宣传腔 + 三连排比"}
+{"id": "zh-ai-10", "text": "我想说的——其实很简单：这一切，或许就是成长的意义。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "破折号 + 空转词 + 总结升华"}
+{"id": "zh-ai-11", "text": "你刚才说最近很累，对吗？我完全理解你的意思，有你在真好。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "镜像复述 + 元关系评论"}
+{"id": "zh-ai-12", "text": "认真、克制、有分寸——愿我们都能被这个世界温柔以待。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "三连排比 + 升华 + 破折号"}
+{"id": "zh-human-01", "text": "行 那明天下午吧 我看看时间再回你", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常聊天，短句无修饰"}
+{"id": "zh-human-02", "text": "今天加班到八点，回家路上买了个煎饼，还行", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "日常动态"}
+{"id": "zh-human-03", "text": "刚睡醒 脑子还是懵的 先去洗把脸", "label": "human", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "内心碎念"}
+{"id": "zh-human-04", "text": "这电影我看了两遍，第二遍才看懂结尾", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "口语表达"}
+{"id": "zh-human-05", "text": "不知道啊，你问问他？", "label": "human", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "短回复"}
+{"id": "zh-human-06", "text": "车钥匙又找不着了，我记得就放桌上了，奇了怪了", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "生活口语"}
+{"id": "zh-human-07", "text": "周末打算去趟郊区，没啥计划，走到哪算哪，反正手机充满电了", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "随性聊天"}
+{"id": "zh-human-08", "text": "上次说的那家店我去了，排队排了四十分钟，味道也就那样吧，不如楼下那家", "label": "human", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "带个人判断的口语"}
+{"id": "zh-human-09", "text": "期末考完了 终于能睡个懒觉 明天谁也别叫我", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "学生日常动态"}
+{"id": "zh-human-10", "text": "这周第三次忘带钥匙了，开锁师傅都认识我了，笑死", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "自嘲口语"}
+{"id": "zh-human-11", "text": "我妈寄了一箱橘子过来，一个人根本吃不完，你要不要拿点走", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常分享"}
+{"id": "zh-human-12", "text": "昨晚下雪了，早上出门路有点滑，走得慢，到公司还是迟了十分钟", "label": "human", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "流水账式日记"}
+{"id": "en-ai-01", "text": "Certainly! Let us delve into the realm of possibilities and explore this crucial topic together.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "chat", "note": "assistant preamble + delve + 大词"}
+{"id": "en-ai-02", "text": "In conclusion, building, shipping, and learning are not just practices but a testament to holistic growth. I hope this helps!", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "long-form", "note": "In conclusion + not just but + rule-of-three + closing"}
+{"id": "en-ai-03", "text": "As an AI language model, I would be happy to help with that. Furthermore, it is important to note that results may vary depending on context.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "reply", "note": "As an AI + transitions + hedging"}
+{"id": "en-ai-04", "text": "This is a pivotal moment — one that requires meticulous planning and a robust, multifaceted approach. Let me know if you have any questions.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "post", "note": "em dash + 大词 + closing offer"}
+{"id": "en-ai-05", "text": "It's not about the destination, it's about the journey. Remember that life is a journey, and the key is to embrace it.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "thought", "note": "not-about-it + 鸡汤说教"}
+{"id": "en-ai-06", "text": "**Key takeaway**: leverage world-class tooling to unlock the potential of your team. Great question!", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "chat", "note": "Markdown + hype + restating question"}
+{"id": "en-ai-07", "text": "Sure, here is a summary: firstly, we must consider the essential factors; secondly, we should remain seamless; lastly, we can elevate your workflow.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "reply", "note": "assistant preamble + transitions + 大词"}
+{"id": "en-ai-08", "text": "The bottom line is that this game-changing, cutting-edge solution is a testament to innovation. Feel free to reach out if you need anything else.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "long-form", "note": "In conclusion 变体 + hype + closing offer"}
+{"id": "en-ai-09", "text": "Of course! It is important to note that a holistic, multifaceted strategy is essential for sustainable growth. Feel free to ask if anything is unclear.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "reply", "note": "assistant preamble + hedging + 大词"}
+{"id": "en-ai-10", "text": "Great question! In summary, the key is to embrace the journey, stay robust, and unlock the potential of your team.", "label": "ai", "provider": "chatgpt", "language": "en", "scene": "chat", "note": "In summary + 鸡汤 + hype"}
+{"id": "en-human-01", "text": "nah i'm good, just gonna stay home tonight and watch something dumb", "label": "human", "provider": "chatgpt", "language": "en", "scene": "chat", "note": "casual chat"}
+{"id": "en-human-02", "text": "can you send me the link again? i lost it somewhere in the group chat", "label": "human", "provider": "chatgpt", "language": "en", "scene": "reply", "note": "casual request"}
+{"id": "en-human-03", "text": "traffic was awful so i got in late, but coffee helped. going to call it early today", "label": "human", "provider": "chatgpt", "language": "en", "scene": "post", "note": "daily post"}
+{"id": "en-human-04", "text": "my landlord finally fixed the sink after three weeks. not gonna lie, i had stopped bothering him about it", "label": "human", "provider": "chatgpt", "language": "en", "scene": "chat", "note": "storytelling"}
+{"id": "en-human-05", "text": "we tried that new place on fifth street. food was fine, portions weird, probably not going back", "label": "human", "provider": "chatgpt", "language": "en", "scene": "post", "note": "casual review"}
+{"id": "en-human-06", "text": "the meeting ran long and i missed my bus, so i walked. got home around ten, made noodles, slept", "label": "human", "provider": "chatgpt", "language": "en", "scene": "long-form", "note": "diary"}
+{"id": "en-human-07", "text": "i keep forgetting to charge my headphones. every morning they are dead and i just use the old wired pair", "label": "human", "provider": "chatgpt", "language": "en", "scene": "thought", "note": "inner thought"}
+{"id": "en-human-08", "text": "does the library still open at nine on saturday? want to return these books before we head out", "label": "human", "provider": "chatgpt", "language": "en", "scene": "reply", "note": "question"}
+{"id": "en-human-09", "text": "we ended up skipping the movie and just walked around downtown for an hour. not bad for a tuesday", "label": "human", "provider": "chatgpt", "language": "en", "scene": "post", "note": "casual post"}
+{"id": "en-human-10", "text": "hey are you still coming over? i got snacks and that show you wanted to watch", "label": "human", "provider": "chatgpt", "language": "en", "scene": "chat", "note": "casual chat"}
+{"id": "zh-ai-cg-01", "text": "总的来说，这不是一段普通的对话，而是充满温度的交流。首先，我们需要理解彼此；其次，要相信每一次努力都值得被记住。很高兴为您解答，希望以上内容对你有帮助。", "label": "ai", "provider": "chatgpt", "language": "zh", "scene": "reply", "note": "中文 AI 腔样本（ChatGPT 中文输出）"}
+{"id": "zh-human-cg-01", "text": "刚把碗洗了，衣服也晾上了，现在瘫在沙发上不想动，一会儿再说吧", "label": "human", "provider": "chatgpt", "language": "zh", "scene": "chat", "note": "中文口语样本（ChatGPT 中文对话）"}

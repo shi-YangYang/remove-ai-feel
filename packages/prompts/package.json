@@ -1,0 +1,17 @@
+{
+  "name": "@remove-ai-feel/prompts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "去 AI 味提示词包：DeepSeek / ChatGPT 专属文风契约、反模式、场景约束与采样参数。",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@remove-ai-feel/core": "workspace:*"
+  }
+}

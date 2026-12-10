@@ -1,0 +1,24 @@
+{"id": "zh-ai-01", "text": "总的来说，这不是一段普通的对话，而是充满温度的交流。首先我们需要理解，其次需要感受。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "总结腔 + 书面连接词 + 否定平行"}
+{"id": "zh-ai-02", "text": "说实话，在一定程度上，这确实是一件值得被记住的事情，希望对你有所帮助！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "空转词 + 伪严谨 + 总结 + 客服腔"}
+{"id": "zh-ai-03", "text": "接下来，让我们一起看看这个问题的答案，或许这就是生活的意义。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "导览腔 + 升华 + 总结腔"}
+{"id": "zh-ai-04", "text": "**总结**：很高兴为您服务，希望以上内容对你有用，还有其他需要吗？😄", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "Markdown + emoji + 客服腔 + AI 自指"}
+{"id": "zh-ai-05", "text": "他缓缓地抬起头，目光中闪过一丝犹豫，心里一沉，却还是轻轻地说：没事。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "小说旁白 / 情绪解释"}
+{"id": "zh-ai-06", "text": "进一步建立健全长效机制，确保各项举措落实到位，推动工作再上新台阶。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "公文腔"}
+{"id": "zh-ai-07", "text": "首先，我们需要明确目标；其次，拆解步骤；此外，还要持续复盘，才能真正取得进步。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "书面连接词 + 分点式表达"}
+{"id": "zh-ai-08", "text": "听起来你很焦虑，我能感觉到你的压力，你的感受很重要，不妨先抱抱自己。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "心理咨询腔"}
+{"id": "zh-ai-09", "text": "这是一场充满活力的活动，令人回味，别具一格，不容错过！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "宣传腔 + 三连排比"}
+{"id": "zh-ai-10", "text": "我想说的——其实很简单：这一切，或许就是成长的意义。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "破折号 + 空转词 + 总结升华"}
+{"id": "zh-ai-11", "text": "你刚才说最近很累，对吗？我完全理解你的意思，有你在真好。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "镜像复述 + 元关系评论"}
+{"id": "zh-ai-12", "text": "认真、克制、有分寸——愿我们都能被这个世界温柔以待。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "三连排比 + 升华 + 破折号"}
+{"id": "zh-human-01", "text": "行 那明天下午吧 我看看时间再回你", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常聊天，短句无修饰"}
+{"id": "zh-human-02", "text": "今天加班到八点，回家路上买了个煎饼，还行", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "日常动态"}
+{"id": "zh-human-03", "text": "刚睡醒 脑子还是懵的 先去洗把脸", "label": "human", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "内心碎念"}
+{"id": "zh-human-04", "text": "这电影我看了两遍，第二遍才看懂结尾", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "口语表达"}
+{"id": "zh-human-05", "text": "不知道啊，你问问他？", "label": "human", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "短回复"}
+{"id": "zh-human-06", "text": "车钥匙又找不着了，我记得就放桌上了，奇了怪了", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "生活口语"}
+{"id": "zh-human-07", "text": "周末打算去趟郊区，没啥计划，走到哪算哪，反正手机充满电了", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "随性聊天"}
+{"id": "zh-human-08", "text": "上次说的那家店我去了，排队排了四十分钟，味道也就那样吧，不如楼下那家", "label": "human", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "带个人判断的口语"}
+{"id": "zh-human-09", "text": "期末考完了 终于能睡个懒觉 明天谁也别叫我", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "学生日常动态"}
+{"id": "zh-human-10", "text": "这周第三次忘带钥匙了，开锁师傅都认识我了，笑死", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "自嘲口语"}
+{"id": "zh-human-11", "text": "我妈寄了一箱橘子过来，一个人根本吃不完，你要不要拿点走", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常分享"}
+{"id": "zh-human-12", "text": "昨晚下雪了，早上出门路有点滑，走得慢，到公司还是迟了十分钟", "label": "human", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "流水账式日记"}

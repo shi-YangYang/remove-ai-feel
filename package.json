@@ -1,0 +1,37 @@
+{
+  "name": "remove-ai-feel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "让 DeepSeek 与 ChatGPT 说人话：面向大模型输出的去 AI 味提示词包、检测、清洗与重写工具包。",
+  "license": "MIT",
+  "author": "小洋",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shi-YangYang/remove-ai-feel.git"
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=12.0.0"
+  },
+  "packageManager": "pnpm@12.17.0",
+  "scripts": {
+    "raf": "node --env-file-if-exists=.env packages/cli/src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm typecheck && pnpm format:check && pnpm test"
+  },
+  "devDependencies": {
+    "@remove-ai-feel/cli": "workspace:*",
+    "@remove-ai-feel/core": "workspace:*",
+    "@remove-ai-feel/prompts": "workspace:*",
+    "@remove-ai-feel/rewriter": "workspace:*",
+    "@types/node": "^24.19.4",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
