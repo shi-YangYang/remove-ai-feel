@@ -9,3 +9,9 @@ dist/
 !.env.example
 .vitest/
 test-results/
+
+# Local AI / agent governance documents (kept in working tree, not committed)
+/.ai/
+/AGENTS.md
+/constitution/
+/specs/
