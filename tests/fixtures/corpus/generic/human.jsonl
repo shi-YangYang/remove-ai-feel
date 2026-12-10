@@ -1,0 +1,30 @@
+{"id": "generic-human-001", "text": "行 那明天下午吧 我看看时间再回你", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 日常聊天，短句无修饰"}
+{"id": "generic-human-002", "text": "今天加班到八点，回家路上买了个煎饼，还行", "label": "human", "language": "zh", "scene": "post", "note": "generic human · from curated corpus · 日常动态"}
+{"id": "generic-human-003", "text": "刚睡醒 脑子还是懵的 先去洗把脸", "label": "human", "language": "zh", "scene": "thought", "note": "generic human · from curated corpus · 内心碎念"}
+{"id": "generic-human-004", "text": "这电影我看了两遍，第二遍才看懂结尾", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 口语表达"}
+{"id": "generic-human-005", "text": "不知道啊，你问问他？", "label": "human", "language": "zh", "scene": "reply", "note": "generic human · from curated corpus · 短回复"}
+{"id": "generic-human-006", "text": "车钥匙又找不着了，我记得就放桌上了，奇了怪了", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 生活口语"}
+{"id": "generic-human-007", "text": "周末打算去趟郊区，没啥计划，走到哪算哪，反正手机充满电了", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 随性聊天"}
+{"id": "generic-human-008", "text": "上次说的那家店我去了，排队排了四十分钟，味道也就那样吧，不如楼下那家", "label": "human", "language": "zh", "scene": "reply", "note": "generic human · from curated corpus · 带个人判断的口语"}
+{"id": "generic-human-009", "text": "期末考完了 终于能睡个懒觉 明天谁也别叫我", "label": "human", "language": "zh", "scene": "post", "note": "generic human · from curated corpus · 学生日常动态"}
+{"id": "generic-human-010", "text": "这周第三次忘带钥匙了，开锁师傅都认识我了，笑死", "label": "human", "language": "zh", "scene": "post", "note": "generic human · from curated corpus · 自嘲口语"}
+{"id": "generic-human-011", "text": "我妈寄了一箱橘子过来，一个人根本吃不完，你要不要拿点走", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 日常分享"}
+{"id": "generic-human-012", "text": "昨晚下雪了，早上出门路有点滑，走得慢，到公司还是迟了十分钟", "label": "human", "language": "zh", "scene": "long-form", "note": "generic human · from curated corpus · 流水账式日记"}
+{"id": "generic-human-013", "text": "你先吃吧 我这边还得一会儿 不用等我", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 日常聊天，短句"}
+{"id": "generic-human-014", "text": "楼下新开了家牛肉面，汤头还行，就是有点咸，下次得让老板少放点盐", "label": "human", "language": "zh", "scene": "post", "note": "generic human · from curated corpus · 探店动态，带个人判断"}
+{"id": "generic-human-015", "text": "也不知道这么做对不对，反正已经答应人家了，硬着头皮上吧", "label": "human", "language": "zh", "scene": "thought", "note": "generic human · from curated corpus · 内心碎念"}
+{"id": "generic-human-016", "text": "今天开会开到一半突然停电，整层楼的人都跑到走廊上聊天，平时不怎么说话的同事也聊起了孩子上学的事。等了二十来分钟才来电，回到工位反而觉得轻松了一点。", "label": "human", "language": "zh", "scene": "long-form", "note": "generic human · from curated corpus · 工作日记，流水账"}
+{"id": "generic-human-017", "text": "这个我还真没注意过，回头试试看，谢谢提醒", "label": "human", "language": "zh", "scene": "reply", "note": "generic human · from curated corpus · 评论回复"}
+{"id": "generic-human-018", "text": "这周太忙了 周末再约吧 我先睡了", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 日常聊天"}
+{"id": "generic-human-019", "text": "第一次自己包饺子，样子丑了点，味道居然还不错，朋友圈先吃", "label": "human", "language": "zh", "scene": "post", "note": "generic human · from curated corpus · 社媒动态，自嘲"}
+{"id": "generic-human-020", "text": "有时候会想，要是当初选了另一条路，现在会是什么样。想来想去也没个答案，还是先把眼前的事做完再说。", "label": "human", "language": "zh", "scene": "thought", "note": "generic human · from curated corpus · 个人随笔 / 内心想法"}
+{"id": "generic-human-021", "text": "王工，方案我改好了，放在共享盘的第三版文件夹里，你抽空看下，有问题我再调。", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 职场沟通"}
+{"id": "generic-human-022", "text": "因家中临时有事，明日需请假一天。手头工作已经交接给李萌，有紧急情况可以打我电话。", "label": "human", "language": "zh", "scene": "reply", "note": "generic human · from curated corpus · 正式书面语（请假说明）"}
+{"id": "generic-human-023", "text": "我也去看过那个展，人比想象中多，最里面那间展厅没什么意思，倒是门口的小摊挺好逛。", "label": "human", "language": "zh", "scene": "post", "note": "generic human · from curated corpus · 观展评论"}
+{"id": "generic-human-024", "text": "快递到了没 我看物流显示昨天就签收了", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 日常聊天"}
+{"id": "generic-human-025", "text": "冰箱里还剩半棵白菜，再不吃就该坏了，晚上随便炒个面算了。", "label": "human", "language": "zh", "scene": "thought", "note": "generic human · from curated corpus · 生活碎念"}
+{"id": "generic-human-026", "text": "父亲这辈子没出过远门。年轻时在镇上的砖厂做工，后来厂子关了，就在家种几亩地。他话很少，只是每年入冬前，都会把我房间的窗缝重新糊一遍。", "label": "human", "language": "zh", "scene": "long-form", "note": "generic human · from curated corpus · 个人随笔，克制的书面语"}
+{"id": "generic-human-027", "text": "今年的第一场雪。猫趴在窗台上看了一下午，我也看了一下午。", "label": "human", "language": "zh", "scene": "post", "note": "generic human · from curated corpus · 社媒动态"}
+{"id": "generic-human-028", "text": "哎哟这雨下的，鞋全湿了，食堂的饭也没抢上，绝了。", "label": "human", "language": "zh", "scene": "chat", "note": "generic human · from curated corpus · 口语吐槽"}
+{"id": "generic-human-029", "text": "同意一半吧。东西是好东西，但这个价格确实劝退，等打折再说了。", "label": "human", "language": "zh", "scene": "reply", "note": "generic human · from curated corpus · 评论回复，带立场"}
+{"id": "generic-human-030", "text": "周报：这周主要跟进 A 项目的测试问题，修了三个 bug，还有两个在等接口联调。下周计划把剩下的问题清完，然后开始准备上线材料。", "label": "human", "language": "zh", "scene": "long-form", "note": "generic human · from curated corpus · 职场周报"}

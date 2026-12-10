@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "remove-ai-feel 命令行：lint / clean / score / prompt / rewrite / eval / providers。",
+  "description": "remove-ai-feel 命令行：lint / clean / score / prompt / rewrite / eval / benchmark / providers。",
   "license": "MIT",
   "exports": {
     ".": {

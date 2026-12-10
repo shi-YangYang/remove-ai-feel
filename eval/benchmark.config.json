@@ -1,0 +1,42 @@
+{
+  "title": "remove-ai-feel detection benchmark",
+  "datasets": [
+    {
+      "id": "deepseek-zh",
+      "name": "DeepSeek 中文标注测试集",
+      "corpus": "../tests/fixtures/corpus/deepseek.jsonl",
+      "provider": "deepseek",
+      "gate": true,
+      "chart": "../docs/assets/eval-deepseek.svg",
+      "thresholds": {
+        "minAccuracy": 0.85,
+        "minRecall": 0.8,
+        "maxFalsePositiveRate": 0.2
+      }
+    },
+    {
+      "id": "deepseek-real",
+      "name": "DeepSeek 真实采样（AI） vs 通用人类文本",
+      "corpus": "../tests/fixtures/corpus/real/deepseek/deepseek-real-vs-generic-human.jsonl",
+      "provider": "deepseek",
+      "gate": true,
+      "chart": "../docs/assets/eval-deepseek-real.svg",
+      "thresholds": {
+        "minAccuracy": 0.55,
+        "minRecall": 0.2,
+        "maxFalsePositiveRate": 0.1
+      }
+    },
+    {
+      "id": "chatgpt-hc3",
+      "name": "HC3 中文外部测试集（ChatGPT 回答 vs human）",
+      "corpus": "../tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl",
+      "provider": "chatgpt",
+      "gate": false
+    }
+  ],
+  "outputs": {
+    "json": "../reports/benchmark.json",
+    "markdown": "../reports/benchmark.md"
+  }
+}

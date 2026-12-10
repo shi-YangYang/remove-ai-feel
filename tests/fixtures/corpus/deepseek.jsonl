@@ -22,3 +22,39 @@
 {"id": "zh-human-10", "text": "这周第三次忘带钥匙了，开锁师傅都认识我了，笑死", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "自嘲口语"}
 {"id": "zh-human-11", "text": "我妈寄了一箱橘子过来，一个人根本吃不完，你要不要拿点走", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常分享"}
 {"id": "zh-human-12", "text": "昨晚下雪了，早上出门路有点滑，走得慢，到公司还是迟了十分钟", "label": "human", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "流水账式日记"}
+{"id": "zh-ai-13", "text": "您好，关于订单退款的问题，建议您先在「我的订单」里提交申请，一般三个工作日内会处理。还有什么可以帮您的吗？随时找我，希望对你有所帮助！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "客服腔 + 售后答复"}
+{"id": "zh-ai-14", "text": "首先，明确你真正想解决的问题；其次，把目标拆成能立刻执行的小步骤；最后，定期复盘，根据反馈不断调整。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "书面连接词 + 建议口吻"}
+{"id": "zh-ai-15", "text": "清晨的菜市场是最有烟火气的地方，人间烟火，最抚凡人心。愿我们都能在平凡的日子里，找到属于自己的岁月静好。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "文艺升华腔"}
+{"id": "zh-ai-16", "text": "她站在窗边，心里一紧，目光中闪过一丝慌乱，却还是缓缓地转过身，轻轻地说：没什么。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "小说旁白 + 情绪解释"}
+{"id": "zh-ai-17", "text": "## 今日复盘\n- 早起成功，跑了两公里\n- 下午的效率比昨天高一点\n\n慢慢来，一切都会好起来的。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "Markdown 列表 + 鼓励结尾"}
+{"id": "zh-ai-18", "text": "听起来你最近压力很大，我能理解你的感受。先别急着否定自己，允许自己慢一点，一切都会好起来的。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "心理咨询腔 + 安慰套话"}
+{"id": "zh-ai-19", "text": "Sure，这个方案我可以帮你梳理一下，希望这些信息对你有帮助。Let me know if you need anything else，随时告诉我！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "中英混排 + 英文助手套话 + 客服腔"}
+{"id": "zh-ai-20", "text": "为深入贯彻落实年度工作部署，进一步加强部门协同，确保各项任务落实到位，现将有关事项通知如下，请认真抓好贯彻落实。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "公文腔"}
+{"id": "zh-ai-21", "text": "这次市集真的太棒了！充满活力的现场，别具一格的摊位，令人回味的一下午，大家千万不要错过！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "宣传腔 + 排比"}
+{"id": "zh-ai-22", "text": "接下来，让我们一起走进这座城市的老街，看看那些藏在巷子里的烟火日常，感受久违的慢节奏生活。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "post", "note": "导览腔 + 文艺腔"}
+{"id": "zh-ai-23", "text": "总的来说，这次旅行让我明白，真正的快乐不是去了多远的地方，而是心里有没有光。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "总结腔 + 否定平行"}
+{"id": "zh-ai-24", "text": "也许这就是成长的意义吧：学会接受不完美，然后继续往前走。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "总结腔 + 金句式独白"}
+{"id": "zh-ai-25", "text": "和你聊天真的很愉快，感觉我们之间有很多共同话题，有你在真好。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "元关系评论 + 假装亲近"}
+{"id": "zh-ai-26", "text": "下面我帮你梳理一下处理思路：第一，先确认合同条款；第二，保留好沟通记录；第三，必要时咨询专业人士。希望对你有帮助。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "导览腔 + 分点列举 + 客服腔"}
+{"id": "zh-ai-27", "text": "在快节奏的都市生活里，越来越多人开始关注睡眠质量。首先，固定的作息时间是最基础的一步；其次，睡前一小时尽量远离电子屏幕；此外，适度的运动也能帮助入睡；与此同时，保持卧室安静、温度适宜同样重要。总而言之，好的睡眠不是靠运气，而是长期习惯的积累。希望以上建议对你有帮助。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "书面连接词 + 否定平行 + 科普长文"}
+{"id": "zh-ai-28", "text": "我想说的其实很简单——认真生活，保持热爱，剩下的交给时间。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "破折号 + 金句腔"}
+{"id": "zh-ai-29", "text": "说实话，从某种程度上来说，这件事确实没有一个标准答案，关键还是看你更看重哪一方面。", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "空转词 + 伪严谨"}
+{"id": "zh-ai-30", "text": "抱抱你🤗 我懂你，别太难过了，明天又是新的一天！", "label": "ai", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "emoji + 假装亲近"}
+{"id": "zh-human-13", "text": "你先吃吧 我这边还得一会儿 不用等我", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常聊天，短句"}
+{"id": "zh-human-14", "text": "楼下新开了家牛肉面，汤头还行，就是有点咸，下次得让老板少放点盐", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "探店动态，带个人判断"}
+{"id": "zh-human-15", "text": "也不知道这么做对不对，反正已经答应人家了，硬着头皮上吧", "label": "human", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "内心碎念"}
+{"id": "zh-human-16", "text": "今天开会开到一半突然停电，整层楼的人都跑到走廊上聊天，平时不怎么说话的同事也聊起了孩子上学的事。等了二十来分钟才来电，回到工位反而觉得轻松了一点。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "工作日记，流水账"}
+{"id": "zh-human-17", "text": "这个我还真没注意过，回头试试看，谢谢提醒", "label": "human", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "评论回复"}
+{"id": "zh-human-18", "text": "这周太忙了 周末再约吧 我先睡了", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常聊天"}
+{"id": "zh-human-19", "text": "第一次自己包饺子，样子丑了点，味道居然还不错，朋友圈先吃", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "社媒动态，自嘲"}
+{"id": "zh-human-20", "text": "有时候会想，要是当初选了另一条路，现在会是什么样。想来想去也没个答案，还是先把眼前的事做完再说。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "个人随笔 / 内心想法"}
+{"id": "zh-human-21", "text": "王工，方案我改好了，放在共享盘的第三版文件夹里，你抽空看下，有问题我再调。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "职场沟通"}
+{"id": "zh-human-22", "text": "因家中临时有事，明日需请假一天。手头工作已经交接给李萌，有紧急情况可以打我电话。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "正式书面语（请假说明）"}
+{"id": "zh-human-23", "text": "我也去看过那个展，人比想象中多，最里面那间展厅没什么意思，倒是门口的小摊挺好逛。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "观展评论"}
+{"id": "zh-human-24", "text": "快递到了没 我看物流显示昨天就签收了", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "日常聊天"}
+{"id": "zh-human-25", "text": "冰箱里还剩半棵白菜，再不吃就该坏了，晚上随便炒个面算了。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "thought", "note": "生活碎念"}
+{"id": "zh-human-26", "text": "父亲这辈子没出过远门。年轻时在镇上的砖厂做工，后来厂子关了，就在家种几亩地。他话很少，只是每年入冬前，都会把我房间的窗缝重新糊一遍。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "个人随笔，克制的书面语"}
+{"id": "zh-human-27", "text": "今年的第一场雪。猫趴在窗台上看了一下午，我也看了一下午。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "post", "note": "社媒动态"}
+{"id": "zh-human-28", "text": "哎哟这雨下的，鞋全湿了，食堂的饭也没抢上，绝了。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "chat", "note": "口语吐槽"}
+{"id": "zh-human-29", "text": "同意一半吧。东西是好东西，但这个价格确实劝退，等打折再说了。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "reply", "note": "评论回复，带立场"}
+{"id": "zh-human-30", "text": "周报：这周主要跟进 A 项目的测试问题，修了三个 bug，还有两个在等接口联调。下周计划把剩下的问题清完，然后开始准备上线材料。", "label": "human", "provider": "deepseek", "language": "zh", "scene": "long-form", "note": "职场周报"}

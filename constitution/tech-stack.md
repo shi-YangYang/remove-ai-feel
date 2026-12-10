@@ -48,12 +48,22 @@ packages/
 └── cli/                      # @remove-ai-feel/cli：命令行入口
     └── src/
         ├── index.ts          # bin 入口（Node 直接运行 TS）
-        ├── cli.ts            # 参数解析、命令分发、退出码
-        ├── commands/         # lint / clean / score / prompt / rewrite / eval / providers
+        ├── cli.ts            # 命令分发、帮助 / 版本、退出码
+        ├── args.ts           # 参数解析与校验（node:util parseArgs）
+        ├── errors.ts         # CLI 错误到退出码的映射
+        ├── commands/         # lint / clean / score / prompt / rewrite / eval / benchmark / providers
+        ├── benchmark/        # 配置驱动评测：config / metrics / chart / report
         ├── io.ts             # stdin / 文件 / JSON 输出 / 语料读取
         └── __tests__/        # CLI 命令测试（进程内调用）
+eval/                         # benchmark 配置（benchmark.config.json）
+reports/                      # benchmark / 真实重写产物（JSON / Markdown / SVG 索引）
+scripts/                      # 真实采样 / 外部数据下载等一次性工具（不进 packages）
+examples/                     # 可运行示例（检测清洗 / 提示词预览 / 假客户端重写）
 tests/                        # 跨包集成测试与标注语料
-├── fixtures/corpus/          # 标注语料（JSONL，human / ai，按提供方分组）
+├── fixtures/corpus/          # 标注语料（JSONL；生成文本按提供方隔离，通用人类文本共用）
+│   ├── generic/              # 通用人类文本（与模型无关；human.jsonl 30 条）
+│   ├── real/deepseek/        # DeepSeek 专属：真实采样、重写输入、真实评测集与 REAL-DATA-NOTICE
+│   └── external/chatgpt/     # ChatGPT 专属：HC3 中文样本（human + ChatGPT 回答）与 HC3-NOTICE
 └── integration/              # 跨包集成测试（检测 + 提示词 + 管线串联）
 docs/                         # 架构、规则、提示词包、provider、评测、调研
 specs/                        # SDD 规格
@@ -70,6 +80,7 @@ constitution/                 # 项目使命、路线、技术栈
 - **中文优先、双语**：检测规则按语言拆分为 `detection`（zh/en），指标按语言切换口径；提示词包同时支持中文与英文请求。
 - **Node 原生 TS 运行**：源码只使用可擦除语法（禁用 enum / namespace / 参数属性），包 `exports` 指向 `src/index.ts`，CLI 由 Node 直接执行 TypeScript；发布 npm 包前再引入构建（见 `.ai/decisions/decision-001-tech-stack-and-monorepo.md`）。
 - **不引入另一个 LLM 做质检**：检测与评分是确定性代码；重写最多一次，避免成本与不确定性。
+- **评测可复现**：`pnpm benchmark` 按 `eval/benchmark.config.json` 批量评测并生成 `reports/` 与 `docs/assets/eval-deepseek*.svg`；产物确定性（无时间戳 / 随机数），同输入两次运行字节一致（decision-005）。
 
 ## 常用命令
 
@@ -81,6 +92,9 @@ pnpm test:watch           # Vitest watch
 pnpm format               # Prettier 格式化
 pnpm format:check         # Prettier 检查（CI 使用）
 pnpm check                # typecheck + format:check + test
+pnpm benchmark            # 配置驱动的一键评测：生成 reports/ 与 docs/assets/ 结果图
+pnpm sample:real --dry-run # 真实模型采样（需 DEEPSEEK_*/OPENAI_* 环境变量与可选归属头；dry-run 不联网）
+pnpm fetch:hc3            # 从 hf-mirror 下载 HC3 中文小样本并生成外部语料
 
 pnpm raf -- --help        # CLI 帮助（等价于 node packages/cli/src/index.ts）
 pnpm raf -- lint <file>   # 离线检测 AI 味（无参数时读 stdin）
@@ -113,7 +127,8 @@ pnpm raf -- rewrite --provider chatgpt --language en   # 从 stdin 读取
 ## 外部依赖与限制
 
 - 依赖仅来自 npm 公共 registry；运行时零三方依赖。
-- 真实模型 API 需要用户自己的密钥，会产生 token 费用；默认测试与 CLI 离线命令不调用网络。
+- 真实模型 API 需要用户自己的密钥，会产生 token 费用；默认测试与 CLI 离线命令不调用网络。真实采样可经 OpenCode Go / DSH 兼容端点（需归属头，通过 `--header` 传入），也可用于其他 OpenAI 兼容服务；OpenAI 官方 API 在本开发环境不可达。
+- 外部数据集通过 `hf-mirror.com` 获取（HuggingFace 直连在本环境不可达）；HC3 样本按 `HC3-NOTICE.md` 的逐子集许可证使用（medicine 源 CC BY-NC 4.0，open_qa 为 CC BY-SA 4.0）。
 - DeepSeek / ChatGPT 的 API 参数能力会随版本变化（thinking、temperature、reasoning_effort、verbosity 等），参数映射以 `docs/providers.md` 记录为准，调用前可 `--dry-run` 预览请求体。
 - 当前不产出构建产物：Node 24 直接运行 TypeScript 源码；发布 npm 需补构建（roadmap Phase 3）。
 - 当前无数据库、无持久化、无服务端部署。

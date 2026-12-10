@@ -602,7 +602,8 @@ describe('eval 命令', () => {
       groups: Array<{ provider: string; total: number; accuracy: number }>;
     };
     expect(data.passed).toBe(true);
-    expect(data.total).toBe(46);
+    // benchmark.jsonl = deepseek（60 条）+ chatgpt（22 条）并集；语料扩充后同步期望值。
+    expect(data.total).toBe(82);
     expect(data.accuracy).toBeGreaterThanOrEqual(0.8);
     expect(data.recall).toBeGreaterThanOrEqual(0.8);
     expect(data.falsePositiveRate).toBeLessThanOrEqual(0.2);
@@ -620,7 +621,7 @@ describe('eval 命令', () => {
       groups: Array<{ provider: string; total: number }>;
     };
     expect(data.provider).toBe('deepseek');
-    expect(data.total).toBe(24);
+    expect(data.total).toBe(60);
     expect(data.groups[0]?.provider).toBe('deepseek');
   });
 

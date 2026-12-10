@@ -12,9 +12,9 @@
 >   - `packages/core`：AI 腔检测、出站清洗、结构指标、文风评分与 lint（纯函数、零运行时依赖）。
 >   - `packages/prompts`：按提供方分目录的提示词包（`src/providers/deepseek/`、`src/providers/chatgpt/` 各自契约、反模式、场景约束与采样参数）。
 >   - `packages/rewriter`：DeepSeek / ChatGPT 客户端与「生成 → 清洗 → 检测 → 一次重写」管线。
->   - `packages/cli`：命令行 `lint / clean / score / prompt / rewrite / eval / providers`。
+>   - `packages/cli`：命令行 `lint / clean / score / prompt / rewrite / eval / benchmark / providers`。
 > - 共享契约：各包 `src/types.ts` 为冻结的公共类型来源，变更须先记录 Decision 并同步各包；不得由实施 Agent 擅自更改。
-> - 当前 Spec：`specs/spec-001-foundation/`；架构见 `docs/architecture.md`，提供方提示词差异见 `docs/prompt-packs.md`。
+> - 当前 Spec：`specs/spec-004-provider-data-separation/`（历史：spec-001 Foundation、spec-002 评测基准、spec-003 真实数据评测）；架构见 `docs/architecture.md`，提供方提示词差异见 `docs/prompt-packs.md`。
 > - 技术栈、目录职责、命令与构建取舍见 `constitution/tech-stack.md`。
 > - 专项规范：前端 `.ai/rules/frontend-design.md`（未来 Web 演练场 / 可视化时适用），后端 `.ai/rules/backend-design.md`（真实 API 客户端与管线时适用）。
 >

@@ -44,6 +44,27 @@ function truncateChars(text: string, maxChars: number): string {
   return `${chars.slice(0, Math.max(0, maxChars - 1)).join('')}…`;
 }
 
+/**
+ * 合并请求头：默认头先设置，自定义头按名称大小写不敏感地覆盖同名默认头。
+ *
+ * HTTP 头名大小写不敏感，因此以小写名作为合并键——否则 `Authorization` 与
+ * `authorization` 会同时发送；自定义头的原始大小写会保留，便于阅读与调试。
+ * 默认头为 `Content-Type` 与 `Authorization`；自定义头可覆盖它们（如 User-Agent），
+ * 但不会在未显式传入时消失。
+ */
+export function mergeRequestHeaders(
+  defaults: Readonly<Record<string, string>>,
+  custom?: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const merged = new Map<string, { name: string; value: string }>();
+  const set = (name: string, value: string): void => {
+    merged.set(name.toLowerCase(), { name, value });
+  };
+  for (const [name, value] of Object.entries(defaults)) set(name, value);
+  for (const [name, value] of Object.entries(custom ?? {})) set(name, value);
+  return Object.fromEntries([...merged.values()].map(({ name, value }) => [name, value]));
+}
+
 /** 读取响应体文本用于诊断；读取失败时返回空串。 */
 async function readResponseBody(response: Response): Promise<string> {
   try {
@@ -176,6 +197,14 @@ export function createOpenAICompatibleClient(
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const endpoint = `${baseUrl}/chat/completions`;
+  // 默认头先设置，自定义头最后合并（同名覆盖）；自定义头不参与日志 / 错误信息。
+  const requestHeaders = mergeRequestHeaders(
+    {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    options.headers,
+  );
 
   return {
     provider,
@@ -191,10 +220,7 @@ export function createOpenAICompatibleClient(
       try {
         response = await fetchImpl(endpoint, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
+          headers: requestHeaders,
           body: JSON.stringify(
             buildRequestBody(provider, model, request.system, request.user, request.parameters),
           ),

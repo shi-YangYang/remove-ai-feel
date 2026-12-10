@@ -60,14 +60,22 @@ packages/core        检测 / 清洗 / 结构指标 / 评分 / lint（纯函数�
 
 ### `@remove-ai-feel/cli`
 
-| 文件            | 职责                                                                     |
-| --------------- | ------------------------------------------------------------------------ |
-| `src/index.ts`  | bin 入口：`#!/usr/bin/env node`，调用 `runCli`                           |
-| `src/cli.ts`    | 参数解析、命令分发、帮助 / 版本、退出码                                  |
-| `src/commands/` | `lint` / `clean` / `score` / `prompt` / `rewrite` / `eval` / `providers` |
-| `src/io.ts`     | stdin / 多文件读取与失败隔离、JSONL 语料解析、输出格式化                 |
+| 文件             | 职责                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `src/index.ts`   | bin 入口：`#!/usr/bin/env node`，调用 `runCli`                                              |
+| `src/cli.ts`     | 参数解析、命令分发、帮助 / 版本、退出码                                                     |
+| `src/commands/`  | `lint` / `clean` / `score` / `prompt` / `rewrite` / `eval` / `benchmark` / `providers`      |
+| `src/benchmark/` | 配置驱动评测：配置校验与路径解析、指标聚合、手写 SVG 结果图、JSON / Markdown 产物（零依赖） |
+| `src/io.ts`      | stdin / 多文件读取与失败隔离、JSONL 语料解析、输出格式化                                    |
 
 CLI 只做 I/O 与参数校验，业务逻辑全部在包内；`runCli(argv, io)` 可在进程内测试，不依赖子进程。
+`benchmark` 模块只依赖 core 的 `detectAiFlavor` 与 CLI 自身 I/O，不改变 `eval` 命令与公共契约：
+
+- `benchmark/config.ts`：读取 `eval/benchmark.config.json`，严格校验并**以配置文件目录**解析相对路径；`datasets[].gate` 缺省 true，显式 false 为 report-only；
+- `benchmark/metrics.ts`：逐条检测后聚合五项指标、2×3 混淆矩阵、平均分、10 桶分数分布、按场景 / 语言分组与阈值判定，并在结果上标记 `gate` / `reportOnly`；
+- `benchmark/chart.ts`：纯字符串手写 SVG（深色主题 + 五项指标条 / 混淆矩阵热力块 / 分数分布直方图 + 生成命令脚注），文本 XML 转义、无时间戳与随机数，report-only 数据集在图上标注用途；
+- `benchmark/report.ts`：确定性 JSON / Markdown 报告与产物写盘（目录自动创建，写盘错误映射 exit 2）；总体 `passed` 只由 gate 数据集决定；
+- `commands/benchmark.ts`：读配置 → 读语料 → 评测 → 写产物 → 控制台摘要，退出码 0 / 1 / 2（report-only 不影响退出码）。
 
 ## 核心数据流
 
@@ -97,6 +105,22 @@ CLI 只做 I/O 与参数校验，业务逻辑全部在包内；`runCli(argv, io)
 
 `GenerateResult` 包含最终文本、原始文本、尝试次数、重写次数、issues、AI 腔结果、结构指标、提示词（含 packVersion）、模型与 usage，便于 CLI / 评测 / 上层应用观测。
 
+### 配置驱动评测（benchmark）
+
+```text
+eval/benchmark.config.json（title / datasets / outputs；dataset 含 gate? / chart? / thresholds?）
+  → benchmark/config.ts 严格校验，相对路径按配置文件目录解析（错误 exit 2，未写任何产物）
+  → 逐数据集读取 JSONL → io.parseCorpus 校验（错误 exit 2，不写 partial 产物）
+  → metrics.ts：逐条 detectAiFlavor（provider = 样本 provider ?? 数据集 provider）
+       → 五项指标 / 混淆矩阵 / 平均分 / 10 桶分布 / 场景与语言分组 / 阈值 PASS-FAIL
+       → 结果标记 gate / reportOnly（gate: false 仅报告，不参与总体判定与退出码）
+  → report.ts 写出确定性 reports/benchmark.json 与 reports/benchmark.md（仅 gate 数据集决定总体 passed）
+  → chart.ts 为配置了 chart 的数据集写出 docs/assets/*.svg（含 report-only 时标注用途）
+  → 控制台摘要；gate 全部达标 exit 0，存在 gate 未达标 exit 1（产物仍写出）
+```
+
+产物不含时间戳、随机数或运行环境绝对路径，同一输入两次运行字节一致；JSON / Markdown 同时保持 Prettier 可校验格式，便于作为 README 证据与回归基线提交仓库。当前配置包含：人工 DeepSeek 标注测试集、真实 DeepSeek 采样 vs 通用人类文本（gate true，回归基线）、HC3 中文外部交叉验证集（gate false，report-only，ChatGPT 语料独立）；README 只展示 DeepSeek 实测结果，对外部 HC3 与未实测的 ChatGPT 不作为质量结论。
+
 ## 契约与边界
 
 - **冻结契约**：`packages/core/src/types.ts`、`packages/prompts/src/types.ts`。跨包只能通过这些类型与各包 `src/index.ts` 的公共 API 交互；不得直接 import 其他包的内部文件。
@@ -110,13 +134,15 @@ CLI 只做 I/O 与参数校验，业务逻辑全部在包内；`runCli(argv, io)
 1. **新增提供方**：在 prompts 新增 `providers/<id>/` 并实现 `PromptPack`，在 `PROVIDER_IDS` / `PROMPT_PACKS` / 客户端工厂登记；core 增加对应画像（可选）与规则限定。
 2. **新增 AI 腔规则**：在 core 的 `rules-zh.ts` / `rules-en.ts` 增加规则（id、权重、正则、示例），补单测与语料样本；若阈值变化需同步 `STYLE_PROFILES` 与文档。
 3. **新增 CLI 命令**：在 `src/commands/` 增加命令模块并在 `cli.ts` 注册；业务逻辑下沉到包，命令层只做 I/O。
-4. **Web 演练场 / MCP / DSH 插件**：直接消费 rewriter 的管线与 core 的检测 API；路线见 `constitution/roadmap.md`。
+4. **新增评测数据集 / 结果图**：在 `eval/benchmark.config.json` 的 `datasets[]` 增加数据集（`corpus` / `provider`，可选 `chart` / `thresholds`），运行 `pnpm benchmark` 重新生成产物；无需改 benchmark 代码。详细格式见 [`docs/evaluation.md`](evaluation.md)。
+5. **Web 演练场 / MCP / DSH 插件**：直接消费 rewriter 的管线与 core 的检测 API；路线见 `constitution/roadmap.md`。
 
 ## 测试策略
 
-- 各 package 内单测覆盖公共 API 与边界（检测规则、清洗分支、指标计算、评分、lint、提示词差异、参数映射、管线重试、CLI 退出码）。
+- 各 package 内单测覆盖公共 API 与边界（检测规则、清洗分支、指标计算、评分、lint、提示词差异、参数映射、管线重试、CLI 退出码、benchmark 配置 / 指标 / 图表 / 报告）。
 - `tests/integration/` 覆盖跨包链路（生成 / 改写、CLI 进程内调用、语料评测准确率）。
 - `tests/fixtures/corpus/` 提供 human / ai 标注语料，作为检测质量的回归门槛。
+- `packages/cli/src/benchmark/` 的测试使用临时语料 + 临时配置 + 临时输出目录，断言指标、错误路径（exit 2 不写 partial 产物）、阈值失败（exit 1 仍写产物）、SVG 转义与两次运行字节一致；不写仓库内被跟踪产物（真实产物由 `pnpm benchmark` 生成）。
 - 所有测试不联网；模型客户端通过注入假 `fetchImpl` / 假 `LlmClient` 测试。
 - 质量门禁：`pnpm typecheck`、`pnpm format:check`、`pnpm test`；CI 见 `.github/workflows/ci.yml`。
 

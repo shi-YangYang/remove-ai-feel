@@ -72,6 +72,14 @@ export interface HttpClientOptions {
   model?: string;
   /** 注入的 fetch（测试用假 fetch，生产用全局 fetch）。 */
   fetchImpl?: typeof fetch;
+  /**
+   * 自定义请求头（spec-003 FR-1）：默认先设置 `Content-Type` / `Authorization`，
+   * 再按名称大小写不敏感地合并自定义头；同名时自定义值覆盖默认值（可覆盖 User-Agent、
+   * Authorization 等）。用于 OpenCode Go / DSH 等需要归属头的兼容端点。
+   *
+   * 安全：这里只放非密钥归属头；API 密钥仍走 `apiKey`，不要放进 headers。
+   */
+  headers?: Record<string, string>;
   /** 单次请求超时（毫秒），默认 30000。 */
   timeoutMs?: number;
   /** 环境变量来源，默认 process.env（测试可传入空对象验证默认值）。 */

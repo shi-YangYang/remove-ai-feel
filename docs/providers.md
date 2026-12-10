@@ -19,6 +19,46 @@
 - `.env` 已在 `.gitignore` 中；`.env.example` 提供模板，**禁止提交真实密钥**。
 - 密钥只用于请求头 `Authorization: Bearer <key>`，不打印、不写入错误信息、不进入 JSON 输出。
 
+## 自定义请求头
+
+部分 OpenAI 兼容端点在网关层要求额外的归属头（例如 OpenCode Go / DSH 需要 `x-opencode-session`、`x-deepseek-harness-session-id`、`User-Agent` 才能路由）。`HttpClientOptions` 提供可选 `headers` 字段：
+
+```ts
+import { createDeepSeekClient } from '@remove-ai-feel/rewriter';
+
+const client = createDeepSeekClient({
+  headers: {
+    'x-opencode-session': '<会话 uuid>',
+    'x-deepseek-harness-session-id': '<会话 uuid>',
+    'User-Agent': 'deepseek-harness/<version> (+https://github.com/deepseek-ai/deepseek-harness)',
+  },
+});
+```
+
+合并规则（spec-003 FR-1）：
+
+- 默认先设置 `Content-Type: application/json` 与 `Authorization: Bearer <key>`，再合并自定义头；
+- 头名大小写不敏感：自定义头可覆盖同名默认头（包括 `Authorization` / `Content-Type` / `User-Agent`），不会重复发送同名头；
+- 未传 `headers` 时行为与之前一致；自定义头不参与日志、错误信息、JSON 输出或语料。
+
+真实采样脚本通过重复的 `--header "名称: 值"` 传入归属头，值只进请求，不打印、不写盘（根 `package.json` 提供等价的 `pnpm sample:real` 脚本）：
+
+```bash
+DEEPSEEK_API_KEY=<本机环境变量> node scripts/sample-real.ts --provider deepseek --count 30 \
+  --output tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl \
+  --header "x-opencode-session: <uuid>" \
+  --header "x-deepseek-harness-session-id: <uuid>" \
+  --header "User-Agent: deepseek-harness/<version> (+https://github.com/deepseek-ai/deepseek-harness)"
+```
+
+`--dry-run` 只显示请求头**名称**，不显示值；`--header` 名称必须是合法 HTTP token，值不能为空或含换行（防请求头注入）。
+
+**安全注意**：
+
+- API 密钥仍走 `apiKey` / 环境变量，不要塞进 `headers`；`headers` 只放不敏感的归属信息；
+- 归属头 / 会话 id 可能被网关视作凭证，不要提交到仓库、不要贴在日志或 issue；
+- 自定义 `Authorization` 会覆盖默认 Bearer 鉴权，除非确有需要，否则不要覆盖。
+
 ## 参数映射
 
 ### DeepSeek

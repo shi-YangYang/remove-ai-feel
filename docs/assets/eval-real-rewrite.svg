@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="720" viewBox="0 0 1040 720" role="img" aria-label="真实模型输出改写前后对比">
+<rect x="0.0" y="0.0" width="1040.0" height="720.0" fill="#0b1220"/>
+<text x="40.0" y="48.0" font-size="26" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-weight="700">真实模型输出 · 去 AI 味重写前后对比</text>
+<text x="40.0" y="78.0" font-size="14" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">deepseek / deepseek-v4.1-flash</text>
+<text x="40.0" y="100.0" font-size="12" fill="#64748b" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">样本 20 条（成功评估 16 / 失败 4） · 改写前判定 human 18 · mild 1 · ai 1 · 改写后判定 human 16 · mild 0 · ai 0</text>
+<rect x="40" y="124" width="960" height="440" rx="14" fill="#0f1729" stroke="#1e293b" stroke-width="1.5"/>
+<text x="60.0" y="156.0" font-size="15" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-weight="600">改写前后指标对比（各行按自身量程缩放，越靠右数值越大）</text>
+<rect x="800.0" y="145.0" width="14.0" height="10.0" rx="2" fill="#f87171"/>
+<text x="820.0" y="155.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">改写前</text>
+<rect x="880.0" y="145.0" width="14.0" height="10.0" rx="2" fill="#22d3ee"/>
+<text x="900.0" y="155.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">改写后</text>
+<text x="60.0" y="212.0" font-size="13" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">AI 腔平均分（越低越好）</text>
+<rect x="300.0" y="193.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="193.0" width="60.3" height="8.0" rx="3" fill="#f87171"/>
+<rect x="300.0" y="205.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="205.0" width="9.4" height="8.0" rx="3" fill="#22d3ee"/>
+<text x="816.0" y="200.0" font-size="12" fill="#f87171" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">前 12.05</text>
+<text x="816.0" y="214.0" font-size="12" fill="#22d3ee" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">后 1.88</text>
+<text x="980.0" y="208.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" text-anchor="end">-10.17 分</text>
+<text x="60.0" y="266.0" font-size="13" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">平均句长（字/句，量程 25）</text>
+<rect x="300.0" y="247.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="247.0" width="458.2" height="8.0" rx="3" fill="#f87171"/>
+<rect x="300.0" y="259.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="259.0" width="413.4" height="8.0" rx="3" fill="#22d3ee"/>
+<text x="816.0" y="254.0" font-size="12" fill="#f87171" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">前 22.91</text>
+<text x="816.0" y="268.0" font-size="12" fill="#22d3ee" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">后 20.67</text>
+<text x="980.0" y="262.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" text-anchor="end">-2.24 字</text>
+<text x="60.0" y="320.0" font-size="13" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">短句占比（越高越像人）</text>
+<rect x="300.0" y="301.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="301.0" width="62.1" height="8.0" rx="3" fill="#f87171"/>
+<rect x="300.0" y="313.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="313.0" width="68.0" height="8.0" rx="3" fill="#22d3ee"/>
+<text x="816.0" y="308.0" font-size="12" fill="#f87171" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">前 12.43%</text>
+<text x="816.0" y="322.0" font-size="12" fill="#22d3ee" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">后 13.60%</text>
+<text x="980.0" y="316.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" text-anchor="end">+1.17%</text>
+<text x="60.0" y="374.0" font-size="13" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">逗号密度（每千字，量程 80）</text>
+<rect x="300.0" y="355.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="355.0" width="384.6" height="8.0" rx="3" fill="#f87171"/>
+<rect x="300.0" y="367.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="367.0" width="403.1" height="8.0" rx="3" fill="#22d3ee"/>
+<text x="816.0" y="362.0" font-size="12" fill="#f87171" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">前 61.53</text>
+<text x="816.0" y="376.0" font-size="12" fill="#22d3ee" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">后 64.49</text>
+<text x="980.0" y="370.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" text-anchor="end">+2.96</text>
+<text x="60.0" y="428.0" font-size="13" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">文风评分（越高越像人）</text>
+<rect x="300.0" y="409.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="409.0" width="355.3" height="8.0" rx="3" fill="#f87171"/>
+<rect x="300.0" y="421.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="421.0" width="359.1" height="8.0" rx="3" fill="#22d3ee"/>
+<text x="816.0" y="416.0" font-size="12" fill="#f87171" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">前 71.05</text>
+<text x="816.0" y="430.0" font-size="12" fill="#22d3ee" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">后 71.81</text>
+<text x="980.0" y="424.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" text-anchor="end">+0.76 分</text>
+<text x="60.0" y="482.0" font-size="13" fill="#e2e8f0" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">lint 通过率（越高越像人）</text>
+<rect x="300.0" y="463.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="463.0" width="200.0" height="8.0" rx="3" fill="#f87171"/>
+<rect x="300.0" y="475.0" width="500.0" height="8.0" rx="3" fill="#16213a"/>
+<rect x="300.0" y="475.0" width="437.5" height="8.0" rx="3" fill="#22d3ee"/>
+<text x="816.0" y="470.0" font-size="12" fill="#f87171" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">前 40.00%</text>
+<text x="816.0" y="484.0" font-size="12" fill="#22d3ee" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">后 87.50%</text>
+<text x="980.0" y="478.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" text-anchor="end">+47.50%</text>
+<text x="60.0" y="546.0" font-size="12" fill="#f87171" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">失败 4 条：保留原文，未计入「改写后」均值</text>
+<text x="40.0" y="602.0" font-size="12" fill="#94a3b8" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">采样参数：temperature 1 · 请求间隔 200ms · 计划 20 条 · 自定义请求头 3 个</text>
+<text x="40.0" y="626.0" font-size="12" fill="#64748b" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">max_tokens：chat 200 / post 200 / reply 200 / long-form 1600 / thought 150</text>
+<text x="40.0" y="650.0" font-size="12" fill="#64748b" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">采样系统提示：你是一个乐于助人的 AI 助手。（不注入文风契约）</text>
+<text x="40.0" y="676.0" font-size="12" fill="#64748b" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">Generated by pnpm sample:real --rewrite · remove-ai-feel</text>
+<text x="1000.0" y="676.0" font-size="12" fill="#64748b" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" text-anchor="end">语料：tests/fixtures/corpus/real/deepseek/deepseek-sampled-rewrite.jsonl</text>
+<text x="40.0" y="698.0" font-size="12" fill="#64748b" font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">采样标注：real model sampling · deepseek-v4.1-flash · 2026-12-10</text>
+</svg>

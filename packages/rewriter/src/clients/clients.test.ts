@@ -7,7 +7,11 @@
 import { describe, expect, it } from 'vitest';
 import { getPromptPack } from '@remove-ai-feel/prompts';
 import { LlmRequestError, LlmTimeoutError, ProviderConfigError } from '../config.ts';
-import { buildRequestBody, createOpenAICompatibleClient } from './openai-compatible.ts';
+import {
+  buildRequestBody,
+  createOpenAICompatibleClient,
+  mergeRequestHeaders,
+} from './openai-compatible.ts';
 import { createChatGPTClient } from './chatgpt.ts';
 import { createDeepSeekClient } from './deepseek.ts';
 import { createClient } from './index.ts';
@@ -92,6 +96,36 @@ describe('buildRequestBody', () => {
     expect(body.verbosity).toBe('low');
     expect(body.max_tokens).toBe(chatgptParameters.maxOutputTokens);
     expect(body).not.toHaveProperty('temperature');
+  });
+});
+
+describe('mergeRequestHeaders', () => {
+  it('默认头保留、自定义头追加，未传自定义头时行为不变', () => {
+    const defaults = { 'Content-Type': 'application/json', Authorization: 'Bearer sk-test-key' };
+    expect(mergeRequestHeaders(defaults)).toEqual(defaults);
+    expect(
+      mergeRequestHeaders(defaults, {
+        'x-opencode-session': 'session-abc',
+        'User-Agent': 'raf/1.0',
+      }),
+    ).toEqual({
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer sk-test-key',
+      'x-opencode-session': 'session-abc',
+      'User-Agent': 'raf/1.0',
+    });
+  });
+
+  it('同名头大小写不敏感覆盖，结果只保留一个头', () => {
+    const merged = mergeRequestHeaders(
+      { 'Content-Type': 'application/json', Authorization: 'Bearer sk-test-key' },
+      { authorization: 'Custom token', 'content-type': 'application/merge-patch+json' },
+    );
+    expect(merged).toEqual({
+      'content-type': 'application/merge-patch+json',
+      authorization: 'Custom token',
+    });
+    expect(Object.keys(merged).map((name) => name.toLowerCase())).toHaveLength(2);
   });
 });
 
@@ -277,5 +311,67 @@ describe('createOpenAICompatibleClient', () => {
     expect(() =>
       createOpenAICompatibleClient('deepseek', config, { apiKey: '  ', fetchImpl, env: {} }),
     ).toThrow(ProviderConfigError);
+  });
+
+  it('自定义 headers 合并进请求头，保留默认 Content-Type / Authorization', async () => {
+    const { fetchImpl, calls } = createFetchMock(() => jsonResponse({ choices: [] }));
+    const client = createDeepSeekClient(
+      optionsWith(fetchImpl, {
+        headers: {
+          'x-opencode-session': 'session-abc',
+          'x-deepseek-harness-session-id': 'harness-123',
+          'User-Agent': 'deepseek-harness/1.0',
+        },
+      }),
+    );
+    await client.complete(chatRequest('deepseek'));
+
+    const headers = calls[0]?.init.headers as Record<string, string>;
+    expect(headers['x-opencode-session']).toBe('session-abc');
+    expect(headers['x-deepseek-harness-session-id']).toBe('harness-123');
+    expect(headers['User-Agent']).toBe('deepseek-harness/1.0');
+    expect(headers['Content-Type']).toBe('application/json');
+    expect(headers.Authorization).toBe('Bearer sk-test-key');
+  });
+
+  it('自定义 headers 大小写不敏感覆盖默认头，且不重复发送同名头', async () => {
+    const { fetchImpl, calls } = createFetchMock(() => jsonResponse({ choices: [] }));
+    const client = createDeepSeekClient(
+      optionsWith(fetchImpl, {
+        headers: { authorization: 'Custom token', 'content-type': 'application/merge-patch+json' },
+      }),
+    );
+    await client.complete(chatRequest('deepseek'));
+
+    const headers = calls[0]?.init.headers as Record<string, string>;
+    const headerNames = Object.keys(headers).map((name) => name.toLowerCase());
+    expect(new Set(headerNames).size).toBe(headerNames.length);
+    expect(headers.authorization).toBe('Custom token');
+    expect(headers['content-type']).toBe('application/merge-patch+json');
+    expect(headers.Authorization).toBeUndefined();
+  });
+
+  it('自定义 headers 适用于 ChatGPT 客户端；请求错误信息不包含自定义头值', async () => {
+    const { fetchImpl, calls } = createFetchMock(() => jsonResponse({ choices: [] }));
+    const chatgpt = createChatGPTClient(
+      optionsWith(fetchImpl, { headers: { 'x-session-id': 'chatgpt-session' } }),
+    );
+    await chatgpt.complete(chatRequest('chatgpt'));
+    expect((calls[0]?.init.headers as Record<string, string>)['x-session-id']).toBe(
+      'chatgpt-session',
+    );
+
+    const failing = createFetchMock(() => Promise.reject(new Error('connection refused')));
+    const failingClient = createDeepSeekClient(
+      optionsWith(failing.fetchImpl, { headers: { 'x-session-id': 'header-secret-value' } }),
+    );
+    let error: unknown;
+    try {
+      await failingClient.complete(chatRequest('deepseek'));
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(LlmRequestError);
+    expect((error as Error).message).not.toContain('header-secret-value');
   });
 });

@@ -130,7 +130,7 @@ const result = await rewriteText({
 2. **确定性检测（零 token）**：中英 AI 腔规则 + 结构指标（句长、短句率、逗号密度、问句、重复开头、破折号 / 列表 / 加粗），支持引号内豁免、密度归一化与 0–100 分。
 3. **出站清洗**：去除 Markdown、emoji、旁白 / 动作、助手开场与收尾、客服套话、句末句号，不改变事实。
 4. **最多重写一次**：清洗后仍不满足场景 lint 时，把具体问题交给模型重写一次（`styleRetries`），仍不达标则返回最后一次结果，不无限循环。
-5. **评测**：标注 JSONL 语料输出混淆矩阵、准确率与目标对照，提示词包升级后可对比效果。
+5. **评测**：`pnpm benchmark` 批量运行标注 JSONL 语料，输出混淆矩阵、分组指标与确定性 SVG 结果图，提示词包升级后可对比效果。
 
 ## 提供方
 
@@ -141,31 +141,51 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 | 默认语言   | 中文（zh）                                                                                                                            | 英文（en）                                                                          |
 | 提示词重点 | 中文结构性 AI 腔、数值约束、去客服腔                                                                                                  | 英文助手套话、plain prose、无开场 / 收尾、句长变化                                  |
 | 采样参数   | `thinking: disabled`、分场景 `temperature`（chat 1.1 / post 1.0 / reply 0.95 / long-form 0.9 / thought 0.85）；不设 `top_p` / penalty | `reasoning_effort`（minimal）、`verbosity`（low）、`max_tokens`；不设 `temperature` |
-| 文风基线   | 基于真实 DeepSeek 输出实测：平均句长 23.8 字 → 目标 ≤18                                                                               | 初始目标，后续用真实语料标定                                                        |
 
 提示词细节见 [`docs/prompt-packs.md`](docs/prompt-packs.md)，模型配置见 [`docs/providers.md`](docs/providers.md)。
 
 ## 评测
 
-语料为 JSONL，每行一条：
+![DeepSeek 标注测试集上的检测基准结果](docs/assets/eval-deepseek.svg)
 
-```json
-{
-  "id": "zh-ai-001",
-  "text": "总的来说，这是一段充满温度的对话。",
-  "label": "ai",
-  "provider": "deepseek",
-  "language": "zh",
-  "scene": "chat"
-}
-```
+在 60 条 DeepSeek 中文标注测试集（30 条 AI / 30 条 human）上的结果，由 `pnpm benchmark` 生成：
+
+| 指标                | 结果                                  |
+| ------------------- | ------------------------------------- |
+| 准确率              | 100%                                  |
+| 精确率              | 100%                                  |
+| AI 检出率（recall） | 100%                                  |
+| human 误报率（FPR） | 0%                                    |
+| F1                  | 100%                                  |
+| 平均分              | AI 74.23 / human 1.67                 |
+| AI 样本             | 30 条检出（24 条 `ai` + 6 条 `mild`） |
+| human 样本          | 30 条判为 human，0 误报               |
 
 ```bash
-pnpm raf -- eval tests/fixtures/corpus/benchmark.jsonl --provider deepseek
-pnpm raf -- eval tests/fixtures/corpus/chatgpt.jsonl --provider chatgpt --json
+pnpm benchmark   # 重新生成 reports/benchmark.json、reports/benchmark.md 与上方结果图
 ```
 
-输出检测准确率、AI / human 平均分与混淆矩阵；准确率低于 `--min-accuracy`（默认 `0.8`）时退出码 1。详见 [`docs/evaluation.md`](docs/evaluation.md)。
+该语料是人工构造的规则覆盖标注测试集，不是真实模型流量的采样：以上数字衡量的是与语料标注的一致程度，不代表对任意文本的泛化能力。按场景 / 语言的分组指标、阈值与语料格式见 [`reports/benchmark.md`](reports/benchmark.md) 与 [`docs/evaluation.md`](docs/evaluation.md)。本结果仅覆盖 DeepSeek 测试集。
+
+### 真实模型检查
+
+![真实 DeepSeek 输出：改写前后对比](docs/assets/eval-real-rewrite.svg)
+
+为验证非人工构造的真实输出，用普通助手提示（不注入文风契约）从 `deepseek-v4.1-flash` 采样 20 条回答，并逐条运行 `rewriteText`：
+
+| 指标             | 改写前  | 改写后  |
+| ---------------- | ------- | ------- |
+| AI 腔平均分      | 12.05   | 1.88    |
+| 场景 lint 通过率 | 40.00%  | 87.50%  |
+| 平均句长         | 22.9 字 | 20.7 字 |
+
+20 条中 16 条改写成功；4 条模型返回空文本，作为失败样本如实记录（不替换、不隐藏）。另在 30 条真实输出 vs 30 条通用人类文本上做检测检查：模型输出 7/30 被标记、人类回答 0/30 被误标——规则检测器偏保守，并不是「判断作者身份」的分类器。详见 [`reports/real-rewrite.md`](reports/real-rewrite.md) 与 [`reports/benchmark.md`](reports/benchmark.md)。
+
+单份语料的快速检查仍可使用：
+
+```bash
+pnpm raf -- eval <corpus.jsonl> --provider deepseek
+```
 
 ## API
 
