@@ -1,0 +1,18 @@
+{
+  "name": "@remove-ai-feel/rewriter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "去 AI 味重写管线：生成前提示词 + 生成后清洗/检测 + 不达标一次重写 + DeepSeek/ChatGPT 客户端。",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@remove-ai-feel/core": "workspace:*",
+    "@remove-ai-feel/prompts": "workspace:*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@remove-ai-feel/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "去 AI 味核心引擎：AI 腔检测、出站清洗、结构指标、文风评分与 lint。",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  }
+}

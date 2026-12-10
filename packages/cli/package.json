@@ -1,0 +1,22 @@
+{
+  "name": "@remove-ai-feel/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "remove-ai-feel 命令行：lint / clean / score / prompt / rewrite / eval / benchmark / providers。",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "bin": {
+    "remove-ai-feel": "./src/index.ts"
+  },
+  "dependencies": {
+    "@remove-ai-feel/core": "workspace:*",
+    "@remove-ai-feel/prompts": "workspace:*",
+    "@remove-ai-feel/rewriter": "workspace:*"
+  }
+}

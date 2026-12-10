@@ -1,0 +1,703 @@
+{
+  "schemaVersion": 2,
+  "source": {
+    "corpus": "tests/fixtures/corpus/real/deepseek/deepseek-sampled-rewrite.jsonl",
+    "provider": "deepseek",
+    "model": "deepseek-v4.1-flash",
+    "note": "real model sampling · deepseek-v4.1-flash · 2026-12-10",
+    "packVersion": "0.1.0",
+    "sampleCount": 20,
+    "evaluatedCount": 16,
+    "failedCount": 4,
+    "samplingParameters": {
+      "requestedCount": 20,
+      "temperature": 1,
+      "maxTokensByScene": {
+        "chat": 200,
+        "post": 200,
+        "reply": 200,
+        "long-form": 1600,
+        "thought": 150
+      },
+      "systemPrompt": "你是一个乐于助人的 AI 助手。",
+      "delayMs": 200,
+      "headers": ["x-opencode-session", "x-deepseek-harness-session-id", "User-Agent"],
+      "note": "历史报告重建（未重新调用模型）：按采样计划常量与重建命令补录 --delay-ms / --header 名称"
+    }
+  },
+  "summary": {
+    "before": {
+      "sampleCount": 20,
+      "evaluatedCount": 20,
+      "failedCount": 0,
+      "avgAiScore": 12.05,
+      "verdictCounts": { "human": 18, "mild": 1, "ai": 1 },
+      "avgSentenceLength": 22.91,
+      "avgShortSentenceRatio": 0.1243,
+      "avgCommasPerKilo": 61.53,
+      "avgStyleScore": 71.05,
+      "lintPassRate": 0.4,
+      "lintPassedCount": 8
+    },
+    "after": {
+      "sampleCount": 20,
+      "evaluatedCount": 16,
+      "failedCount": 4,
+      "avgAiScore": 1.88,
+      "verdictCounts": { "human": 16, "mild": 0, "ai": 0 },
+      "avgSentenceLength": 20.67,
+      "avgShortSentenceRatio": 0.136,
+      "avgCommasPerKilo": 64.49,
+      "avgStyleScore": 71.81,
+      "lintPassRate": 0.875,
+      "lintPassedCount": 14,
+      "avgAttempts": 1.19,
+      "avgStyleRetries": 0.19,
+      "retriedCount": 3,
+      "changedCount": 16,
+      "cleanedCount": 16
+    },
+    "delta": {
+      "avgAiScore": -10.17,
+      "avgSentenceLength": -2.24,
+      "avgShortSentenceRatio": 0.0117,
+      "avgCommasPerKilo": 2.96,
+      "avgStyleScore": 0.76,
+      "lintPassRate": 0.475
+    }
+  },
+  "samples": [
+    {
+      "id": "real-deepseek-chat-01",
+      "scene": "chat",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 14.67,
+        "shortSentenceRatio": 0.3333,
+        "commasPerKilo": 22.73,
+        "styleScore": 100,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 39,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 76.92,
+        "styleScore": 48,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-post-01",
+      "scene": "post",
+      "before": {
+        "aiScore": 30,
+        "verdict": "mild",
+        "avgSentenceLength": 8,
+        "shortSentenceRatio": 0.5,
+        "commasPerKilo": 0,
+        "styleScore": 94,
+        "lintPassed": false,
+        "lintErrorCount": 1,
+        "lintErrorCodes": ["format_decor"]
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 13,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 0,
+        "styleScore": 79,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-reply-01",
+      "scene": "reply",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 21.33,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 62.5,
+        "styleScore": 72,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 15,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 133.33,
+        "styleScore": 66,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-long-form-01",
+      "scene": "long-form",
+      "before": {
+        "aiScore": 12,
+        "verdict": "human",
+        "avgSentenceLength": 26.75,
+        "shortSentenceRatio": 0.0278,
+        "commasPerKilo": 65.42,
+        "styleScore": 71,
+        "lintPassed": false,
+        "lintErrorCount": 8,
+        "lintErrorCodes": [
+          "too_long",
+          "too_many_commas",
+          "written_connector",
+          "summary",
+          "negation_parallel",
+          "format_decor",
+          "repeated_opening",
+          "too_many_questions"
+        ]
+      },
+      "after": null,
+      "changed": false,
+      "attempts": 0,
+      "styleRetries": 0,
+      "cleaned": false,
+      "packVersion": "",
+      "failed": true,
+      "error": "改写结果为空文本"
+    },
+    {
+      "id": "real-deepseek-thought-01",
+      "scene": "thought",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 46,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 86.96,
+        "styleScore": 46,
+        "lintPassed": false,
+        "lintErrorCount": 1,
+        "lintErrorCodes": ["too_many_commas"]
+      },
+      "after": null,
+      "changed": false,
+      "attempts": 0,
+      "styleRetries": 0,
+      "cleaned": false,
+      "packVersion": "",
+      "failed": true,
+      "error": "改写结果为空文本"
+    },
+    {
+      "id": "real-deepseek-chat-02",
+      "scene": "chat",
+      "before": {
+        "aiScore": 15,
+        "verdict": "human",
+        "avgSentenceLength": 36.5,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 54.79,
+        "styleScore": 49,
+        "lintPassed": false,
+        "lintErrorCount": 1,
+        "lintErrorCodes": ["format_decor"]
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 51,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 58.82,
+        "styleScore": 49,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-post-02",
+      "scene": "post",
+      "before": {
+        "aiScore": 60,
+        "verdict": "ai",
+        "avgSentenceLength": 13.5,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 74.07,
+        "styleScore": 78,
+        "lintPassed": false,
+        "lintErrorCount": 2,
+        "lintErrorCodes": ["ai_flavor", "format_decor"]
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 20,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 0,
+        "styleScore": 75,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-reply-02",
+      "scene": "reply",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 12,
+        "shortSentenceRatio": 0.5,
+        "commasPerKilo": 41.67,
+        "styleScore": 100,
+        "lintPassed": false,
+        "lintErrorCount": 1,
+        "lintErrorCodes": ["too_many_questions"]
+      },
+      "after": null,
+      "changed": false,
+      "attempts": 0,
+      "styleRetries": 0,
+      "cleaned": false,
+      "packVersion": "",
+      "failed": true,
+      "error": "改写结果为空文本"
+    },
+    {
+      "id": "real-deepseek-long-form-02",
+      "scene": "long-form",
+      "before": {
+        "aiScore": 5,
+        "verdict": "human",
+        "avgSentenceLength": 20.19,
+        "shortSentenceRatio": 0.125,
+        "commasPerKilo": 66.05,
+        "styleScore": 92,
+        "lintPassed": false,
+        "lintErrorCount": 5,
+        "lintErrorCodes": [
+          "too_long",
+          "too_many_commas",
+          "summary",
+          "format_decor",
+          "repeated_opening"
+        ]
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 7,
+        "shortSentenceRatio": 0.5,
+        "commasPerKilo": 71.43,
+        "styleScore": 94,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 2,
+      "styleRetries": 1,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-thought-02",
+      "scene": "thought",
+      "before": {
+        "aiScore": 25,
+        "verdict": "human",
+        "avgSentenceLength": 36,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 27.78,
+        "styleScore": 39,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 16,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 0,
+        "styleScore": 79,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-chat-03",
+      "scene": "chat",
+      "before": {
+        "aiScore": 25,
+        "verdict": "human",
+        "avgSentenceLength": 14,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 107.14,
+        "styleScore": 72,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 25,
+        "verdict": "human",
+        "avgSentenceLength": 12.5,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 120,
+        "styleScore": 69,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-post-03",
+      "scene": "post",
+      "before": {
+        "aiScore": 26,
+        "verdict": "human",
+        "avgSentenceLength": 17.5,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 100,
+        "styleScore": 73,
+        "lintPassed": false,
+        "lintErrorCount": 2,
+        "lintErrorCodes": ["too_many_commas", "format_decor"]
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 29,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 103.45,
+        "styleScore": 50,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-reply-03",
+      "scene": "reply",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 6.67,
+        "shortSentenceRatio": 0.6667,
+        "commasPerKilo": 0,
+        "styleScore": 100,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 4,
+        "shortSentenceRatio": 1,
+        "commasPerKilo": 125,
+        "styleScore": 83,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-long-form-03",
+      "scene": "long-form",
+      "before": {
+        "aiScore": 8,
+        "verdict": "human",
+        "avgSentenceLength": 30.48,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 69.26,
+        "styleScore": 50,
+        "lintPassed": false,
+        "lintErrorCount": 5,
+        "lintErrorCodes": [
+          "too_long",
+          "too_many_commas",
+          "written_connector",
+          "format_decor",
+          "repeated_opening"
+        ]
+      },
+      "after": {
+        "aiScore": 3,
+        "verdict": "human",
+        "avgSentenceLength": 17.24,
+        "shortSentenceRatio": 0.0294,
+        "commasPerKilo": 61.43,
+        "styleScore": 83,
+        "lintPassed": false,
+        "lintErrorCount": 1,
+        "lintErrorCodes": ["too_many_commas"]
+      },
+      "changed": true,
+      "attempts": 2,
+      "styleRetries": 1,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-thought-03",
+      "scene": "thought",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 32,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 62.5,
+        "styleScore": 51,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 21,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 95.24,
+        "styleScore": 68,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-chat-04",
+      "scene": "chat",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 14.67,
+        "shortSentenceRatio": 0.3333,
+        "commasPerKilo": 95.24,
+        "styleScore": 95,
+        "lintPassed": false,
+        "lintErrorCount": 1,
+        "lintErrorCodes": ["too_many_questions"]
+      },
+      "after": null,
+      "changed": false,
+      "attempts": 0,
+      "styleRetries": 0,
+      "cleaned": false,
+      "packVersion": "",
+      "failed": true,
+      "error": "改写结果为空文本"
+    },
+    {
+      "id": "real-deepseek-post-04",
+      "scene": "post",
+      "before": {
+        "aiScore": 28,
+        "verdict": "human",
+        "avgSentenceLength": 24,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 72.92,
+        "styleScore": 61,
+        "lintPassed": false,
+        "lintErrorCount": 2,
+        "lintErrorCodes": ["too_many_commas", "format_decor"]
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 46,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 0,
+        "styleScore": 49,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-reply-04",
+      "scene": "reply",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 23,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 86.96,
+        "styleScore": 66,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 8.5,
+        "shortSentenceRatio": 0.5,
+        "commasPerKilo": 117.65,
+        "styleScore": 84,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-long-form-04",
+      "scene": "long-form",
+      "before": {
+        "aiScore": 7,
+        "verdict": "human",
+        "avgSentenceLength": 31.97,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 65.69,
+        "styleScore": 55,
+        "lintPassed": false,
+        "lintErrorCount": 6,
+        "lintErrorCodes": [
+          "too_long",
+          "too_many_commas",
+          "written_connector",
+          "negation_parallel",
+          "format_decor",
+          "repeated_opening"
+        ]
+      },
+      "after": {
+        "aiScore": 2,
+        "verdict": "human",
+        "avgSentenceLength": 15.44,
+        "shortSentenceRatio": 0.1471,
+        "commasPerKilo": 68.57,
+        "styleScore": 94,
+        "lintPassed": false,
+        "lintErrorCount": 1,
+        "lintErrorCodes": ["too_many_commas"]
+      },
+      "changed": true,
+      "attempts": 2,
+      "styleRetries": 1,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    },
+    {
+      "id": "real-deepseek-thought-04",
+      "scene": "thought",
+      "before": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 29,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 68.97,
+        "styleScore": 57,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "after": {
+        "aiScore": 0,
+        "verdict": "human",
+        "avgSentenceLength": 16,
+        "shortSentenceRatio": 0,
+        "commasPerKilo": 0,
+        "styleScore": 79,
+        "lintPassed": true,
+        "lintErrorCount": 0,
+        "lintErrorCodes": []
+      },
+      "changed": true,
+      "attempts": 1,
+      "styleRetries": 0,
+      "cleaned": true,
+      "packVersion": "0.1.0",
+      "failed": false
+    }
+  ]
+}

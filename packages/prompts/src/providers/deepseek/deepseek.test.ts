@@ -1,0 +1,283 @@
+/**
+ * DeepSeek 提示词包测试：元信息、契约、反模式、参数、生成与改写提示词。
+ */
+
+import { describe, expect, it } from 'vitest';
+import type { LintIssue } from '@remove-ai-feel/core';
+import { STYLE_SCENE_ORDER } from '../../shared/scenes.ts';
+import { deepseekPromptPack } from './index.ts';
+import { getDeepSeekAntiPatterns } from './anti-patterns.ts';
+import { getDeepSeekContract } from './contract.ts';
+import { DEEPSEEK_TEMPERATURE_BY_SCENE, deepseekParametersFor } from './parameters.ts';
+
+/** 按 Unicode 码点计数，避免中文被算成两个字符。 */
+function charLength(text: string): number {
+  return [...text].length;
+}
+
+describe('DeepSeek 包元信息', () => {
+  it('provider / 版本 / 默认语言 / 支持语言', () => {
+    expect(deepseekPromptPack.meta.provider).toBe('deepseek');
+    expect(deepseekPromptPack.meta.version).toBe('0.1.0');
+    expect(deepseekPromptPack.meta.defaultLanguage).toBe('zh');
+    expect(deepseekPromptPack.meta.languages).toEqual(['zh', 'en']);
+    expect(deepseekPromptPack.meta.label).toContain('DeepSeek');
+    expect(deepseekPromptPack.meta.description.length).toBeGreaterThan(10);
+  });
+});
+
+describe('DeepSeek 常驻契约', () => {
+  it('中文契约不超过 700 字并覆盖关键约束', () => {
+    const contract = getDeepSeekContract('zh');
+    expect(charLength(contract)).toBeLessThanOrEqual(700);
+    for (const keyword of [
+      '说人话',
+      '短句',
+      '不总结',
+      '客服腔',
+      '心理咨询腔',
+      '事实',
+      '3–22 字',
+      '8 字',
+      '逗号',
+      '不加「。」',
+    ]) {
+      expect(contract).toContain(keyword);
+    }
+  });
+
+  it('英文契约保留「中文 AI 腔症状同样成立」的说明与数值约束', () => {
+    const contract = getDeepSeekContract('en');
+    expect(charLength(contract)).toBeLessThanOrEqual(1600);
+    expect(contract).toContain('Chinese AI-flavor symptoms');
+    expect(contract).toContain('3-22 words');
+    expect(contract).toContain('customer-service tone');
+  });
+
+  it('中英契约内容不同', () => {
+    expect(getDeepSeekContract('zh')).not.toBe(getDeepSeekContract('en'));
+  });
+});
+
+describe('DeepSeek 反模式', () => {
+  it('中文覆盖 DeepSeek 结构型 AI 腔类别', () => {
+    const labels = getDeepSeekAntiPatterns('zh')
+      .map((pattern) => pattern.label)
+      .join('|');
+    for (const label of [
+      '小说 / 爽文腔',
+      '总结升华',
+      '客服腔',
+      '心理咨询腔',
+      '元关系评论',
+      '镜像复述',
+      '书面腔',
+      '格式装饰',
+      '公文 / 宣传腔',
+    ]) {
+      expect(labels).toContain(label);
+    }
+  });
+
+  it('英文版是等价类别，且不混入 ChatGPT 的英文套话词表', () => {
+    const patterns = getDeepSeekAntiPatterns('en');
+    const labels = patterns.map((pattern) => pattern.label).join('|');
+    for (const label of [
+      'Novel / web-fiction voice',
+      'Summary and uplift',
+      'Customer-service tone',
+      'Therapist voice',
+    ]) {
+      expect(labels).toContain(label);
+    }
+    const serialized = JSON.stringify(patterns);
+    expect(serialized).not.toContain('delve');
+    expect(serialized).not.toContain('tapestry');
+  });
+
+  it('id 稳定且中英一一对应', () => {
+    const zh = getDeepSeekAntiPatterns('zh');
+    const ids = zh.map((pattern) => pattern.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(getDeepSeekAntiPatterns('en').map((pattern) => pattern.id));
+  });
+});
+
+describe('DeepSeek 采样参数', () => {
+  it('thinking 关闭且 temperature 按场景取值', () => {
+    expect(DEEPSEEK_TEMPERATURE_BY_SCENE).toEqual({
+      chat: 1.1,
+      post: 1.0,
+      reply: 0.95,
+      'long-form': 0.9,
+      thought: 0.85,
+    });
+    for (const scene of STYLE_SCENE_ORDER) {
+      const parameters = deepseekParametersFor(scene);
+      expect(parameters.temperature).toBe(DEEPSEEK_TEMPERATURE_BY_SCENE[scene]);
+      expect(parameters.thinking).toBe('disabled');
+      expect(parameters.maxOutputTokens).toBeGreaterThan(0);
+    }
+  });
+
+  it('不设置 top_p / penalty，并在 notes 说明原因', () => {
+    const parameters = deepseekParametersFor('chat');
+    expect('top_p' in parameters).toBe(false);
+    expect('frequency_penalty' in parameters).toBe(false);
+    expect('presence_penalty' in parameters).toBe(false);
+    const notes = parameters.notes.join('\n');
+    expect(notes).toContain('top_p');
+    expect(notes).toContain('penalty');
+    expect(notes).toContain('thinking');
+  });
+
+  it('长文输出 token 上限明显更大', () => {
+    const longForm = deepseekParametersFor('long-form').maxOutputTokens ?? 0;
+    const chat = deepseekParametersFor('chat').maxOutputTokens ?? 0;
+    expect(longForm).toBeGreaterThan(chat);
+  });
+});
+
+describe('DeepSeek 生成提示词', () => {
+  it('system 含身份、场景、契约、规则、反模式与输出格式', () => {
+    const { system } = deepseekPromptPack.build({ scene: 'chat', language: 'zh' });
+    for (const keyword of [
+      '这段文字的作者',
+      '写作场景',
+      '对话',
+      '常驻文风契约',
+      '这次怎么写的规则',
+      '反模式清单',
+      '输出格式',
+    ]) {
+      expect(system).toContain(keyword);
+    }
+  });
+
+  it('五种场景都生成可执行规则与数值目标', () => {
+    for (const scene of STYLE_SCENE_ORDER) {
+      const { system } = deepseekPromptPack.build({ scene, language: 'zh' });
+      expect(system).toContain('目标：');
+      expect(system).toContain('不超过');
+      expect(system).toContain('不要');
+    }
+  });
+
+  it('long-form 明确允许分段与句号、禁止分点与总结', () => {
+    const { system } = deepseekPromptPack.build({ scene: 'long-form', language: 'zh' });
+    expect(system).toContain('长文是唯一例外');
+    expect(system).toContain('允许分段和句末句号');
+    expect(system).toContain('不要分点');
+    expect(system).toContain('不要总结段');
+  });
+
+  it('user 注入话题 / 人设 / 受众 / 样句 / 额外要求', () => {
+    const { user } = deepseekPromptPack.build({
+      scene: 'chat',
+      language: 'zh',
+      topic: '回应朋友约饭',
+      persona: '话少的程序员',
+      audience: '老朋友',
+      sampleLines: ['行，我看看', '有点累，改天'],
+      extraInstructions: '别用「呀」结尾',
+    });
+    expect(user).toContain('回应朋友约饭');
+    expect(user).toContain('话少的程序员');
+    expect(user).toContain('老朋友');
+    expect(user).toContain('「行，我看看」');
+    expect(user).toContain('「有点累，改天」');
+    expect(user).toContain('别用「呀」结尾');
+  });
+
+  it('constraints 覆盖反映到数值目标', () => {
+    const { system } = deepseekPromptPack.build({
+      scene: 'chat',
+      language: 'zh',
+      constraints: { maxChars: 30, maxSentences: 2 },
+    });
+    expect(system).toContain('不超过 30 字');
+    expect(system).toContain('最多 2 句');
+  });
+
+  it('语言切换后契约与场景规则换成英文', () => {
+    const { system, user } = deepseekPromptPack.build({
+      scene: 'chat',
+      language: 'en',
+      topic: 'reply to a friend',
+    });
+    expect(system).toContain('Standing style contract');
+    expect(system).toContain('[Scene] Chat');
+    expect(system).toContain('Output format: only the text itself');
+    expect(system).not.toContain('常驻文风契约');
+    expect(user).toContain('[What to write]');
+  });
+});
+
+describe('DeepSeek 改写提示词', () => {
+  const issues: LintIssue[] = [
+    { code: 'max_chars', severity: 'error', message: '超过字数上限' },
+    { code: 'ai_score', severity: 'error', message: 'AI 腔分数过高' },
+  ];
+
+  it('user 含待改写文本、问题清单、只改事实要求与话题', () => {
+    const { system, user } = deepseekPromptPack.buildRewrite({
+      scene: 'chat',
+      language: 'zh',
+      failedText: '总的来说，今天真是充实的一天。',
+      issues,
+      attempt: 2,
+      topic: '回应朋友约饭',
+    });
+    expect(system).toContain('第 2 次尝试');
+    expect(system).toContain('改写要求');
+    expect(user).toContain('总的来说，今天真是充实的一天。');
+    expect(user).toContain('第 1 轮未通过：超过字数上限（max_chars）');
+    expect(user).toContain('第 1 轮未通过：AI 腔分数过高（ai_score）');
+    expect(user).toContain('只改表达，不改事实');
+    expect(user).toContain('回应朋友约饭');
+    expect(user).toContain('直接输出改写后的文字');
+  });
+
+  it('英文改写提示用 Round 标签与英文要求', () => {
+    const { user } = deepseekPromptPack.buildRewrite({
+      scene: 'reply',
+      language: 'en',
+      failedText: 'Certainly! Here is my answer.',
+      issues,
+      attempt: 2,
+    });
+    expect(user).toContain('Certainly! Here is my answer.');
+    expect(user).toContain('Round 1 check failed: 超过字数上限 [max_chars]');
+    expect(user).toContain('Change the wording only');
+  });
+
+  it('问题过多时最多列 8 条且 error 优先', () => {
+    const many: LintIssue[] = Array.from({ length: 10 }, (_, index) => ({
+      code: `issue_${index}`,
+      severity: index === 9 ? ('error' as const) : ('warn' as const),
+      message: `问题 ${index}`,
+    }));
+    const { user } = deepseekPromptPack.buildRewrite({
+      scene: 'chat',
+      language: 'zh',
+      failedText: '待改写文本',
+      issues: many,
+      attempt: 2,
+    });
+    expect(user.match(/轮未通过：/g)?.length).toBe(8);
+    expect(user).toContain('问题 9');
+    expect(user).not.toContain('问题 8');
+  });
+
+  it('attempt 影响轮次标注', () => {
+    const { user } = deepseekPromptPack.buildRewrite({
+      scene: 'chat',
+      language: 'zh',
+      failedText: '待改写文本',
+      issues,
+      attempt: 3,
+    });
+    expect(user).toContain('第 3 次尝试');
+    expect(user).toContain('第 2 轮未通过');
+  });
+});
