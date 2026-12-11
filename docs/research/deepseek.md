@@ -86,7 +86,24 @@
 
 说明：以上是 agent-town 特定角色扮演场景的数据，本项目通用场景的句长 / 逗号分布可能不同（长文场景允许更长句子）；目标值作为初始画像，Phase 2 用真实语料按 p90 重新标定。表中「改造前」数字与 `STYLE_PROFILES.deepseek.baseline` / `decision-002` 一致（23.8 / 0.5% / 88 / 1.1% / 0.135）；agent-town 早期调研口径记录的 4.5% / 0.1388 属旧口径，本项目不采用。
 
-## 六、参考链接
+## 六、英文实测基线（2026-12-11）
+
+- 样本：`tests/fixtures/corpus/real/deepseek/deepseek-en-sampled.jsonl`，32 条 DeepSeek 英文真实输出，覆盖 chat / post / reply / long-form / thought 五场景。
+- 模型 / 日期：`deepseek-v4.1-flash` / 2026-12-11；使用普通助手系统提示、不注入本项目去 AI 味契约，采集模型默认风格。
+- 指标（写入 `STYLE_PROFILES.deepseek.englishBaseline`，口径见 `docs/evaluation.md`）：
+
+| 指标              | 实测值            | 通用英文目标 |
+| ----------------- | ----------------- | ------------ |
+| 平均句长          | 7.99875 词        | ≤22 词       |
+| 短句占比（≤5 词） | 35.603125%        | ≥10%         |
+| 逗号密度          | 68.0903125/千词   | ≤80/千词     |
+| 问句率            | 1.5625%           | ≥2%          |
+| 语气词密度        | 0（英文不适用）   | —            |
+| 角色两两相似度    | 0（未测量，占位） | <0.11        |
+
+- 解读与限制：英文平均句长 8.0 词明显短于通用目标 22 词、短句率 35.6% 远高于 10%，说明 DeepSeek 英文默认输出以短句 / 碎片为主；该分布与中文目标不可直接比较。`englishBaseline` **只记录**实测值，不参与 `styleScore` / 检测阈值；`roleSimilarity = 0` 是未测量占位，不代表真实相似度。样本为普通助手提示下的默认输出，不代表注入契约后的改写效果；Phase 2 用更大英文语料按 p90 复核。
+
+## 七、参考链接
 
 - DeepSeek 模型与价格（V4.1-Flash-1017 / deepseek-flash）：<https://api-docs.deepseek.com/quick_start/pricing>
 - DeepSeek temperature 建议：<https://api-docs.deepseek.com/quick_start/parameter_settings>
@@ -95,7 +112,7 @@
 - DeepSeek-R1 官方 README（温度 0.5–0.7、无 system prompt）：<https://github.com/deepseek-ai/DeepSeek-R1>
 - 上述 DSH / 角色扮演项目链接见第二节表格。
 
-## 七、局限
+## 八、局限
 
 - 本次未做真实 A/B 生成实验；本项目通过 `pnpm raf -- eval` 与假客户端测试验证，真实效果待 Phase 2 用 API 实测。
 - agent-town 的人设「标准话术」不是真实聊天语料，目标基线偏理想化；以方向与相对改善为准。

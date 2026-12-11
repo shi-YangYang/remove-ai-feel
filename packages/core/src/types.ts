@@ -231,8 +231,13 @@ export interface StyleProfile {
   targets: StyleTargets;
   /** 英文文本目标。 */
   englishTargets: StyleTargets;
-  /** 实测基线；尚未标定时为 null。 */
+  /** 中文实测基线；尚未标定时为 null。 */
   baseline: StyleBaseline | null;
+  /**
+   * 英文实测基线；null 表示已确认待标定，缺省表示尚未提供。
+   * 只记录真实采样指标，不参与 styleScore / 检测阈值（需单独决策后才使用）。
+   */
+  englishBaseline?: StyleBaseline | null;
   /** 画像说明（写入文档与评测输出）。 */
   notes: readonly string[];
 }
@@ -275,7 +280,10 @@ export interface LintIssue {
 
 /** 单条文本 lint 选项。 */
 export interface SpeechLintOptions {
-  /** 最大可见字数（超过即 error）。 */
+  /**
+   * 最大长度：中文按可见字符数、英文按拉丁词数（mixed 按可见字符数），超过即 error。
+   * 与提示词的数值目标使用同一语言单位。
+   */
   maxChars: number;
   /** 最大逗号数（默认 2）。 */
   maxCommas?: number;

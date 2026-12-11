@@ -147,6 +147,12 @@ export interface GenerateOptions {
 export interface RewriteTextOptions extends GenerateOptions {
   /** 待改写文本（必填）。 */
   text: string;
+  /**
+   * 输入 AI 腔分数 ≤ 2 且 lint 无问题时跳过模型调用、原样返回（默认 true）。
+   *
+   * 用于避免把本来就干净的文本改出新 AI 腔；显式传 false 时强制改写。
+   */
+  skipIfClean?: boolean;
 }
 
 /** 管线结果：文本 + 完整可观测元数据（decision-004）。 */

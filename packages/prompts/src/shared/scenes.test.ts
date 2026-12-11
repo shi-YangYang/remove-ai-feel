@@ -9,6 +9,7 @@ import {
   LINT_MAX_COMMAS_RATIO,
   LONG_FORM_AI_SCORE_LIMIT,
   SCENE_DEFAULTS,
+  SCENE_DEFAULTS_EN,
   STYLE_SCENE_ORDER,
   getSceneDescription,
   getSceneLabel,
@@ -62,6 +63,32 @@ describe('SCENE_DEFAULTS', () => {
   });
 });
 
+describe('SCENE_DEFAULTS_EN', () => {
+  it('英文场景默认值按词单位且覆盖五种场景', () => {
+    expect(Object.keys(SCENE_DEFAULTS_EN)).toEqual([...STYLE_SCENE_ORDER]);
+    expect(SCENE_DEFAULTS_EN.chat).toMatchObject({
+      maxChars: 40,
+      maxSentences: 3,
+      maxCommas: 2,
+      noMarkdown: true,
+    });
+    expect(SCENE_DEFAULTS_EN.post).toMatchObject({ maxChars: 50, maxSentences: 2, maxCommas: 2 });
+    expect(SCENE_DEFAULTS_EN.reply).toMatchObject({ maxChars: 50, maxSentences: 2, maxCommas: 2 });
+    expect(SCENE_DEFAULTS_EN['long-form']).toMatchObject({
+      maxChars: 400,
+      maxSentences: 12,
+      maxCommas: 6,
+      minSentences: 3,
+      noMarkdown: false,
+    });
+    expect(SCENE_DEFAULTS_EN.thought).toMatchObject({
+      maxChars: 40,
+      maxSentences: 1,
+      maxCommas: 1,
+    });
+  });
+});
+
 describe('resolveConstraints', () => {
   it('无覆盖时返回场景默认值', () => {
     expect(resolveConstraints('chat')).toEqual({
@@ -107,6 +134,31 @@ describe('resolveConstraints', () => {
     expect(resolved.maxQuestions).toBe(0);
   });
 
+  it('英文使用英文场景表（词单位）', () => {
+    expect(resolveConstraints('chat', undefined, 'en')).toEqual({
+      maxChars: 40,
+      maxSentences: 3,
+      maxCommas: 2,
+      noMarkdown: true,
+      maxQuestions: 1,
+    });
+    expect(resolveConstraints('long-form', undefined, 'en')).toMatchObject({
+      maxChars: 400,
+      maxSentences: 12,
+      maxCommas: 6,
+      minSentences: 3,
+      maxQuestions: 2,
+      noMarkdown: false,
+    });
+  });
+
+  it('英文覆盖值优先于英文默认值', () => {
+    const resolved = resolveConstraints('chat', { maxChars: 25, maxSentences: 2 }, 'en');
+    expect(resolved.maxChars).toBe(25);
+    expect(resolved.maxSentences).toBe(2);
+    expect(resolved.maxCommas).toBe(2);
+  });
+
   it('显式问句上限覆盖场景默认', () => {
     expect(resolveConstraints('chat', { maxQuestions: 0 }).maxQuestions).toBe(0);
     expect(resolveConstraints('thought', { maxQuestions: 2 }).maxQuestions).toBe(2);
@@ -139,6 +191,26 @@ describe('resolveLintLimits', () => {
 
   it('allowQuestions false 时问句上限归零', () => {
     expect(resolveLintLimits('chat', { allowQuestions: false }).maxQuestions).toBe(0);
+  });
+
+  it('英文 lint 上限使用英文表（词单位）', () => {
+    expect(resolveLintLimits('chat', undefined, 'en')).toEqual({
+      maxChars: 60,
+      maxCommas: 4,
+      maxQuestions: 1,
+      aiScoreLimit: 60,
+    });
+    expect(resolveLintLimits('long-form', undefined, 'en')).toEqual({
+      maxChars: 600,
+      maxCommas: 12,
+      maxQuestions: 2,
+      aiScoreLimit: 70,
+    });
+  });
+
+  it('缺省 language 时仍走中文上限', () => {
+    expect(resolveLintLimits('chat').maxChars).toBe(90);
+    expect(resolveLintLimits('chat', undefined, 'zh').maxChars).toBe(90);
   });
 
   it('内心念头场景给出收紧后的上限', () => {

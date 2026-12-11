@@ -334,6 +334,18 @@ describe('loadBenchmarkConfig', () => {
       ),
     ).toBe(true);
     expect(real?.chart?.endsWith('docs/assets/eval-deepseek-real.svg')).toBe(true);
+
+    const large = byId.get('deepseek-real-large');
+    expect(large?.provider).toBe('deepseek');
+    expect(large?.gate).toBe(false);
+    expect(large?.chart).toBeUndefined();
+    expect(large?.thresholds).toBeUndefined();
+    expect(
+      large?.corpus.endsWith(
+        'tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl',
+      ),
+    ).toBe(true);
+
     const external = byId.get('chatgpt-hc3');
     expect(external?.gate).toBe(false);
     expect(external?.chart).toBeUndefined();

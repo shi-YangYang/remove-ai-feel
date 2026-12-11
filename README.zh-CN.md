@@ -146,40 +146,49 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 
 ## 评测
 
-![DeepSeek 标注测试集上的检测基准结果](docs/assets/eval-deepseek.svg)
+目标是**去 AI 味改写**，不是判断文本作者身份。检测器只作为 AI 腔表面特征的自查工具保留。
 
-在 60 条 DeepSeek 中文标注测试集（30 条 AI / 30 条 human）上的结果，由 `pnpm benchmark` 生成：
+### 真实文本改写检查（C-ReD）
 
-| 指标                | 结果                                  |
-| ------------------- | ------------------------------------- |
-| 准确率              | 100%                                  |
-| 精确率              | 100%                                  |
-| AI 检出率（recall） | 100%                                  |
-| human 误报率（FPR） | 0%                                    |
-| F1                  | 100%                                  |
-| 平均分              | AI 74.23 / human 1.67                 |
-| AI 样本             | 30 条检出（24 条 `ai` + 6 条 `mild`） |
-| human 样本          | 30 条判为 human，0 误报               |
+输入为开源中文基准 [C-ReD](https://github.com/HeraldofLight/C-ReD)（ACL 2026 Findings）中 50 条 DeepSeek-V3 文本，覆盖作文、新闻、影评、论文、问答五个领域（各 10 条），并配有同题人类回答。对已经像人的文本（AI 腔分数 ≤ 2 且无 lint 问题）直接跳过，只改写有 AI 腔的文本；改写后若长度低于原文 75% 或字符 bigram 重合低于 30%，再执行一次保真修复。
+
+| 指标               |  全部 50 条 | 有 AI 腔子集（17） | 人类同题参考 |
+| ------------------ | ----------: | -----------------: | -----------: |
+| AI 腔平均分        | 2.48 → 1.64 |    **7.18 → 4.41** |            — |
+| 下降 / 原样 / 变差 | 10 / 38 / 2 |         10 / 7 / 0 |            — |
+| 平均句长（字）     | 35.4 → 31.9 |                  — |         41.7 |
+| 短句占比           | 0.6% → 1.7% |                  — |         1.6% |
+| 长度保留率         |       94.6% |                89% |            — |
+| 字符 bigram 重合率 |       82.2% |                60% |            — |
+
+50 条中 26 条本来已经干净、直接跳过（零模型调用）；7 条改写触发保真修复。2 条变差的是短新闻，AI 分反而升了 2–3 分；不是所有文本都适合盲目改写。
+
+加上 `--fallback-model deepseek-v4-pro` 后，同一批有 AI 腔子集从 7.18 降到 **1.12**（16/17 下降、0 变差），但内容保留降到长度 85%、bigram 39%，10 条改写低于保真阈值。fallback 是「质量换成本 / 细节」的取舍，不是免费提升。
+
+C-ReD 没有显式许可证，因此原始文本**不随仓库分发**；以上是本地评测的聚合结果。方法与引用见 [`docs/research/cred-rewrite-eval.md`](docs/research/cred-rewrite-eval.md)。
+
+### 辅助：规则覆盖检测
+
+规则检测器是文风自查工具，不是通用 AIGC 检测器。在 60 条人工标注 DeepSeek 语料上，它按构造达到 100%：
+
+![人工标注 DeepSeek 测试集检测结果](docs/assets/eval-deepseek.svg)
+
+| 指标       | 结果                                |
+| ---------- | ----------------------------------- |
+| 准确率     | 100%                                |
+| 精确率     | 100%                                |
+| AI 检出率  | 100%                                |
+| 人类误报率 | 0%                                  |
+| F1         | 100%                                |
+| 平均分     | AI 74.23 / human 1.67               |
+| AI 样本    | 30 条全部检出（24 `ai` + 6 `mild`） |
+| 人类样本   | 30 条全部判为 human，0 误报         |
 
 ```bash
-pnpm benchmark   # 重新生成 reports/benchmark.json、reports/benchmark.md 与上方结果图
+pnpm benchmark   # 重新生成 reports/benchmark.json、reports/benchmark.md 与上图
 ```
 
-该语料是人工构造的规则覆盖标注测试集，不是真实模型流量的采样：以上数字衡量的是与语料标注的一致程度，不代表对任意文本的泛化能力。按场景 / 语言的分组指标、阈值与语料格式见 [`reports/benchmark.md`](reports/benchmark.md) 与 [`docs/evaluation.md`](docs/evaluation.md)。本结果仅覆盖 DeepSeek 测试集。
-
-### 真实模型检查
-
-![真实 DeepSeek 输出：改写前后对比](docs/assets/eval-real-rewrite.svg)
-
-为验证非人工构造的真实输出，用普通助手提示（不注入文风契约）从 `deepseek-v4.1-flash` 采样 20 条回答，并逐条运行 `rewriteText`：
-
-| 指标             | 改写前  | 改写后  |
-| ---------------- | ------- | ------- |
-| AI 腔平均分      | 12.05   | 1.88    |
-| 场景 lint 通过率 | 40.00%  | 87.50%  |
-| 平均句长         | 22.9 字 | 20.7 字 |
-
-20 条中 16 条改写成功；4 条模型返回空文本，作为失败样本如实记录（不替换、不隐藏）。另在 30 条真实输出 vs 30 条通用人类文本上做检测检查：模型输出 7/30 被标记、人类回答 0/30 被误标——规则检测器偏保守，并不是「判断作者身份」的分类器。详见 [`reports/real-rewrite.md`](reports/real-rewrite.md) 与 [`reports/benchmark.md`](reports/benchmark.md)。
+该语料是规则覆盖测试集，不是真实模型流量。把它放到 C-ReD 的 10,982 条 DeepSeek-V3 文本上，同样规则只检出 1 条 AI（0.009%），人类误报 28/10,997（0.25%）：它不具备通用 AIGC 检测能力。完整指标与语料格式见 [`reports/benchmark.md`](reports/benchmark.md) 与 [`docs/evaluation.md`](docs/evaluation.md)。
 
 单份语料的快速检查仍可使用：
 

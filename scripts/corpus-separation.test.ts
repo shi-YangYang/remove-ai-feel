@@ -126,6 +126,59 @@ describe('DeepSeek 专属目录（real/deepseek/）', () => {
   });
 });
 
+describe('DeepSeek 大样本目录（real/deepseek/，spec-005）', () => {
+  it('100 条独立采样全为 DeepSeek ai；大样本评测集为 100 ai + 30 generic human，无 GPT 混入', async () => {
+    const sampled = await readJsonl(
+      'tests/fixtures/corpus/real/deepseek/deepseek-sampled-large.jsonl',
+    );
+    const benchmark = await readJsonl(
+      'tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl',
+    );
+
+    expect(sampled).toHaveLength(100);
+    expect(sampled.every((row) => row.provider === 'deepseek')).toBe(true);
+    expect(sampled.every((row) => row.label === 'ai')).toBe(true);
+    expect(new Set(sampled.map((row) => row.id)).size).toBe(100);
+    // 五场景各 20 条，note 含模型 / 日期。
+    const scenes = new Map<string, number>();
+    for (const row of sampled) {
+      const scene = String(row.scene);
+      scenes.set(scene, (scenes.get(scene) ?? 0) + 1);
+    }
+    expect([...scenes.values()]).toEqual([20, 20, 20, 20, 20]);
+    expect(sampled.every((row) => String(row.note).includes('deepseek-v4.1-flash'))).toBe(true);
+    expect(sampled.every((row) => String(row.note).includes('2026-12-10'))).toBe(true);
+
+    const ai = benchmark.filter((row) => row.label === 'ai');
+    const human = benchmark.filter((row) => row.label === 'human');
+    expect(benchmark).toHaveLength(130);
+    expect(ai).toHaveLength(100);
+    expect(human).toHaveLength(30);
+    expect(benchmark.every((row) => row.provider === 'deepseek')).toBe(true);
+    expect(new Set(benchmark.map((row) => row.id)).size).toBe(130);
+    expect(
+      human.every(
+        (row) =>
+          typeof row.note === 'string' &&
+          row.note.startsWith('generic human · from curated corpus') &&
+          row.note.endsWith('evaluated with deepseek profile'),
+      ),
+    ).toBe(true);
+    expect(
+      benchmark.some(
+        (row) =>
+          typeof row.note === 'string' &&
+          (row.note.includes('HC3') || row.note.includes('chatgpt')),
+      ),
+    ).toBe(false);
+
+    // AI 半正文与 100 条独立采样完全一致（只组装，不重新采样）。
+    expect(ai.map((row) => row.text)).toEqual(sampled.map((row) => row.text));
+    const generic = await readJsonl('tests/fixtures/corpus/generic/human.jsonl');
+    expect(human.map((row) => row.text)).toEqual(generic.map((row) => row.text));
+  });
+});
+
 describe('ChatGPT 外部目录（external/chatgpt/）', () => {
   it('HC3 样本只标 chatgpt，60 human + 60 ChatGPT 回答，归属文件随目录迁移', async () => {
     const rows = await readJsonl('tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl');
@@ -166,6 +219,35 @@ describe('旧路径与 benchmark 配置', () => {
     }
   });
 
+  it('benchmark 报告包含大样本 report-only 指标（100 AI / 30 human）', async () => {
+    const report = JSON.parse(
+      await readFile(join(REPO_ROOT, 'reports/benchmark.json'), 'utf8'),
+    ) as {
+      datasets: Array<Record<string, unknown>>;
+    };
+    const large = report.datasets.find((dataset) => dataset.id === 'deepseek-real-large');
+    expect(large).toMatchObject({
+      provider: 'deepseek',
+      gate: false,
+      reportOnly: true,
+      total: 130,
+      ai: 100,
+      human: 30,
+      aiDetected: 16,
+      humanDetected: 0,
+      recall: 0.16,
+      falsePositiveRate: 0,
+    });
+    expect(large?.confusion).toEqual({
+      ai: { human: 84, mild: 11, ai: 5 },
+      human: { human: 30, mild: 0, ai: 0 },
+    });
+    // 大样本不影响整体判定：两个 gate 数据集仍全部通过。
+    const gateDatasets = report.datasets.filter((dataset) => dataset.gate === true);
+    expect(gateDatasets.length).toBe(2);
+    expect(gateDatasets.every((dataset) => dataset.passed === true)).toBe(true);
+  });
+
   it('benchmark 配置按提供方引用新语料，gate / report-only 语义不变', async () => {
     const config = JSON.parse(
       await readFile(join(REPO_ROOT, 'eval/benchmark.config.json'), 'utf8'),
@@ -179,12 +261,25 @@ describe('旧路径与 benchmark 配置', () => {
       }>;
     };
     const byId = new Map(config.datasets.map((dataset) => [dataset.id, dataset]));
-    expect([...byId.keys()]).toEqual(['deepseek-zh', 'deepseek-real', 'chatgpt-hc3']);
+    expect([...byId.keys()]).toEqual([
+      'deepseek-zh',
+      'deepseek-real',
+      'deepseek-real-large',
+      'chatgpt-hc3',
+    ]);
 
     const real = byId.get('deepseek-real');
     expect(real?.provider).toBe('deepseek');
     expect(real?.gate).toBe(true);
     expect(real?.corpus.endsWith('real/deepseek/deepseek-real-vs-generic-human.jsonl')).toBe(true);
+
+    const large = byId.get('deepseek-real-large');
+    expect(large?.provider).toBe('deepseek');
+    expect(large?.gate).toBe(false);
+    expect(large?.chart).toBeUndefined();
+    expect(large?.corpus.endsWith('real/deepseek/deepseek-real-large-vs-generic-human.jsonl')).toBe(
+      true,
+    );
 
     const chatgpt = byId.get('chatgpt-hc3');
     expect(chatgpt?.provider).toBe('chatgpt');

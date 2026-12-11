@@ -171,3 +171,50 @@ describe('lintConversation（整段 lint）', () => {
     expect(result.issues.map((issue) => issue.code)).toContain('batch_avg_too_long');
   });
 });
+
+describe('lintSpeech 语言感知长度单位', () => {
+  it('60 词英文不被字符上限误判，中文仍按字符', () => {
+    const words60 = Array.from({ length: 60 }, () => 'word').join(' ');
+    expect(
+      lintSpeech(words60, { maxChars: 60, language: 'en' }).map((issue) => issue.code),
+    ).not.toContain('too_long');
+    expect(
+      lintSpeech(words60, { maxChars: 60, language: 'zh' }).map((issue) => issue.code),
+    ).toContain('too_long');
+  });
+
+  it('英文超限文案使用 words，中文使用「字」', () => {
+    const en = lintSpeech('one two three four five', { maxChars: 4, language: 'en' });
+    const enTooLong = en.find((issue) => issue.code === 'too_long');
+    expect(enTooLong?.message).toContain('words');
+    expect(enTooLong?.message).not.toContain('字');
+
+    const zh = lintSpeech('今'.repeat(30), { maxChars: 22, language: 'zh' });
+    const zhTooLong = zh.find((issue) => issue.code === 'too_long');
+    expect(zhTooLong?.message).toContain('字');
+  });
+
+  it('mixed 按中文（可见字符）计量', () => {
+    const issues = lintSpeech('hello 世界', { maxChars: 5, language: 'mixed' });
+    const tooLong = issues.find((issue) => issue.code === 'too_long');
+    expect(tooLong).toBeDefined();
+    expect(tooLong?.message).toContain('字');
+  });
+
+  it('英文 maxCommas / maxQuestions 仍按标点与句数', () => {
+    expect(
+      lintSpeech('one, two, three, four', {
+        maxChars: 100,
+        maxCommas: 2,
+        language: 'en',
+      }).map((issue) => issue.code),
+    ).toContain('too_many_commas');
+    expect(
+      lintSpeech('Really? Are you sure? Why not?', {
+        maxChars: 100,
+        maxQuestions: 2,
+        language: 'en',
+      }).map((issue) => issue.code),
+    ).toContain('too_many_questions');
+  });
+});

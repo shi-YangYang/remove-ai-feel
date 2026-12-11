@@ -42,6 +42,7 @@ describe('注册表', () => {
       [
         'PROMPT_PACKS',
         'SCENE_DEFAULTS',
+        'SCENE_DEFAULTS_EN',
         'buildHumanizePrompt',
         'buildRewritePrompt',
         'getPromptPack',
@@ -207,9 +208,13 @@ describe('两包真实区分', () => {
       topic: 'reply to a friend',
     });
     expect(deepseekEn.system).toContain('talk like a person');
-    expect(deepseekEn.system).not.toContain('delve');
+    expect(deepseekEn.system).toContain('Novelized narration');
+    expect(deepseekEn.system).toContain('delve');
+    expect(deepseekEn.system).not.toContain('Assistant preamble');
     expect(chatgptEn.system).toContain('write like a person');
+    expect(chatgptEn.system).toContain('Assistant preamble');
     expect(chatgptEn.system).toContain('delve');
+    expect(chatgptEn.system).not.toContain('Novelized narration');
   });
 
   it('参数能力按提供方区分：DeepSeek 有 temperature / thinking，ChatGPT 有 reasoningEffort / verbosity', () => {

@@ -107,6 +107,7 @@ describe('parseBuildRealBenchmarkArgs', () => {
     expect(parseBuildRealBenchmarkArgs([])).toEqual({
       sampled: 'tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl',
       human: 'tests/fixtures/corpus/generic/human.jsonl',
+      aiLimit: 30,
       humanLimit: 30,
       output: 'tests/fixtures/corpus/real/deepseek/deepseek-real-vs-generic-human.jsonl',
       help: false,
@@ -115,8 +116,25 @@ describe('parseBuildRealBenchmarkArgs', () => {
     expect(DEFAULT_HUMAN_PATH).toBe('tests/fixtures/corpus/generic/human.jsonl');
     expect(DEFAULT_OUTPUT_PATH).toContain('/real/deepseek/');
     expect(parseBuildRealBenchmarkArgs(['--human-limit', '5']).humanLimit).toBe(5);
+    // --ai-limit 缺省跟随 --human-limit；显式值可单独设为 100（大样本模式）。
+    expect(parseBuildRealBenchmarkArgs(['--human-limit', '5']).aiLimit).toBe(5);
+    expect(parseBuildRealBenchmarkArgs(['--ai-limit', '100'])).toMatchObject({
+      aiLimit: 100,
+      humanLimit: 30,
+    });
+    expect(parseBuildRealBenchmarkArgs(['--human-limit', '5', '--ai-limit', '100'])).toMatchObject({
+      aiLimit: 100,
+      humanLimit: 5,
+    });
+    expect(parseBuildRealBenchmarkArgs(['--ai-limit', '100', '--human-limit', '5'])).toMatchObject({
+      aiLimit: 100,
+      humanLimit: 5,
+    });
     expect(() => parseBuildRealBenchmarkArgs(['--human-limit', '0'])).toThrow('正整数');
     expect(() => parseBuildRealBenchmarkArgs(['--human-limit', '1.5'])).toThrow('正整数');
+    expect(() => parseBuildRealBenchmarkArgs(['--ai-limit', '0'])).toThrow('正整数');
+    expect(() => parseBuildRealBenchmarkArgs(['--ai-limit', 'abc'])).toThrow('正整数');
+    expect(() => parseBuildRealBenchmarkArgs(['--ai-limit'])).toThrow('需要一个值');
     expect(() => parseBuildRealBenchmarkArgs(['--unknown'])).toThrow('未知参数');
     expect(() => parseBuildRealBenchmarkArgs(['--output'])).toThrow('需要一个值');
   });
@@ -129,6 +147,8 @@ describe('runBuildRealBenchmark', () => {
       expect(code).toBe(0);
       expect(captured.output()).toContain('用法：node scripts/build-real-benchmark.ts');
       expect(captured.output()).toContain('--human-limit');
+      expect(captured.output()).toContain('--ai-limit');
+      expect(captured.output()).toContain('100');
       expect(captured.output()).toContain('通用人类文本');
       expect(captured.output()).toContain('HC3 / ChatGPT 语料不参与本数据集');
       expect(captured.errors()).toBe('');
@@ -223,6 +243,64 @@ describe('runBuildRealBenchmark', () => {
     ).toBe(2);
     expect(insufficientHuman.errors()).toContain('通用人类样本不足');
     await expect(readFile(output, 'utf8')).rejects.toThrow();
+
+    // 显式大 AI 条数但采样不足：错误提示 --ai-limit，而不是 --human-limit。
+    const insufficientLargeAi = createCapturedIo();
+    expect(
+      await runBuildRealBenchmark(
+        [
+          '--sampled',
+          sampled,
+          '--human',
+          human,
+          '--human-limit',
+          '2',
+          '--ai-limit',
+          '3',
+          '--output',
+          output,
+        ],
+        insufficientLargeAi.io,
+        { cwd: dir },
+      ),
+    ).toBe(2);
+    expect(insufficientLargeAi.errors()).toContain('真实采样 AI 样本不足');
+    expect(insufficientLargeAi.errors()).toContain('--ai-limit');
+    await expect(readFile(output, 'utf8')).rejects.toThrow();
+  });
+
+  it('大样本模式 --ai-limit 100：输出 100 AI + 30 human，id 唯一且确定性', async () => {
+    const dir = await createTempDir();
+    const sampled = join(dir, 'sampled-large.jsonl');
+    const human = join(dir, 'human.jsonl');
+    await writeJsonl(
+      sampled,
+      Array.from({ length: 100 }, (_, index) =>
+        aiRow(`large-${String(index + 1).padStart(3, '0')}`),
+      ),
+    );
+    await writeJsonl(
+      human,
+      Array.from({ length: 30 }, (_, index) => humanRow(index + 1)),
+    );
+    const output = join(dir, 'large.jsonl');
+    const captured = createCapturedIo();
+    const args = ['--sampled', sampled, '--human', human, '--ai-limit', '100', '--output', output];
+    expect(await runBuildRealBenchmark(args, captured.io, { cwd: dir })).toBe(0);
+    expect(captured.output()).toContain('组装完成：130 条（100 ai + 30 human）');
+    const content = await readFile(output, 'utf8');
+    const rows = content
+      .trimEnd()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(rows).toHaveLength(130);
+    expect(rows.filter((row) => row.label === 'ai')).toHaveLength(100);
+    expect(rows.filter((row) => row.label === 'human')).toHaveLength(30);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(130);
+    expect(rows.every((row) => row.provider === 'deepseek')).toBe(true);
+    // 确定性：同一输入再跑一次字节一致。
+    expect(await runBuildRealBenchmark(args, captured.io, { cwd: dir })).toBe(0);
+    expect(await readFile(output, 'utf8')).toBe(content);
   });
 
   it('文件不存在 / 非法 JSON / id 重复 → 退出码 2，不写 partial 文件', async () => {
@@ -281,6 +359,33 @@ describe('runBuildRealBenchmark', () => {
     await expect(readFile(output, 'utf8')).rejects.toThrow();
   });
 
+  it('仓库 100 条大样本按 --ai-limit 100 组装，与已提交大样本评测集字节一致', async () => {
+    const dir = await createTempDir();
+    const output = join(dir, 'large.jsonl');
+    const code = await runBuildRealBenchmark(
+      [
+        '--sampled',
+        'tests/fixtures/corpus/real/deepseek/deepseek-sampled-large.jsonl',
+        '--ai-limit',
+        '100',
+        '--output',
+        output,
+      ],
+      createCapturedIo().io,
+      { cwd: process.cwd() },
+    );
+    expect(code).toBe(0);
+    const generated = await readFile(output, 'utf8');
+    const expected = await readFile(
+      resolve(
+        process.cwd(),
+        'tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl',
+      ),
+      'utf8',
+    );
+    expect(generated).toBe(expected);
+  });
+
   it('默认参数生成的文件与仓库现有真实评测集字节一致', async () => {
     const dir = await createTempDir();
     const output = join(dir, 'real.jsonl');
@@ -311,8 +416,8 @@ describe('assembleRealBenchmarkRows / serializeRealBenchmarkRows', () => {
       [JSON.stringify(humanRow(1)), JSON.stringify(humanRow(2))].join('\n'),
       { fallbackProvider: 'deepseek' },
     );
-    expect(() => assembleRealBenchmarkRows(rows, human, 2)).toThrow('多个提供方');
-    const assembled = assembleRealBenchmarkRows(rows.slice(0, 1), human, 1);
+    expect(() => assembleRealBenchmarkRows(rows, human, 2, 2)).toThrow('多个提供方');
+    const assembled = assembleRealBenchmarkRows(rows.slice(0, 1), human, 1, 1);
     const content = serializeRealBenchmarkRows(assembled);
     expect(content.split('\n')[0]).toBe(
       '{"id":"a-1","text":"真实采样文本 a-1","label":"ai","provider":"deepseek","language":"zh","scene":"chat","note":"real model sampling · deepseek-v4.1-flash · 2026-12-10"}',

@@ -19,7 +19,7 @@ import type {
   TextLanguage,
 } from '../types.ts';
 import { detectAiFlavor } from '../detect/detect.ts';
-import { detectLanguage } from '../detect/language.ts';
+import { countLatinWords, detectLanguage } from '../detect/language.ts';
 import { getAiTellRule, ruleAppliesToLanguage } from '../detect/rules.ts';
 import { stripQuotedContent, visibleLength } from '../detect/text.ts';
 import { splitSentences, sentenceOpening } from '../metrics/sentences.ts';
@@ -84,12 +84,13 @@ export function lintSpeech(text: string, options: SpeechLintOptions): LintIssue[
   const isLongForm = scene === 'long-form';
   const isThought = scene === 'thought';
 
-  const length = visibleLength(value);
+  const length = language === 'en' ? countLatinWords(value) : visibleLength(value);
+  const lengthUnit = language === 'en' ? 'words' : '字';
   if (length > options.maxChars) {
     issues.push({
       code: 'too_long',
       severity: 'error',
-      message: `太长（${length} 字，上限 ${options.maxChars} 字）`,
+      message: `太长（${length} ${lengthUnit}，上限 ${options.maxChars} ${lengthUnit}）`,
     });
   }
 
@@ -267,6 +268,5 @@ export function lintConversation(
 
 /** 单行长度：中文按可见字数，英文按词数。 */
 function lineLengthInUnits(text: string, englishUnits: boolean): number {
-  if (!englishUnits) return visibleLength(text);
-  return (text.match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*/gu) ?? []).length;
+  return englishUnits ? countLatinWords(text) : visibleLength(text);
 }

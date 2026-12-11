@@ -79,27 +79,107 @@ describe('DeepSeek 反模式', () => {
     }
   });
 
-  it('英文版是等价类别，且不混入 ChatGPT 的英文套话词表', () => {
+  it('英文是英文原生 AI 文本类别，覆盖高频表达', () => {
     const patterns = getDeepSeekAntiPatterns('en');
+    expect(patterns.length).toBeGreaterThanOrEqual(9);
     const labels = patterns.map((pattern) => pattern.label).join('|');
     for (const label of [
-      'Novel / web-fiction voice',
+      'Novelized narration',
       'Summary and uplift',
-      'Customer-service tone',
+      'Customer-service voice',
       'Therapist voice',
+      'Meta-commentary on the conversation',
+      'Restating the question',
+      'Essay connectors',
+      'Format decoration',
+      'Corporate hype',
+      'Cliché vocabulary',
+      'Generic opening hook',
+      'Hedging filler',
+      'Contrast construction',
+      'AI self-reference',
     ]) {
       expect(labels).toContain(label);
     }
-    const serialized = JSON.stringify(patterns);
-    expect(serialized).not.toContain('delve');
-    expect(serialized).not.toContain('tapestry');
+
+    const examples = patterns
+      .flatMap((pattern) => pattern.examples)
+      .join('|')
+      .toLowerCase();
+    for (const expression of [
+      'delve',
+      'tapestry',
+      'realm',
+      'leverage',
+      'seamless',
+      'robust',
+      "it's important to note",
+      "in today's fast-paced world",
+      "let's dive in",
+      'game-changer',
+      'unlock',
+      'elevate',
+      'testament to',
+      'not only',
+      'as an ai',
+      'i hope this helps',
+      'in conclusion',
+      'furthermore',
+    ]) {
+      expect(examples).toContain(expression);
+    }
   });
 
-  it('id 稳定且中英一一对应', () => {
-    const zh = getDeepSeekAntiPatterns('zh');
-    const ids = zh.map((pattern) => pattern.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(getDeepSeekAntiPatterns('en').map((pattern) => pattern.id));
+  it('英文清单不是中文翻译：无中文字符且含中文清单没有的英文原生表达', () => {
+    const serialized = JSON.stringify(getDeepSeekAntiPatterns('en'));
+    expect(serialized).not.toMatch(/[\u4e00-\u9fff]/u);
+
+    const serializedLower = serialized.toLowerCase();
+    const zh = JSON.stringify(getDeepSeekAntiPatterns('zh')).toLowerCase();
+    for (const native of [
+      'delve',
+      'tapestry',
+      "it's important to note",
+      "in today's fast-paced world",
+      "let's dive in",
+    ]) {
+      expect(serializedLower).toContain(native);
+      expect(zh).not.toContain(native);
+    }
+  });
+
+  it('id 稳定：中文 id 不变，英文在既有 id 上增量扩展', () => {
+    const zhIds = getDeepSeekAntiPatterns('zh').map((pattern) => pattern.id);
+    expect(zhIds).toEqual([
+      'novel-drama',
+      'summary-elevation',
+      'service-tone',
+      'therapist-tone',
+      'meta-relationship',
+      'mirroring',
+      'written-tone',
+      'format-decoration',
+      'official-hype',
+    ]);
+
+    const enIds = getDeepSeekAntiPatterns('en').map((pattern) => pattern.id);
+    expect(new Set(enIds).size).toBe(enIds.length);
+    for (const id of zhIds) {
+      expect(enIds).toContain(id);
+    }
+  });
+
+  it('英文生成提示注入英文原生反模式，中文仍用中文清单', () => {
+    const en = deepseekPromptPack.build({ scene: 'chat', language: 'en' }).system;
+    expect(en).toContain('[Anti-patterns (the checker flags these)]');
+    expect(en).toContain('delve');
+    expect(en).toContain("In today's fast-paced world");
+    expect(en).not.toContain('小说 / 爽文腔');
+
+    const zh = deepseekPromptPack.build({ scene: 'chat', language: 'zh' }).system;
+    expect(zh).toContain('【反模式清单（出现就会被代码判为 AI 腔）】');
+    expect(zh).toContain('小说 / 爽文腔');
+    expect(zh).not.toContain('delve');
   });
 });
 
@@ -208,8 +288,22 @@ describe('DeepSeek 生成提示词', () => {
     expect(system).toContain('Standing style contract');
     expect(system).toContain('[Scene] Chat');
     expect(system).toContain('Output format: only the text itself');
+    expect(system).toContain('no more than 40 words');
     expect(system).not.toContain('常驻文风契约');
     expect(user).toContain('[What to write]');
+  });
+
+  it('英文数值目标使用英文场景表，中文仍用中文字数', () => {
+    const zhChat = deepseekPromptPack.build({ scene: 'chat', language: 'zh' });
+    expect(zhChat.system).toContain('不超过 60 字');
+
+    const enChat = deepseekPromptPack.build({ scene: 'chat', language: 'en' });
+    expect(enChat.system).toContain('no more than 40 words');
+    expect(enChat.system).toContain('no more than 3 sentences');
+
+    const enLongForm = deepseekPromptPack.build({ scene: 'long-form', language: 'en' });
+    expect(enLongForm.system).toContain('no more than 400 words');
+    expect(enLongForm.system).toContain('at least 3 sentences');
   });
 });
 
@@ -230,7 +324,17 @@ describe('DeepSeek 改写提示词', () => {
     });
     expect(system).toContain('第 2 次尝试');
     expect(system).toContain('改写要求');
+    expect(system).toContain('必须真正改写');
+    expect(system).toContain('不能原样返回');
+    expect(system).toContain('不能只改标点');
+    expect(system).toContain('至少调整一半句子');
+    expect(system).toContain('保留全部信息与结尾');
     expect(user).toContain('总的来说，今天真是充实的一天。');
+    expect(user).toContain('以下是完整原文，不是空文本，必须基于它改写');
+    expect(user).toContain('【待改写文本开始】');
+    expect(user).toContain('【待改写文本结束】');
+    expect(user).not.toContain('<待改写文本>');
+    expect(user).not.toContain('</待改写文本>');
     expect(user).toContain('第 1 轮未通过：超过字数上限（max_chars）');
     expect(user).toContain('第 1 轮未通过：AI 腔分数过高（ai_score）');
     expect(user).toContain('只改表达，不改事实');
@@ -238,8 +342,46 @@ describe('DeepSeek 改写提示词', () => {
     expect(user).toContain('直接输出改写后的文字');
   });
 
-  it('英文改写提示用 Round 标签与英文要求', () => {
+  it('原文被非 XML 分隔符完整包住，且原文前有非空声明', () => {
+    const failedText = '第一段：今天去了菜市场。\n\n第二段：买了点西红柿，回来做了个汤。';
     const { user } = deepseekPromptPack.buildRewrite({
+      scene: 'long-form',
+      language: 'zh',
+      failedText,
+      issues,
+      attempt: 2,
+    });
+    const startIndex = user.indexOf('【待改写文本开始】');
+    const endIndex = user.indexOf('【待改写文本结束】');
+    const introIndex = user.indexOf('以下是完整原文，不是空文本，必须基于它改写');
+    const textIndex = user.indexOf(failedText);
+    expect(introIndex).toBeGreaterThanOrEqual(0);
+    expect(startIndex).toBeGreaterThan(introIndex);
+    expect(textIndex).toBeGreaterThan(startIndex);
+    expect(endIndex).toBeGreaterThan(textIndex);
+    expect(user).toContain(failedText);
+  });
+
+  it('英文改写提示用英文非 XML 分隔符与英文非空声明', () => {
+    const { user } = deepseekPromptPack.buildRewrite({
+      scene: 'reply',
+      language: 'en',
+      failedText: 'The original paragraph that must be rewritten.',
+      issues,
+      attempt: 2,
+    });
+    expect(user).toContain(
+      'Below is the complete original text. It is not empty; you must rewrite it.',
+    );
+    expect(user).toContain('[Text to rewrite starts]');
+    expect(user).toContain('[Text to rewrite ends]');
+    expect(user).toContain('The original paragraph that must be rewritten.');
+    expect(user).not.toContain('<failed text>');
+    expect(user).not.toContain('</failed text>');
+  });
+
+  it('英文改写提示用 Round 标签与英文要求', () => {
+    const { system, user } = deepseekPromptPack.buildRewrite({
       scene: 'reply',
       language: 'en',
       failedText: 'Certainly! Here is my answer.',
@@ -249,6 +391,17 @@ describe('DeepSeek 改写提示词', () => {
     expect(user).toContain('Certainly! Here is my answer.');
     expect(user).toContain('Round 1 check failed: 超过字数上限 [max_chars]');
     expect(user).toContain('Change the wording only');
+    expect(system).toContain('Actually rewrite it');
+    expect(system).toContain('never return the text unchanged');
+    expect(system).toContain('never only change punctuation');
+    expect(system).toContain('at least half the sentences');
+    expect(system).toContain('keeping all information and the ending');
+  });
+
+  it('生成提示不含改写专属要求', () => {
+    const { system } = deepseekPromptPack.build({ scene: 'chat', language: 'zh' });
+    expect(system).not.toContain('必须真正改写');
+    expect(system).not.toContain('不能原样返回');
   });
 
   it('问题过多时最多列 8 条且 error 优先', () => {

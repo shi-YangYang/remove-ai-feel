@@ -19,6 +19,8 @@ import {
   renderDryRunText,
   runSampling,
   serializeCorpusRows,
+  SAMPLE_REAL_RETRY_BACKOFF_MS,
+  SAMPLE_REAL_RETRY_LIMIT,
   SAMPLE_REAL_SCENES,
   SAMPLING_MAX_TOKENS,
   SAMPLING_SYSTEM_PROMPT,
@@ -335,37 +337,86 @@ describe('runSampling', () => {
     expect(client.requests[0]?.parameters.thinking).toBe('disabled');
   });
 
-  it('单条请求失败后重试一次成功，并输出重试进度', async () => {
+  it('重试上限为 4 次（共 5 次尝试），退避基数为 500ms', () => {
+    expect(SAMPLE_REAL_RETRY_LIMIT).toBe(4);
+    expect(SAMPLE_REAL_RETRY_BACKOFF_MS).toBe(500);
+  });
+
+  it('单条请求失败后重试成功，并输出重试进度与退避', async () => {
     const client = createRecordingClient('deepseek', [new Error('网络抖动'), '重试后成功']);
     const progress: string[] = [];
+    const sleeps: number[] = [];
     const rows = await runSampling({
       client,
       plans: plans.slice(0, 1),
       note: 'note',
       delayMs: 0,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+      },
       onProgress: (line) => progress.push(line),
     });
     expect(rows[0]?.text).toBe('重试后成功');
     expect(client.requests).toHaveLength(2);
-    expect(progress.some((line) => line.includes('重试一次'))).toBe(true);
+    expect(sleeps).toEqual([500]);
+    expect(progress.some((line) => line.includes('后重试'))).toBe(true);
   });
 
-  it('连续失败 / 空输出重试后仍失败：抛退出码 3 且不返回部分结果', async () => {
+  it('空文本前几次失败后成功：按线性退避重试并恢复', async () => {
+    const client = createRecordingClient('deepseek', ['', '   ', '', '空文本后成功']);
+    const sleeps: number[] = [];
+    const rows = await runSampling({
+      client,
+      plans: plans.slice(0, 1),
+      note: 'note',
+      delayMs: 0,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+      },
+    });
+    expect(rows[0]?.text).toBe('空文本后成功');
+    expect(client.requests).toHaveLength(4);
+    expect(sleeps).toEqual([500, 1000, 1500]);
+  });
+
+  it('连续失败 / 空输出达到重试上限：抛退出码 3 且不返回部分结果', async () => {
     const failing = createRecordingClient('deepseek', [new Error('HTTP 500 服务不可用')]);
+    const failingSleeps: number[] = [];
     await expectSampleErrorAsync(
-      () => runSampling({ client: failing, plans, note: 'note', delayMs: 0 }),
+      () =>
+        runSampling({
+          client: failing,
+          plans,
+          note: 'note',
+          delayMs: 0,
+          sleep: async (ms) => {
+            failingSleeps.push(ms);
+          },
+        }),
       3,
-      /第 1 条采样失败.*HTTP 500/,
+      /第 1 条采样失败.*已尝试 5 次.*HTTP 500/,
     );
-    expect(failing.requests).toHaveLength(2);
+    expect(failing.requests).toHaveLength(5);
+    expect(failingSleeps).toEqual([500, 1000, 1500, 2000]);
 
     const empty = createRecordingClient('deepseek', ['   ', '']);
+    const emptySleeps: number[] = [];
     await expectSampleErrorAsync(
-      () => runSampling({ client: empty, plans, note: 'note', delayMs: 0 }),
+      () =>
+        runSampling({
+          client: empty,
+          plans,
+          note: 'note',
+          delayMs: 0,
+          sleep: async (ms) => {
+            emptySleeps.push(ms);
+          },
+        }),
       3,
       /模型返回空文本/,
     );
-    expect(empty.requests).toHaveLength(2);
+    expect(empty.requests).toHaveLength(5);
+    expect(emptySleeps).toEqual([500, 1000, 1500, 2000]);
   });
 
   it('按 --delay-ms 在请求之间等待，最后一条后不等待', async () => {

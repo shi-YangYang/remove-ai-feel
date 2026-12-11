@@ -293,7 +293,7 @@ describe('runSampleReal：采样成功 / 失败路径', () => {
     expect(captured.output()).toContain('采样完成：2 条');
   });
 
-  it('HTTP 错误：重试一次后退出码 3、错误中文且响应体中的密钥被脱敏、不写 partial 语料', async () => {
+  it('HTTP 错误：重试 4 次后退出码 3、错误中文且响应体中的密钥被脱敏、不写 partial 语料', async () => {
     const dir = await createTempDir();
     const captured = createCapturedIo();
     const { fetchImpl, calls } = createFetchMock(
@@ -303,16 +303,51 @@ describe('runSampleReal：采样成功 / 失败路径', () => {
           headers: { 'Content-Type': 'text/plain' },
         }),
     );
+    const sleeps: number[] = [];
     const code = await runSampleReal(
       ['--count', '2', '--output', 'corpus/sampled.jsonl'],
       captured.io,
-      createDeps(dir, { DEEPSEEK_API_KEY: API_KEY }, fetchImpl),
+      createDeps(dir, { DEEPSEEK_API_KEY: API_KEY }, fetchImpl, {
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      }),
     );
     expect(code).toBe(3);
-    expect(calls).toHaveLength(2); // 第 1 条失败后重试 1 次
+    expect(calls).toHaveLength(5); // 第 1 条共 5 次尝试（1 + 4 次重试）
+    expect(sleeps).toEqual([500, 1000, 1500, 2000]);
     expect(captured.errors()).toContain('HTTP 500');
     expectNoSecrets(captured.all());
     expect(await readText(join(dir, 'corpus/sampled.jsonl'))).toBe(undefined);
+  });
+
+  it('空文本前几次失败后成功：按线性退避重试并正常写出语料', async () => {
+    const dir = await createTempDir();
+    const captured = createCapturedIo();
+    let samplingCalls = 0;
+    const { fetchImpl, calls } = createFetchMock((call) => {
+      if (call.system !== SAMPLING_SYSTEM_PROMPT) return jsonResponse(HUMAN_TEXT);
+      samplingCalls += 1;
+      // 前 3 次采样返回空文本，第 4 次成功。
+      return jsonResponse(samplingCalls <= 3 ? '' : SAMPLE_TEXT);
+    });
+    const sleeps: number[] = [];
+    const code = await runSampleReal(
+      ['--count', '1', '--output', 'corpus/sampled.jsonl'],
+      captured.io,
+      createDeps(dir, { DEEPSEEK_API_KEY: API_KEY }, fetchImpl, {
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      }),
+    );
+    expect(code).toBe(0);
+    expect(calls).toHaveLength(4);
+    expect(sleeps).toEqual([500, 1000, 1500]);
+    const corpus = (await readText(join(dir, 'corpus/sampled.jsonl'))) ?? '';
+    expect(corpus).toContain(SAMPLE_TEXT);
+    expect(captured.output()).toContain('采样完成：1 条');
+    expectNoSecrets(captured.all(), corpus);
   });
 
   it('写盘失败：退出码 2', async () => {

@@ -20,6 +20,7 @@ import {
   createClient,
   resolveProviderConfig,
   rewriteText,
+  rewriteTextWithFallback,
 } from '@remove-ai-feel/rewriter';
 import type { GenerateResult, HttpClientOptions, LlmClient } from '@remove-ai-feel/rewriter';
 import type { ProviderId, StyleScene } from '@remove-ai-feel/core';
@@ -53,6 +54,9 @@ const USAGE = `用法：remove-ai-feel rewrite [文件] [选项]
       --extra <文本>                 额外要求
       --model <模型名>               覆盖环境变量中的模型
       --max-retries <次数>           允许的重写次数（默认 1，最多 2 次调用）
+      --force                        即使文本已像人也强制改写（默认跳过 AI 分 ≤2 且无 lint 问题的文本）
+      --fallback-model <模型名>      改写失败 / 未降分时用该模型从原文再改一次（多一次调用、成本增加；
+                                     也可用 DEEPSEEK_FALLBACK_MODEL / OPENAI_FALLBACK_MODEL）
       --dry-run                      只打印提示词与请求体预览，不联网
       --json                         输出 JSON（真实调用时输出完整结果）
   -h, --help                         显示帮助
@@ -113,6 +117,8 @@ interface RewriteOptions {
   extra: string | undefined;
   model: string | undefined;
   maxRetries: number;
+  force: boolean;
+  fallbackModel: string | undefined;
   dryRun: boolean;
   json: boolean;
   help: boolean;
@@ -132,6 +138,8 @@ function parseRewriteOptions(args: readonly string[]): RewriteOptions {
       extra: { type: 'string' },
       model: { type: 'string' },
       'max-retries': { type: 'string' },
+      force: { type: 'boolean' },
+      'fallback-model': { type: 'string' },
       'dry-run': { type: 'boolean' },
       json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
@@ -150,6 +158,8 @@ function parseRewriteOptions(args: readonly string[]): RewriteOptions {
     maxRetries:
       parseIntegerOption(values['max-retries'], '--max-retries', { min: 0, max: 10 }) ??
       DEFAULT_MAX_RETRIES,
+    force: values.force === true,
+    fallbackModel: values['fallback-model'],
     dryRun: values['dry-run'] === true,
     json: values.json === true,
     help: values.help === true,
@@ -224,6 +234,22 @@ function buildPreviewPrompt(options: RewriteOptions, text: string | undefined) {
   return buildRewritePrompt({ ...base, failedText: text, issues, attempt: 1 });
 }
 
+/** fallback 模型环境变量名（按提供方）。 */
+function fallbackModelEnv(provider: ProviderId): string {
+  return provider === 'deepseek' ? 'DEEPSEEK_FALLBACK_MODEL' : 'OPENAI_FALLBACK_MODEL';
+}
+
+/** 解析 fallback 模型：显式 --fallback-model 优先，其次环境变量；空串视为未配置。 */
+function resolveFallbackModel(
+  provider: ProviderId,
+  explicit: string | undefined,
+): string | undefined {
+  const explicitValue = explicit?.trim() ?? '';
+  if (explicitValue !== '') return explicitValue;
+  const envValue = process.env[fallbackModelEnv(provider)]?.trim() ?? '';
+  return envValue === '' ? undefined : envValue;
+}
+
 /** 执行真实调用并输出结果。 */
 async function runRealRewrite(options: RewriteOptions, io: CliIo): Promise<number> {
   const text = options.file === undefined ? await io.readStdin() : await readTextFile(options.file);
@@ -232,7 +258,14 @@ async function runRealRewrite(options: RewriteOptions, io: CliIo): Promise<numbe
   }
 
   const client = clientFactory(options.provider, { model: options.model });
-  const result = await rewriteText({
+  // 仅显式配置（--fallback-model 或环境变量）时才创建 fallback 客户端，默认行为不变。
+  const fallbackModel = resolveFallbackModel(options.provider, options.fallbackModel);
+  const fallbackClient =
+    fallbackModel === undefined
+      ? undefined
+      : clientFactory(options.provider, { model: fallbackModel });
+
+  const request = {
     provider: options.provider,
     scene: options.scene,
     language: options.language,
@@ -242,7 +275,13 @@ async function runRealRewrite(options: RewriteOptions, io: CliIo): Promise<numbe
     text,
     client,
     maxRetries: options.maxRetries,
-  });
+    // 默认跳过 AI 分 ≤2 且无 lint 问题的干净文本；--force 强制改写。
+    skipIfClean: !options.force,
+  };
+  const result =
+    fallbackClient === undefined
+      ? await rewriteText(request)
+      : await rewriteTextWithFallback(request, fallbackClient);
 
   if (options.json) {
     writeJson(io, result);

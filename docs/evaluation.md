@@ -1,6 +1,11 @@
 # 评测 — 语料、指标与目标
 
-评测用于回答两个问题：**检测器能不能识别真实的 AI 腔**、**提示词包 / 参数调整有没有让输出更像人**。所有评测基于确定性指标与标注语料，可复现、零 token。
+评测服务于一个目标：**让 AI 输出读起来不像 AI**。因此：
+
+1. **主评测**是改写效果——真实 AI 文本改写前后是否更像人、是否保住信息；
+2. **辅助评测**是规则检测器对 AI 腔表面特征的自查，不代表通用 AIGC 检测能力。
+
+所有离线评测基于确定性指标与标注语料，可复现、零 token；需要真实模型的改写评测单独标注 token 成本。
 
 ## 语料格式（JSONL）
 
@@ -40,8 +45,10 @@ tests/fixtures/corpus/
 ├── real/              # 真实模型采样（提供方专属目录）
 │   └── deepseek/      # 只放 DeepSeek 生成文本
 │       ├── deepseek-sampled.jsonl                  # 真实 DeepSeek 采样（30 条，普通助手风格）
+│       ├── deepseek-sampled-large.jsonl            # 真实 DeepSeek 采样（100 条独立快照，五场景各 20）
 │       ├── deepseek-sampled-rewrite.jsonl          # 20 条又一采样快照（仅重写前样本；改写结果只存 reports/real-rewrite.*）
-│       ├── deepseek-real-vs-generic-human.jsonl    # 真实评测集：DeepSeek AI + 通用人类文本（各 30）
+│       ├── deepseek-real-vs-generic-human.jsonl    # 平衡真实评测集：30 AI + 30 generic human（gate）
+│       ├── deepseek-real-large-vs-generic-human.jsonl # 大样本真实评测集：100 AI + 30 generic human（report-only）
 │       └── REAL-DATA-NOTICE.md                     # DeepSeek 采样来源、generic human 说明与样本质量披露
 └── external/          # 外部公开数据集样本（提供方专属目录）
     └── chatgpt/       # HC3 属于 ChatGPT 对比语料，只服务 chatgpt-hc3
@@ -55,7 +62,7 @@ tests/fixtures/corpus/
 - **通用人类文本可共用**：`generic/human.jsonl` 为人工撰写、与模型无关的文本；用于 DeepSeek 真实评测集时，`provider` 置为 `deepseek` 仅表示评测画像，`note` 保留 `generic human` 来源标注。
 - **不拆 HC3 human 半**：HC3 的 human 与 ChatGPT 回答同属一个对比语料，整体留在 `external/chatgpt/`；DeepSeek 真实评测集不使用 HC3 human。
 
-`benchmark` 配置中的数据集（人工 `deepseek.jsonl`、真实 `real/deepseek/deepseek-real-vs-generic-human.jsonl` 与外部 `external/chatgpt/hc3-zh-sample.jsonl`）的条数、AI / human 比例与实测指标以
+`benchmark` 配置中的数据集（人工 `deepseek.jsonl`、平衡真实集 `real/deepseek/deepseek-real-vs-generic-human.jsonl`、大样本真实集 `real/deepseek/deepseek-real-large-vs-generic-human.jsonl` 与外部 `external/chatgpt/hc3-zh-sample.jsonl`）的条数、AI / human 比例与实测指标以
 [`reports/benchmark.md`](../reports/benchmark.md) / [`reports/benchmark.json`](../reports/benchmark.json)
 为准（产物随语料 / 规则更新重新生成，不在此处写死数字）。`chatgpt.jsonl` 与 `benchmark.jsonl` 的检测结果可用
 `pnpm raf -- eval <corpus.jsonl>` 复跑。人工语料为手工构造，结果不代表真实大规模语料的泛化能力；真实 / 外部语料的定位见下文「真实数据与外部数据集」。
@@ -185,9 +192,31 @@ pnpm raf -- benchmark --config my.config.json --json        # 输出 JSON 报告
 2. 在 `eval/benchmark.config.json` 的 `datasets[]` 增加一项，填 `id` / `name` / `corpus` / `provider`，可选 `gate`（缺省 true；外部交叉验证集用 false）、`chart` 与 `thresholds`。
 3. 运行 `pnpm benchmark`；未达标时按报告中的混淆矩阵与分组定位样本，调整语料或规则后重跑。**不要为了通过而修改阈值或伪造语料。**
 
-## 真实数据与外部数据集
+## 自采样输出验证与外部测试集
 
-### 真实评测集（`deepseek-real`，gate true，出图）
+**自采样输出不是测试集 / 训练集**：`real/deepseek/` 下的 30 / 100 条是项目自己调用模型得到的输出快照，只能用于「真实输出验证」与回归对照；不能当作开源社区测试集，也不能外推为真实世界分布。
+
+**C-ReD 是外部真实测试集**：ACL 2026 Findings 的中文 AI 文本检测基准，包含 DeepSeek-V3/R1、ChatGPT、Qwen 等生成文本与人类文本。我们用它做两件事：
+
+- **改写评测**（主目标）：取 20 条 DeepSeek-V3 文本，改写前后对比 AI 腔分数、句长、短句占比、长度保留与 bigram 重合；人类同题文本作为参考。
+- **检测对照**（辅助）：规则检测器在 C-ReD 五个领域 10,982 条 AI / 10,997 条 human 上几乎不命中，说明它不是通用 AIGC 检测器。
+
+结果、方法与许可证说明见 [`docs/research/cred-rewrite-eval.md`](research/cred-rewrite-eval.md)。C-ReD 仓库没有显式 LICENSE，原始文本不进入本仓库；本仓库只保留聚合结果与引用。
+
+### C-ReD 真实文本改写结果（50 条五领域，2026-12-11 快照）
+
+| 指标               |      全部 50 条 | 有 AI 腔子集（17 条） | 人类同题参考 |
+| ------------------ | --------------: | --------------------: | -----------: |
+| AI 腔平均分        | 2.48 → **1.64** |       7.18 → **4.41** |            — |
+| 下降 / 原样 / 变差 |     10 / 38 / 2 |            10 / 7 / 0 |            — |
+| 平均句长（字）     |     35.4 → 31.9 |                     — |         41.7 |
+| 短句占比           |     0.6% → 1.7% |                     — |         1.6% |
+| 长度保留率         |           94.6% |                   89% |            — |
+| bigram 重合率      |           82.2% |                   60% |            — |
+
+26/50 条输入本身 AI 腔分数 ≤ 2 且无 lint 问题，直接跳过（零模型调用）；7 条改写触发保真修复（长度 < 75% 或 bigram < 30%）；2 条短新闻变差（0→2/3）。有 AI 腔子集 10 条下降、7 条原样、0 条变差。端点输出有随机性，单轮数字不是稳定承诺。
+
+### 自采样平衡回归集（`deepseek-real`，gate true，出图）
 
 - 名称：**DeepSeek 真实采样（AI） vs 通用人类文本**。
 - 组成：`tests/fixtures/corpus/real/deepseek/deepseek-real-vs-generic-human.jsonl` = **30 条真实 DeepSeek 采样输出（ai）** + **30 条通用人类文本（human）**，id 唯一、字段合法；DeepSeek 采样来源、样本质量问题与许可证说明见 [`REAL-DATA-NOTICE.md`](../tests/fixtures/corpus/real/deepseek/REAL-DATA-NOTICE.md)，通用人类文本来源见 [`generic/human.jsonl`](../tests/fixtures/corpus/generic/human.jsonl)。**不再使用 HC3 human**，避免提供方语料混用（decision-007）。
@@ -196,9 +225,25 @@ pnpm raf -- benchmark --config my.config.json --json        # 输出 JSON 报告
 - 定位：**真实数据回归基线**（防止指标退化），不是质量目标，也不代表检测器在任意真实语料上的上限。阈值刻意低于人工测试集：`minAccuracy 0.55` / `minRecall 0.2` / `maxFalsePositiveRate 0.1`。
 - 当前实测（`pnpm benchmark`）：accuracy 0.6167、recall 0.2333、FPR 0；即模型日常闲聊 / 动态类输出大多未被规则判为 AI 腔（对通用人类文本零误报）。这暴露了规则检测器对真实随意输出的保守性，作为后续规则迭代的对照基线，不粉饰为高质量结论。
 
+### 自采样大样本回归集（`deepseek-real-large`，gate false，report-only，不出图）
+
+- 组成：`tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl` = **100 条真实 DeepSeek 采样输出（ai，独立快照）** + **30 条通用人类文本（human）**，共 130 条，id 唯一、provider 统一为 `deepseek`（human 仅表示评测画像）。
+- 来源：100 条来自 `real/deepseek/deepseek-sampled-large.jsonl`（`pnpm sample:real --provider deepseek --count 100 --output tests/fixtures/corpus/real/deepseek/deepseek-sampled-large.jsonl`，普通助手提示、不注入文风契约，五场景各 20 条，2026-12-10 快照）；human 仍为 `generic/human.jsonl` 的 30 条，**不引入 HC3 / ChatGPT 数据**。采样参数、极短 / 截断样本与快照声明见 [`REAL-DATA-NOTICE.md`](../tests/fixtures/corpus/real/deepseek/REAL-DATA-NOTICE.md)。
+- 组装（可复现）：AI 与 human 条数分别由 `--ai-limit` / `--human-limit` 控制；默认两者相等（保持既有 30 + 30），大样本显式使用：
+  ```bash
+  node scripts/build-real-benchmark.ts \
+    --sampled tests/fixtures/corpus/real/deepseek/deepseek-sampled-large.jsonl \
+    --ai-limit 100 \
+    --output tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl
+  ```
+  输出确定性、失败不写 partial 文件；同输入重复运行字节一致。
+- 类不平衡：AI:human = **100:30**。**accuracy（35.38%）受不平衡与 human 侧全部判对影响，不作为质量目标**；应主要看 recall / FPR 与混淆矩阵。该数据集 `gate: false`，不参与总体判定与退出码。
+- 当前实测（`pnpm benchmark`）：**recall 0.1600（16/100：11 条 mild + 5 条 ai 检出）**、**FPR 0（0/30）**、accuracy 0.3538、精确率 1、F1 0.2759；平均分 AI 10.50 / human 1.67。与 30 条基线（recall 23.33%）同属「规则检测器对真实随意输出偏保守」的结论，不宣称大样本带来了质量提升。
+- 定位：扩大 DeepSeek 真实样本量以收窄 recall 的抽样误差；report-only 避免不平衡 accuracy 触发 gate，同时保留 `deepseek-real` 的平衡回归基线（decision-008）。
+
 ### 真实重写报告（`reports/real-rewrite.*`）
 
-- 产物：[`reports/real-rewrite.json`](../reports/real-rewrite.json)、[`reports/real-rewrite.md`](../reports/real-rewrite.md)、`docs/assets/eval-real-rewrite.svg`；对 `real/deepseek/deepseek-sampled-rewrite.jsonl` 的 20 条真实采样逐条运行 `rewriteText`，统计改写前后 AI 腔平均分、结构指标、文风评分、lint 通过率、重写次数与失败数（当前 16 成功 / 4 条空输出失败，失败样本保留原文、不计入改写后均值）。
+- 产物：[`reports/real-rewrite.json`](../reports/real-rewrite.json)、[`reports/real-rewrite.md`](../reports/real-rewrite.md)、`docs/assets/eval-real-rewrite.svg`；对 `real/deepseek/deepseek-sampled-rewrite.jsonl` 的 20 条真实采样逐条运行 `rewriteText`，统计改写前后 AI 腔平均分、结构指标、文风评分、lint 通过率、重写次数与失败数。**该报告是 2026-12-10 提示词修复前的历史快照（16 成功 / 4 条空输出失败）**；之后已修复分隔符、空输出重试与原样返回重试，最新真实文本结果以 C-ReD 评测为准。
 - 报告来源：真实模型 / 日期 / 采样标注 / 提示词包版本，以及 `source.samplingParameters`（temperature、按场景 max_tokens、系统提示、请求间隔、自定义请求头名称、计划条数、参数记录方式）。复现命令由报告记录的参数生成（`--output` 指向 `deepseek-sampled-rewrite.jsonl`），**重新运行会重新采样并覆盖该快照**，需保留时先备份或用 `--output` 指向临时路径。
 - 重建历史报告（不重新调用模型）：`node scripts/rebuild-real-rewrite.ts --delay-ms 200 --header-name x-opencode-session --header-name x-deepseek-harness-session-id --header-name User-Agent`。该命令只补录采样参数并重渲染 JSON / Markdown / SVG，汇总数字与样本明细保持不变。
 
@@ -252,7 +297,11 @@ CLI 的 `eval` 输出 recall / FPR / accuracy / AI 与 human 平均分及 2×3 �
 | 列表行占比        | ≤5%           | ≤5%          |
 | 角色 / 文本相似度 | <0.11         | <0.11        |
 
-ChatGPT 的中文输出沿用 deepseek 中文结构目标；ChatGPT 画像的 baseline 为 `null`，表示尚无实测基线，Phase 2 用真实语料标定。
+ChatGPT 的中文输出沿用 deepseek 中文结构目标；ChatGPT 画像的 `baseline` / `englishBaseline` 均为 `null`，表示尚无实测基线，Phase 2 用真实语料标定。
+
+### 英文实测基线（`englishBaseline`）
+
+DeepSeek 画像在 `STYLE_PROFILES.deepseek.englishBaseline` 记录 2026-12-11 的 32 条真实英文输出（`deepseek-v4.1-flash`，五场景，见 `tests/fixtures/corpus/real/deepseek/deepseek-en-sampled.jsonl`）：平均句长 7.99875 词、短句率 35.603125%、逗号 68.0903125/千词、问句率 1.5625%、语气词 0、角色相似度 0（未测量占位）。该字段只记录、**不参与** `styleScore` 与检测阈值；ChatGPT 为 `null`（待标定）。样本来源与限制见 `REAL-DATA-NOTICE.md` 与 `docs/research/deepseek.md`。
 
 ## 与 Spec 验收的关系
 
@@ -264,9 +313,10 @@ ChatGPT 的中文输出沿用 deepseek 中文结构目标；ChatGPT 画像的 ba
 ## 局限
 
 - fixtures 是手工构造的样本（agent-town 调研经验 + 常见 AI 腔），不是大规模真实语料；门槛（80% / 20%）为初始值，Phase 2 用真实输出扩充并重新标定。
-- README 展示 DeepSeek 的人工标注集图（`eval-deepseek.svg`）与真实输出重写前后图（`eval-real-rewrite.svg`），并用文字给出真实检测结果（30 条真实输出中 7 条命中、30 条通用人类文本 0 条误标）；真实检测图（`eval-deepseek-real.svg`）、外部 HC3 与 ChatGPT 相关结果只写入报告 / 文档，不对外作为质量结论。ChatGPT 的 provider 代码路径与配置能力已就绪，但尚未完成真实采样。
-- 真实评测集为 30 条 AI + 30 条 human 的小样本，统计置信度有限；真实采样只代表 `deepseek-v4.1-flash` 在 2026-12-10 的普通助手风格输出，重采样结果可能不同。
-- 真实语料含 **1 字样本**（`real-deepseek-chat-03` 正文「哎」）与**句子中途截断的短输出**（如 `post-01` 结尾「从纸箱堆里刨」、`post-02`「从手忙脚乱」、`thought-02`「我忍不住」）：它们是真实模型输出而非伪造，但会压低真实集 recall（当前 7/30 = 23.33%）；long-form 输出 796–1,605 字，接近按场景 1600 `max_tokens` 上限，无法仅凭文本确认是否完整。为保留已评测快照未重新采样，细节见 [`REAL-DATA-NOTICE.md`](../tests/fixtures/corpus/real/deepseek/REAL-DATA-NOTICE.md)。
+- README 展示 DeepSeek 的人工标注集图（`eval-deepseek.svg`）与真实输出重写前后图（`eval-real-rewrite.svg`），并用文字给出真实检测结果（30 条基线 7/30 命中、0/30 误标；100 条大样本 16/100 命中、0/30 误标）；真实检测图（`eval-deepseek-real.svg`）、外部 HC3 与 ChatGPT 相关结果只写入报告 / 文档，不对外作为质量结论。ChatGPT 的 provider 代码路径与配置能力已就绪，但尚未完成真实采样。
+- 平衡真实评测集为 30 条 AI + 30 条 human，统计置信度有限；大样本集扩充到 100 条 AI，但 human 仍为 30 条，只适合看 recall / FPR，不能用于平衡 accuracy 结论，也不能消除 human 侧的抽样误差。
+- 真实采样只代表 `deepseek-v4.1-flash` 在 2026-12-10 的普通助手风格输出，重采样结果可能不同；100 条与 30 条是两个独立快照，指标不可逐条对比。
+- 30 条基线含 **1 字样本**（`real-deepseek-chat-03` 正文「哎」）；100 条大样本含 **5 字极短样本**（`real-deepseek-thought-07` 正文「这张照片里」）与部分句子中途截断的短输出（例如 `real-deepseek-post-01` 结尾「从纸箱堆里刨」、`thought-02` 结尾「我忍不住」）。它们是真实模型输出而非伪造，但会压低真实集 recall（30 条基线 7/30 = 23.33%；100 条大样本 16/100 = 16.00%）；long-form 输出接近按场景 1600 `max_tokens` 上限（基线 796–1,605 字、大样本 828–1,571 字），无法仅凭文本确认是否完整。为保留已评测快照未重新采样，细节见 [`REAL-DATA-NOTICE.md`](../tests/fixtures/corpus/real/deepseek/REAL-DATA-NOTICE.md)。
 - 检测结论只代表「规则与结构判断」，不等于人类读者的主观感受；不以检测分数作为唯一质量目标（见 constitution 非目标）。
 - 标注存在主观性：同一句在不同场景（对话 vs 长文）是否算 AI 味可能不同，`scene` 字段用于后续按场景分组评测。
 - 当前不评测「改写后文本是否改变事实」；该约束由提示词和调用方边界保证，属于 Phase 2 的评测扩展方向。

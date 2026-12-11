@@ -27,7 +27,7 @@
   <g font-family="'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif">
     <text x="80" y="132" font-size="66" font-weight="700" letter-spacing="-1" fill="url(#accent)">remove-ai-feel</text>
     <text x="82" y="190" font-size="30" font-weight="600" fill="#e2e8f0">让 DeepSeek / ChatGPT 说人话</text>
-    <text x="82" y="232" font-size="19" fill="#94a3b8" letter-spacing="0.5">prompt packs · deterministic detector · outbound cleaner · rewrite once · eval</text>
+    <text x="82" y="232" font-size="19" fill="#94a3b8" letter-spacing="0.5">prompt packs · detector · cleaner · rewrite once · eval</text>
     <text x="82" y="286" font-size="16" fill="#64748b">TypeScript · zero runtime deps · Node.js ≥ 24 · MIT</text>
   </g>
 

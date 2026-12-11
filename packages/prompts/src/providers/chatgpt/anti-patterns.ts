@@ -1,77 +1,153 @@
 /**
- * ChatGPT 反模式清单（英文优先，中英双语）。
+ * ChatGPT 反模式清单（中英双语，内容按语言分别维护）。
  *
- * 面向 ChatGPT 英文输出的高发 AI 腔：助手开场 / 收尾、套话词、对比句式、三连排比、
- * 模糊限定、总结重述、格式装饰、说教 / 鸡汤。
- * 与 DeepSeek 的中文结构型反模式刻意区分：这里以英文词表与句式为主。
+ * 英文清单按 ChatGPT 英文输出的原生 AI 腔整理（spec-007 FR-3），不再逐条翻译中文类别：
+ * 覆盖 delve / tapestry / realm / leverage / seamless / robust / it's important to note /
+ * in today's fast-paced world / let's dive in / game-changer / unlock / elevate / testament to /
+ * not only... but also / as an AI / I hope this helps / in conclusion / furthermore 等，
+ * 并与 core `rules-en.ts` 的规则示例对齐（对应关系见下方注释）。
+ *
+ * 中文清单保留原有的等价类别与中文 AI 腔症状，不随英文清单一起改写。
  */
 
 import type { AntiPattern } from '../../shared/format.ts';
 import type { PromptLanguage } from '../../types.ts';
 
-/** 英文反模式清单。 */
+/**
+ * 英文反模式清单：英文 AI 文本的原生高频类别与表达。
+ *
+ * 与 core `rules-en.ts` 的对应关系（不新增 / 不修改 rule id 与 weight）：
+ * - assistant-preamble → en-assistant-preamble
+ * - closing-offer → en-closing-offer、en-assistant-tone
+ * - cliche-vocabulary → en-delve-cliche、en-important-words
+ * - hedging → en-hedging
+ * - contrast-cliche → en-not-just-but、en-not-about-it
+ * - summary-restatement → en-in-conclusion
+ * - written-connectors → en-written-transition
+ * - opening-hook → en-assistant-preamble（Let's dive in 等开场）
+ * - ai-self-reference → en-as-an-ai
+ * - hype-vocabulary → en-hype
+ * - format-decoration → en-markdown、en-numbered-list、en-emoji、en-em-dash
+ * - rule-of-three → en-rule-of-three
+ * - moralizing → en-moralizing
+ */
 const CHATGPT_ANTI_PATTERNS_EN: readonly AntiPattern[] = [
   {
     id: 'assistant-preamble',
     label: 'Assistant preamble',
-    description: 'opening the answer with assistant framing instead of content',
-    examples: ['Certainly!', "Sure, here's", 'Great question!', "I'd be happy to"],
+    description: 'opening with assistant framing instead of the answer',
+    examples: [
+      'Certainly!',
+      "Sure, here's the breakdown",
+      'Great question!',
+      "I'd be happy to help",
+    ],
   },
   {
     id: 'closing-offer',
     label: 'Closing offer',
-    description: 'ending with an offer to help more instead of stopping',
+    description: 'ending with an offer to keep helping instead of stopping',
     examples: [
       'I hope this helps',
       'Let me know if you have any questions',
       'Feel free to reach out',
+      'Is there anything else I can help with?',
     ],
   },
   {
     id: 'cliche-vocabulary',
     label: 'Cliché vocabulary',
     description: 'overused "sophisticated" words that signal generated text',
-    examples: ['delve', 'tapestry', 'testament', 'realm', 'leverage', 'navigate'],
+    examples: [
+      'delve',
+      'tapestry',
+      'realm',
+      'leverage',
+      'testament to',
+      'seamless',
+      'robust',
+      'meticulous',
+    ],
   },
   {
     id: 'contrast-cliche',
-    label: 'Contrast cliché',
-    description: 'the "not X, but Y" reveal and its variants',
-    examples: ["it's not just X, it's Y", 'not only... but also', "it's about X, not Y"],
+    label: 'Contrast construction',
+    description: 'the "not X but Y" reveal and its variants',
+    examples: ['not only... but also', "it's not just X, it's Y", "it's not about X, it's about Y"],
   },
   {
     id: 'rule-of-three',
     label: 'Rule-of-three',
-    description: 'forced triads and three-part parallel lists',
-    examples: ['fast, reliable, and scalable', 'X, Y, and Z'],
+    description: 'forced triads that pad the sentence instead of making a point',
+    examples: ['fast, reliable, and scalable', 'building, shipping, and learning'],
   },
   {
     id: 'hedging',
-    label: 'Hedging',
-    description: 'softening every claim and refusing to commit',
-    examples: ['it is important to note', 'to some extent', 'generally speaking', 'it depends'],
+    label: 'Hedging filler',
+    description: 'softening every claim and padding with importance phrases',
+    examples: [
+      "it's important to note",
+      "it's worth mentioning",
+      'generally speaking',
+      'it depends',
+    ],
   },
   {
     id: 'summary-restatement',
     label: 'Summary and restatement',
-    description: 'concluding summaries and restating the prompt back',
-    examples: ['In conclusion', 'Overall', 'To summarize', 'As I mentioned above'],
+    description: 'concluding summaries and repeating the prompt back',
+    examples: ['In conclusion', 'Overall', 'To sum up', 'At the end of the day'],
   },
   {
     id: 'format-decoration',
     label: 'Format decoration',
-    description: 'bold headings, bullet lists, em dashes and emoji nobody asked for',
-    examples: ['**Key takeaways**', '- bullet lists', '— em dashes', '😊'],
+    description: 'bold headings, bullets, em dashes and emoji nobody asked for',
+    examples: ['**Key takeaways**', '- bullet lists', '—', '😊'],
   },
   {
     id: 'moralizing',
-    label: 'Moralizing and hype',
-    description: 'telling the reader what to feel or ending on a motivational note',
-    examples: ['Remember,', 'At the end of the day', 'what really matters is'],
+    label: 'Moralizing and uplift',
+    description: 'telling the reader what to feel or ending on a motivational line',
+    examples: ['Remember that life is a journey', 'what really matters is', 'embrace the journey'],
+  },
+  {
+    id: 'opening-hook',
+    label: 'Generic opening hook',
+    description: 'a fake-context opener that could introduce any topic',
+    examples: [
+      "In today's fast-paced world",
+      'In the ever-evolving landscape of',
+      "Let's dive in",
+      "Let's unpack this",
+    ],
+  },
+  {
+    id: 'ai-self-reference',
+    label: 'AI self-reference',
+    description: 'reminding the reader that it is a model or an assistant',
+    examples: ['As an AI language model', "I'm just an AI", 'As your assistant'],
+  },
+  {
+    id: 'hype-vocabulary',
+    label: 'Hype vocabulary',
+    description: 'marketing adjectives that inflate ordinary things',
+    examples: [
+      'game-changer',
+      'unlock the potential',
+      'elevate your workflow',
+      'cutting-edge',
+      'revolutionary',
+    ],
+  },
+  {
+    id: 'written-connectors',
+    label: 'Essay connectors',
+    description: 'written transitions that nobody uses in speech',
+    examples: ['Furthermore', 'Moreover', 'Additionally', 'Therefore', 'Firstly'],
   },
 ];
 
-/** 中文反模式清单：英文类别翻译，并补充中文 AI 腔症状。 */
+/** 中文反模式清单（保持不变）：英文类别翻译，并补充中文 AI 腔症状。 */
 const CHATGPT_ANTI_PATTERNS_ZH: readonly AntiPattern[] = [
   {
     id: 'assistant-preamble',
