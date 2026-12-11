@@ -134,12 +134,14 @@ function chatGptRewriteRules(language: PromptLanguage): string {
     language === 'zh'
       ? [
           '只改表达，不改事实：事实、人名、数字、时间、承诺、关系与结论都不变。',
+          '必须真正改写：不能原样返回，不能只改标点；至少调整一半句子的句式和用词，保留全部信息与结尾。',
           '保留原意与所有关键细节：不新增没发生的事，也不删原句的信息。',
           '按上面的契约和场景规则重写，逐条避开用户消息里列出的问题。',
           '不要解释修改、不要输出前后对比、不要输出问题清单。',
         ]
       : [
           'Change the wording only. Facts, names, numbers, dates, promises, relationships and conclusions stay exactly the same.',
+          'Actually rewrite it: never return the text unchanged and never only change punctuation; rewrite the sentence structure and wording of at least half the sentences, keeping all information and the ending.',
           'Keep the meaning and every key detail: add nothing that did not happen, drop nothing from the original.',
           'Rewrite against the contract and scene rules above; fix every issue listed in the user message.',
           'Do not explain the edits, do not show a before/after, do not list the issues.',
@@ -176,7 +178,7 @@ function chatGptTopicFallback(language: PromptLanguage): string {
 /** 构建生成提示词。 */
 export function buildChatGPTPrompt(request: PackBuildRequest): { system: string; user: string } {
   const { scene, language } = request;
-  const constraints = resolveConstraints(scene, request.constraints);
+  const constraints = resolveConstraints(scene, request.constraints, request.language);
 
   const system = joinSections([
     chatGptIdentity(language),
@@ -208,7 +210,7 @@ export function buildChatGPTRewritePrompt(request: PackRewriteRequest): {
   user: string;
 } {
   const { scene, language, attempt } = request;
-  const constraints = resolveConstraints(scene, request.constraints);
+  const constraints = resolveConstraints(scene, request.constraints, request.language);
 
   const system = joinSections([
     chatGptIdentity(language),
@@ -226,14 +228,21 @@ export function buildChatGPTRewritePrompt(request: PackRewriteRequest): {
     language === 'zh'
       ? `【第 ${attempt} 次尝试：改写下面这段文字】`
       : `[Attempt ${attempt}: rewrite the text below]`;
-  const textOpen = language === 'zh' ? '<待改写文本>' : '<failed text>';
-  const textClose = language === 'zh' ? '</待改写文本>' : '</failed text>';
+  // 原文分隔符刻意不用 XML 风格标签：真实模型会把 <待改写文本>…</待改写文本> 当成空节点 /
+  // 结构标记而忽略原文（C-ReD 长文本复现），改用非 XML 分隔并在原文前明确声明原文非空。
+  const textStart = language === 'zh' ? '【待改写文本开始】' : '[Text to rewrite starts]';
+  const textEnd = language === 'zh' ? '【待改写文本结束】' : '[Text to rewrite ends]';
+  const textIntro =
+    language === 'zh'
+      ? '以下是完整原文，不是空文本，必须基于它改写。'
+      : 'Below is the complete original text. It is not empty; you must rewrite it.';
 
   const user = joinSections([
     attemptHeader,
-    textOpen,
+    textIntro,
+    textStart,
     request.failedText,
-    textClose,
+    textEnd,
     renderIssuesBlock(request.issues, language, attempt),
     renderTopicBlock(request.topic, language),
     renderPersonaBlock(request.persona, language),

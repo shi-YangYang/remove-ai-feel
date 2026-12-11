@@ -28,6 +28,13 @@
       }
     },
     {
+      "id": "deepseek-real-large",
+      "name": "DeepSeek 真实采样（AI, 100 条） vs 通用人类文本",
+      "corpus": "../tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl",
+      "provider": "deepseek",
+      "gate": false
+    },
+    {
       "id": "chatgpt-hc3",
       "name": "HC3 中文外部测试集（ChatGPT 回答 vs human）",
       "corpus": "../tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl",

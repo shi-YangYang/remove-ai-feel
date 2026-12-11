@@ -260,7 +260,13 @@ describe('rewriteText', () => {
   it('client 异常向上抛出', async () => {
     const client = createFakeClient('chatgpt', [new Error('bad gateway')]);
     await expect(
-      rewriteText({ provider: 'chatgpt', scene: 'reply', text: 'hello', client }),
+      rewriteText({
+        provider: 'chatgpt',
+        scene: 'reply',
+        text: 'hello',
+        client,
+        skipIfClean: false,
+      }),
     ).rejects.toThrow('bad gateway');
   });
 });

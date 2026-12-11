@@ -4,7 +4,7 @@
  * 职责：
  * - 固定话题库（5 场景 × ≥4 中文话题）与采样计划（场景轮转、稳定 id、按场景 max_tokens）；
  * - 输出与现有语料兼容的 JSONL（`id / text / label / provider / language / scene / note`）；
- * - 通过注入的 `LlmClient` 逐条请求真实模型（失败重试一次、空输出视为失败）；
+ * - 通过注入的 `LlmClient` 逐条请求真实模型（失败 / 空输出最多重试 4 次，仍失败视为该条失败）；
  * - 密钥脱敏工具（防止端点回显密钥进入日志 / 报告）。
  *
  * 设计约束：
@@ -38,7 +38,10 @@ export const SAMPLE_REAL_LANGUAGE = 'zh' as const;
 export const SAMPLE_REAL_SCENES: readonly StyleScene[] = STYLE_SCENES;
 
 /** 单条请求失败后的重试次数（网络抖动 / 端点偶发错误；不伪造数据）。 */
-export const SAMPLE_REAL_RETRY_LIMIT = 1;
+export const SAMPLE_REAL_RETRY_LIMIT = 4;
+
+/** 重试退避基数（毫秒）：第 n 次重试等待 n × 基数（线性），避免连续空转打满端点。 */
+export const SAMPLE_REAL_RETRY_BACKOFF_MS = 500;
 
 /**
  * 采样系统提示：普通「乐于助人的 AI 助手」。
@@ -427,11 +430,17 @@ export interface RunSamplingOptions {
   redact?: (message: string) => string;
 }
 
-/** 单条请求一个采样结果：先正常请求，失败或空输出时重试一次，再失败抛退出码 3。 */
+/**
+ * 单条请求一个采样结果：失败或空输出时按线性退避重试，最多 5 次尝试。
+ *
+ * 退避只用于「本次尝试失败后、下一次尝试前」，最后一条失败不再等待；
+ * 测试注入 `sleep` 记录退避序列，不产生真实等待。
+ */
 async function requestSampleWithRetry(
   client: LlmClient,
   plan: SamplePlanItem,
   total: number,
+  sleep: (ms: number) => Promise<void>,
   onProgress: ((line: string) => void) | undefined,
   redact: ((message: string) => string) | undefined,
 ): Promise<string> {
@@ -454,13 +463,17 @@ async function requestSampleWithRetry(
     }
     if (attempt < maxAttempts) {
       const reason = redact === undefined ? lastReason : redact(lastReason);
-      onProgress?.(`[${plan.index + 1}/${total}] 采样失败（${reason}），重试一次`);
+      const backoffMs = SAMPLE_REAL_RETRY_BACKOFF_MS * attempt;
+      onProgress?.(
+        `[${plan.index + 1}/${total}] 第 ${attempt}/${maxAttempts} 次尝试失败（${reason}），${backoffMs}ms 后重试`,
+      );
+      await sleep(backoffMs);
     }
   }
   const reason = redact === undefined ? lastReason : redact(lastReason);
   throw new SampleRealError(
     3,
-    `第 ${plan.index + 1} 条采样失败（${plan.scene} · ${plan.topic}）：${reason}`,
+    `第 ${plan.index + 1} 条采样失败（${plan.scene} · ${plan.topic}，已尝试 ${maxAttempts} 次）：${reason}`,
   );
 }
 
@@ -468,7 +481,7 @@ async function requestSampleWithRetry(
  * 逐条执行真实采样，返回与现有语料兼容的行。
  *
  * - 每条请求之间按 `delayMs` 等待（最后一条之后不等待）；
- * - 单条失败 / 空输出重试一次，仍失败则整体抛退出码 3（不写 partial 语料）；
+ * - 单条失败 / 空输出按线性退避重试 4 次（共 5 次尝试），仍失败则整体抛退出码 3（不写 partial 语料）；
  * - 不把密钥写进任何输出；错误信息只含场景 / 话题与模型错误。
  */
 export async function runSampling(options: RunSamplingOptions): Promise<SamplingCorpusRow[]> {
@@ -479,6 +492,7 @@ export async function runSampling(options: RunSamplingOptions): Promise<Sampling
       options.client,
       plan,
       options.plans.length,
+      sleep,
       options.onProgress,
       options.redact,
     );

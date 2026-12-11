@@ -29,4 +29,4 @@ export {
   DEFAULT_TIMEOUT_MS,
 } from './clients/index.ts';
 
-export { generateStyled, rewriteText } from './pipeline.ts';
+export { generateStyled, rewriteText, rewriteTextWithFallback } from './pipeline.ts';

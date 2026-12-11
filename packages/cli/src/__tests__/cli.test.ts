@@ -30,6 +30,10 @@ const AI_TEXT =
 /** 自然人类文本。 */
 const HUMAN_TEXT = '行 那明天下午吧 我看看时间再回你';
 
+/** fallback 测试用高质量改写（AI 分低）。 */
+const FALLBACK_REWRITE =
+  '说白了，这不只是一段普通的对话，更像一场有温度的交流。先理解对方，再去感受';
+
 /** 结构目标可以全过的人类样句（多句、有短句与问句）。 */
 const SCORE_PASS_TEXT = '走吧？\n行。\n那明天见吧，我先把东西收拾一下。';
 
@@ -104,8 +108,19 @@ function createFakeClient(provider: ProviderId, content: string): LlmClient {
   };
 }
 
+/** 假客户端：指定 model 与固定文本（用于区分 primary / fallback）。 */
+function createClientWithModel(provider: ProviderId, model: string, content: string): LlmClient {
+  return {
+    provider,
+    model,
+    complete: async () => ({ content }),
+  };
+}
+
 afterEach(() => {
   setRewriteClientFactoryForTest(undefined);
+  delete process.env.DEEPSEEK_FALLBACK_MODEL;
+  delete process.env.OPENAI_FALLBACK_MODEL;
 });
 
 describe('全局入口', () => {
@@ -701,6 +716,8 @@ describe('rewrite 命令', () => {
     const result = await run(['rewrite', '--help']);
     expect(result.code).toBe(0);
     expect(result.output).toContain('--dry-run');
+    expect(result.output).toContain('--force');
+    expect(result.output).toContain('--fallback-model');
   });
 
   it('--dry-run 无需密钥、不联网，输出提示词与请求体预览', async () => {
@@ -808,6 +825,95 @@ describe('rewrite 命令', () => {
     expect(data.metrics.sentenceCount).toBeGreaterThan(0);
   });
 
+  it('默认跳过干净文本（不调用模型、输出原文）；--force 强制调用', async () => {
+    let calls = 0;
+    setRewriteClientFactoryForTest((provider) => ({
+      provider,
+      model: 'fake-model',
+      complete: async () => {
+        calls += 1;
+        return { content: '强制改写后的说法' };
+      },
+    }));
+
+    const skipped = await run(['rewrite', '--provider', 'deepseek'], HUMAN_TEXT);
+    expect(skipped.code).toBe(0);
+    expect(skipped.output.trim()).toBe(HUMAN_TEXT);
+    expect(skipped.errors).toContain('attempts=0');
+    expect(skipped.errors).toContain('cleaned=false');
+    expect(calls).toBe(0);
+
+    const forced = await run(['rewrite', '--provider', 'deepseek', '--force'], HUMAN_TEXT);
+    expect(forced.code).toBe(0);
+    expect(forced.output.trim()).toBe('强制改写后的说法');
+    expect(forced.errors).toContain('attempts=1');
+    expect(calls).toBe(1);
+  });
+
+  it('--fallback-model 时创建 fallback 客户端并选择更优结果', async () => {
+    const created: (string | undefined)[] = [];
+    setRewriteClientFactoryForTest((provider, options) => {
+      created.push(options.model);
+      return options.model === 'deepseek-pro'
+        ? createClientWithModel(provider, 'deepseek-pro', FALLBACK_REWRITE)
+        : createClientWithModel(provider, 'deepseek-flash', AI_TEXT);
+    });
+
+    const result = await run(
+      ['rewrite', '--provider', 'deepseek', '--fallback-model', 'deepseek-pro'],
+      AI_TEXT,
+    );
+    expect(result.code).toBe(0);
+    expect(created).toEqual([undefined, 'deepseek-pro']);
+    expect(result.output.trim()).toBe(FALLBACK_REWRITE);
+    expect(result.errors).toContain('model=deepseek-pro');
+  });
+
+  it('环境变量 DEEPSEEK_FALLBACK_MODEL 配置 fallback 客户端', async () => {
+    process.env.DEEPSEEK_FALLBACK_MODEL = 'deepseek-env-pro';
+    const created: (string | undefined)[] = [];
+    setRewriteClientFactoryForTest((provider, options) => {
+      created.push(options.model);
+      return options.model === 'deepseek-env-pro'
+        ? createClientWithModel(provider, 'deepseek-env-pro', FALLBACK_REWRITE)
+        : createClientWithModel(provider, 'deepseek-flash', AI_TEXT);
+    });
+
+    const result = await run(['rewrite', '--provider', 'deepseek'], AI_TEXT);
+    expect(result.code).toBe(0);
+    expect(created).toEqual([undefined, 'deepseek-env-pro']);
+    expect(result.output.trim()).toBe(FALLBACK_REWRITE);
+  });
+
+  it('ChatGPT 使用 OPENAI_FALLBACK_MODEL 配置 fallback 客户端', async () => {
+    process.env.OPENAI_FALLBACK_MODEL = 'gpt-5-pro';
+    const created: (string | undefined)[] = [];
+    setRewriteClientFactoryForTest((provider, options) => {
+      created.push(options.model);
+      return options.model === 'gpt-5-pro'
+        ? createClientWithModel(provider, 'gpt-5-pro', FALLBACK_REWRITE)
+        : createClientWithModel(provider, 'gpt-5-mini', AI_TEXT);
+    });
+
+    const result = await run(['rewrite', '--provider', 'chatgpt'], AI_TEXT);
+    expect(result.code).toBe(0);
+    expect(created).toEqual([undefined, 'gpt-5-pro']);
+    expect(result.output.trim()).toBe(FALLBACK_REWRITE);
+  });
+
+  it('未配置 fallback 时只创建一个客户端（默认行为不变）', async () => {
+    const created: (string | undefined)[] = [];
+    setRewriteClientFactoryForTest((provider, options) => {
+      created.push(options.model);
+      return createClientWithModel(provider, 'deepseek-flash', FALLBACK_REWRITE);
+    });
+
+    const result = await run(['rewrite', '--provider', 'deepseek'], AI_TEXT);
+    expect(result.code).toBe(0);
+    expect(created).toEqual([undefined]);
+    expect(result.output.trim()).toBe(FALLBACK_REWRITE);
+  });
+
   it('模型超时 / HTTP 错误映射退出码 3', async () => {
     const timeoutClient: LlmClient = {
       provider: 'deepseek',
@@ -817,7 +923,7 @@ describe('rewrite 命令', () => {
       },
     };
     setRewriteClientFactoryForTest(() => timeoutClient);
-    const timeoutResult = await run(['rewrite'], HUMAN_TEXT);
+    const timeoutResult = await run(['rewrite', '--force'], HUMAN_TEXT);
     expect(timeoutResult.code).toBe(3);
     expect(timeoutResult.errors).toContain('超时');
 
@@ -829,7 +935,7 @@ describe('rewrite 命令', () => {
       },
     };
     setRewriteClientFactoryForTest(() => requestErrorClient);
-    const requestResult = await run(['rewrite'], HUMAN_TEXT);
+    const requestResult = await run(['rewrite', '--force'], HUMAN_TEXT);
     expect(requestResult.code).toBe(3);
     expect(requestResult.errors).toContain('模型请求失败');
   });

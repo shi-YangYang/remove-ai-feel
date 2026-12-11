@@ -5,7 +5,8 @@
  * `tests/fixtures/corpus/generic/human.jsonl`）组装成 benchmark 使用的真实评测集，
  * 输出确定性 JSONL：
  *
- * - AI 半：按采样文件顺序取前 `--human-limit` 条 `label: ai` 样本，字段原样保留；
+ * - AI 半：按采样文件顺序取前 `--ai-limit` 条 `label: ai` 样本，字段原样保留；
+ *   `--ai-limit` 缺省等于 `--human-limit`（默认 30），保持既有 30 + 30 平衡行为；
  * - human 半：按通用人类文本文件顺序取前 `--human-limit` 条 `label: human` 样本，
  *   `provider` 改为 AI 半的提供方（评测画像），`note` 保留 `generic human` 来源说明；
  * - id 唯一：AI 用采样 id，human 用 `generic-human-<序号>`（3 位补零）；
@@ -15,7 +16,7 @@
  * 用法：
  *   node scripts/build-real-benchmark.ts
  *   node scripts/build-real-benchmark.ts --sampled <path> --human <path> \
- *     --human-limit 30 --output <path>
+ *     --human-limit 30 --ai-limit 100 --output <path>
  *
  * 只使用 Node 内建能力；测试通过 `runBuildRealBenchmark(args, io, deps)` 注入
  * 临时目录与内存 I/O，不联网。
@@ -37,8 +38,11 @@ export const DEFAULT_SAMPLED_PATH = 'tests/fixtures/corpus/real/deepseek/deepsee
 /** 默认通用人类文本（30 条人工撰写文本，不含任何模型生成内容）。 */
 export const DEFAULT_HUMAN_PATH = 'tests/fixtures/corpus/generic/human.jsonl';
 
-/** 默认每类抽样条数（30 AI + 30 human）。 */
+/** 默认 human 抽样条数（30 human）。 */
 export const DEFAULT_HUMAN_LIMIT = 30;
+
+/** 默认 AI 抽样条数：与 human 对齐，保持 30 + 30 平衡（显式 --ai-limit 可覆盖）。 */
+export const DEFAULT_AI_LIMIT = DEFAULT_HUMAN_LIMIT;
 
 /** 默认输出路径（benchmark `deepseek-real` 数据集读取）。 */
 export const DEFAULT_OUTPUT_PATH =
@@ -74,6 +78,8 @@ export class RealBenchmarkBuildError extends Error {
 export interface BuildRealBenchmarkOptions {
   sampled: string;
   human: string;
+  /** AI 半抽取条数；未显式传 --ai-limit 时等于 humanLimit。 */
+  aiLimit: number;
   humanLimit: number;
   output: string;
   help: boolean;
@@ -98,6 +104,7 @@ export function parseBuildRealBenchmarkArgs(args: readonly string[]): BuildRealB
   let sampled = DEFAULT_SAMPLED_PATH;
   let human = DEFAULT_HUMAN_PATH;
   let humanLimit = DEFAULT_HUMAN_LIMIT;
+  let aiLimit: number | undefined;
   let output = DEFAULT_OUTPUT_PATH;
   let help = false;
 
@@ -121,6 +128,9 @@ export function parseBuildRealBenchmarkArgs(args: readonly string[]): BuildRealB
       case '--human-limit':
         humanLimit = parsePositiveInteger(readValue(arg), arg);
         break;
+      case '--ai-limit':
+        aiLimit = parsePositiveInteger(readValue(arg), arg);
+        break;
       case '--output':
         output = readValue(arg);
         break;
@@ -133,7 +143,8 @@ export function parseBuildRealBenchmarkArgs(args: readonly string[]): BuildRealB
     }
   }
 
-  return { sampled, human, humanLimit, output, help };
+  // --ai-limit 缺省等于 --human-limit：默认保持 30 + 30，大样本显式传 100。
+  return { sampled, human, aiLimit: aiLimit ?? humanLimit, humanLimit, output, help };
 }
 
 /** 脚本帮助文本。 */
@@ -142,19 +153,23 @@ export function renderUsage(): string {
 
 组装真实评测集：真实 DeepSeek 采样（ai）+ 通用人类文本（human，无模型生成内容）。
 输出 JSONL 字段 id / text / label / provider / language / scene / note，确定性、可重复生成；
-benchmark 的 deepseek-real 数据集读取该文件。HC3 / ChatGPT 语料不参与本数据集。
+benchmark 的 deepseek-real（默认）与 deepseek-real-large（大样本）分别读取对应输出文件；
+HC3 / ChatGPT 语料不参与本数据集。
 
 选项：
       --sampled <path>       真实采样语料（默认 ${DEFAULT_SAMPLED_PATH}）
       --human <path>         通用人类文本（默认 ${DEFAULT_HUMAN_PATH}）
-      --human-limit <n>      每类抽取条数（默认 ${DEFAULT_HUMAN_LIMIT}）
+      --human-limit <n>      human 抽取条数（默认 ${DEFAULT_HUMAN_LIMIT}）
+      --ai-limit <n>         AI 抽取条数（默认等于 --human-limit；大样本用 100）
       --output <path>        输出路径（默认 ${DEFAULT_OUTPUT_PATH}）
   -h, --help                 显示帮助
 
 规则：
-  - AI 半取采样文件前 n 条 label=ai 样本，字段原样保留（含采样 note）；
-  - human 半取通用人类文本前 n 条 label=human 样本，provider 改为采样提供方
+  - AI 半取采样文件前 --ai-limit 条 label=ai 样本，字段原样保留（含采样 note）；
+  - human 半取通用人类文本前 --human-limit 条 label=human 样本，provider 改为采样提供方
     （评测画像），note 保留 generic human 来源说明；
+  - 默认 30 AI + 30 human（--ai-limit 等于 --human-limit）；大样本模式加 --ai-limit 100，
+    并分别用 --sampled / --output 指向大样本文件与大样本评测集（human 仍为 30）。
   - human id 为 ${HUMAN_ID_PREFIX}-001…；id 重复 / 样本不足 → 退出码 2，不写 partial 文件。
 `;
 }
@@ -184,12 +199,13 @@ function selectRows(
   limit: number,
   sourcePath: string,
   sourceLabel: string,
+  limitOption: string,
 ): ParsedRow[] {
   const matched = rows.filter((row) => row.label === label);
   if (matched.length < limit) {
     throw new RealBenchmarkBuildError(
       `${sourceLabel}不足：${sourcePath} 只有 ${matched.length} 条 label=${label} 样本，需要 ${limit} 条` +
-        '（可用 --human-limit 调小条数）',
+        `（可用 ${limitOption} 调小条数）`,
     );
   }
   return matched.slice(0, limit);
@@ -199,12 +215,27 @@ function selectRows(
 export function assembleRealBenchmarkRows(
   sampledRows: readonly ParsedRow[],
   humanRows: readonly ParsedRow[],
-  limit: number,
+  aiLimit: number,
+  humanLimit: number,
   sampledPath = DEFAULT_SAMPLED_PATH,
   humanPath = DEFAULT_HUMAN_PATH,
 ): RealBenchmarkRow[] {
-  const aiRows = selectRows(sampledRows, 'ai', limit, sampledPath, '真实采样 AI 样本');
-  const humanSourceRows = selectRows(humanRows, 'human', limit, humanPath, '通用人类样本');
+  const aiRows = selectRows(
+    sampledRows,
+    'ai',
+    aiLimit,
+    sampledPath,
+    '真实采样 AI 样本',
+    '--ai-limit',
+  );
+  const humanSourceRows = selectRows(
+    humanRows,
+    'human',
+    humanLimit,
+    humanPath,
+    '通用人类样本',
+    '--human-limit',
+  );
   const provider = aiRows[0]?.provider;
   if (provider === undefined) {
     throw new RealBenchmarkBuildError(`真实采样语料为空：${sampledPath}`);
@@ -358,6 +389,7 @@ export async function runBuildRealBenchmark(
     const rows = assembleRealBenchmarkRows(
       sampledRows,
       humanRows,
+      options.aiLimit,
       options.humanLimit,
       toDisplayPath(cwd, sampledPath),
       toDisplayPath(cwd, humanPath),

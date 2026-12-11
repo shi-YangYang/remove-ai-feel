@@ -7,7 +7,12 @@
 
 export * from './types.ts';
 
-export { SCENE_DEFAULTS, resolveConstraints, resolveLintLimits } from './shared/scenes.ts';
+export {
+  SCENE_DEFAULTS,
+  SCENE_DEFAULTS_EN,
+  resolveConstraints,
+  resolveLintLimits,
+} from './shared/scenes.ts';
 
 export {
   PROMPT_PACKS,

@@ -134,12 +134,14 @@ function deepSeekRewriteRules(language: PromptLanguage): string {
     language === 'zh'
       ? [
           '只改表达，不改事实：人物、时间、数字、承诺、关系、因果和结论都不变。',
+          '必须真正改写：不能原样返回，不能只改标点；至少调整一半句子的句式和用词，保留全部信息与结尾。',
           '保留原意与关键信息：不新增没发生的事，也不删掉原句里的信息。',
           '按上面的文风契约和场景规则重写，逐条避开下面列出的问题。',
           '不要解释修改原因，不要输出前后对比，不要输出问题清单。',
         ]
       : [
           'Change the wording only. Facts, names, times, numbers, promises, relationships, causes and conclusions stay exactly the same.',
+          'Actually rewrite it: never return the text unchanged and never only change punctuation; rewrite the sentence structure and wording of at least half the sentences, keeping all information and the ending.',
           'Keep the meaning and every key detail: add no events that did not happen, drop nothing from the original.',
           'Rewrite against the contract and scene rules above; fix every issue listed in the user message.',
           'Do not explain the edits, do not show a before/after, do not list the issues.',
@@ -176,7 +178,7 @@ function deepSeekTopicFallback(language: PromptLanguage): string {
 /** 构建生成提示词。 */
 export function buildDeepSeekPrompt(request: PackBuildRequest): { system: string; user: string } {
   const { scene, language } = request;
-  const constraints = resolveConstraints(scene, request.constraints);
+  const constraints = resolveConstraints(scene, request.constraints, request.language);
 
   const system = joinSections([
     deepSeekIdentity(language),
@@ -208,7 +210,7 @@ export function buildDeepSeekRewritePrompt(request: PackRewriteRequest): {
   user: string;
 } {
   const { scene, language, attempt } = request;
-  const constraints = resolveConstraints(scene, request.constraints);
+  const constraints = resolveConstraints(scene, request.constraints, request.language);
 
   const system = joinSections([
     deepSeekIdentity(language),
@@ -226,14 +228,22 @@ export function buildDeepSeekRewritePrompt(request: PackRewriteRequest): {
     language === 'zh'
       ? `【第 ${attempt} 次尝试：改写下面这段文字】`
       : `[Attempt ${attempt}: rewrite the text below]`;
-  const textOpen = language === 'zh' ? '<待改写文本>' : '<failed text>';
-  const textClose = language === 'zh' ? '</待改写文本>' : '</failed text>';
+  // 原文分隔符刻意不用 XML 风格标签：真实 DeepSeek 调用中 <待改写文本>…</待改写文本>
+  // 会被模型当成空节点 / 结构标记而忽略原文（C-ReD 长文本复现），改用中文书名号式分隔，
+  // 并在原文前明确声明「原文非空」，避免模型误判输入为空。
+  const textStart = language === 'zh' ? '【待改写文本开始】' : '[Text to rewrite starts]';
+  const textEnd = language === 'zh' ? '【待改写文本结束】' : '[Text to rewrite ends]';
+  const textIntro =
+    language === 'zh'
+      ? '以下是完整原文，不是空文本，必须基于它改写。'
+      : 'Below is the complete original text. It is not empty; you must rewrite it.';
 
   const user = joinSections([
     attemptHeader,
-    textOpen,
+    textIntro,
+    textStart,
     request.failedText,
-    textClose,
+    textEnd,
     renderIssuesBlock(request.issues, language, attempt),
     renderTopicBlock(request.topic, language),
     renderPersonaBlock(request.persona, language),

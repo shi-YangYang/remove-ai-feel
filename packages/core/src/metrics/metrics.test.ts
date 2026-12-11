@@ -176,6 +176,16 @@ describe('STYLE_PROFILES / getStyleProfile', () => {
       particlesPerKilo: 2.98,
       roleSimilarity: 0.135,
     });
+    expect(profile.englishBaseline).toEqual({
+      avgSentenceLength: 7.99875,
+      shortSentenceRatio: 0.35603125,
+      commasPerKilo: 68.0903125,
+      questionRatio: 0.015625,
+      particlesPerKilo: 0,
+      roleSimilarity: 0,
+    });
+    expect(profile.notes.join('')).toContain('32 条');
+    expect(profile.notes.join('')).toContain('不参与 styleScore');
   });
 
   it('chatgpt 画像：基线明确为 null，说明标注待标定', () => {
@@ -183,8 +193,16 @@ describe('STYLE_PROFILES / getStyleProfile', () => {
     expect(profile.id).toBe('chatgpt');
     expect(profile.defaultLanguage).toBe('en');
     expect(profile.baseline).toBeNull();
+    expect(profile.englishBaseline).toBeNull();
     expect(profile.notes.join('')).toContain('待真实语料标定');
     expect(profile.detection).toEqual({ minLength: 120, verdictAi: 50, verdictMild: 28 });
+  });
+
+  it('englishBaseline 为可选字段：两个画像都显式提供（DeepSeek 实测 / ChatGPT null）', () => {
+    expect('englishBaseline' in STYLE_PROFILES.deepseek).toBe(true);
+    expect('englishBaseline' in STYLE_PROFILES.chatgpt).toBe(true);
+    expect(STYLE_PROFILES.deepseek.englishBaseline).not.toBeNull();
+    expect(STYLE_PROFILES.chatgpt.englishBaseline).toBeNull();
   });
 
   it('两个画像都有英文目标（avg ≤22 词、问句 ≥0.02、破折号 ≤4）', () => {

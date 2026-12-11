@@ -64,31 +64,54 @@ describe('ChatGPT 常驻契约', () => {
 });
 
 describe('ChatGPT 反模式', () => {
-  it('英文覆盖助手腔 / 套话 / 对比 / 排比 / 模糊限定 / 总结 / 格式 / 说教', () => {
+  it('英文覆盖英文原生助手腔 / 套话 / 开头钩子 / 对比 / 排比 / 模糊限定 / 总结 / 格式 / 说教 / AI 自指 / 宣传 / 连接词', () => {
     const patterns = getChatGPTAntiPatterns('en');
+    expect(patterns.length).toBeGreaterThanOrEqual(9);
     const labels = patterns.map((pattern) => pattern.label).join('|');
     for (const label of [
       'Assistant preamble',
       'Closing offer',
       'Cliché vocabulary',
-      'Contrast cliché',
+      'Contrast construction',
       'Rule-of-three',
-      'Hedging',
+      'Hedging filler',
       'Summary and restatement',
       'Format decoration',
-      'Moralizing and hype',
+      'Moralizing and uplift',
+      'Generic opening hook',
+      'AI self-reference',
+      'Hype vocabulary',
+      'Essay connectors',
     ]) {
       expect(labels).toContain(label);
     }
-    const examples = patterns.flatMap((pattern) => pattern.examples).join('|');
-    for (const example of [
-      'Certainly!',
-      'I hope this helps',
+
+    const examples = patterns
+      .flatMap((pattern) => pattern.examples)
+      .join('|')
+      .toLowerCase();
+    for (const expression of [
+      'certainly!',
+      'i hope this helps',
       'delve',
-      "it's not just X, it's Y",
-      'In conclusion',
+      'tapestry',
+      'realm',
+      'leverage',
+      'seamless',
+      'robust',
+      "it's important to note",
+      "in today's fast-paced world",
+      "let's dive in",
+      'game-changer',
+      'unlock',
+      'elevate',
+      'testament to',
+      'not only',
+      'as an ai',
+      'in conclusion',
+      'furthermore',
     ]) {
-      expect(examples).toContain(example);
+      expect(examples).toContain(expression);
     }
   });
 
@@ -108,11 +131,54 @@ describe('ChatGPT 反模式', () => {
     }
   });
 
-  it('id 稳定且中英一一对应', () => {
-    const en = getChatGPTAntiPatterns('en');
-    const ids = en.map((pattern) => pattern.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(getChatGPTAntiPatterns('zh').map((pattern) => pattern.id));
+  it('英文清单不是中文翻译：无中文字符且含中文清单没有的英文原生表达', () => {
+    const serialized = JSON.stringify(getChatGPTAntiPatterns('en'));
+    expect(serialized).not.toMatch(/[\u4e00-\u9fff]/u);
+
+    const enLower = serialized.toLowerCase();
+    const zhLower = JSON.stringify(getChatGPTAntiPatterns('zh')).toLowerCase();
+    for (const native of [
+      "in today's fast-paced world",
+      'as an ai language model',
+      'game-changer',
+      "it's important to note",
+    ]) {
+      expect(enLower).toContain(native);
+      expect(zhLower).not.toContain(native);
+    }
+  });
+
+  it('id 稳定：中文 id 不变，英文在既有 id 上增量扩展', () => {
+    const zhIds = getChatGPTAntiPatterns('zh').map((pattern) => pattern.id);
+    expect(zhIds).toEqual([
+      'assistant-preamble',
+      'closing-offer',
+      'cliche-vocabulary',
+      'contrast-cliche',
+      'rule-of-three',
+      'hedging',
+      'summary-restatement',
+      'format-decoration',
+      'moralizing',
+    ]);
+
+    const enIds = getChatGPTAntiPatterns('en').map((pattern) => pattern.id);
+    expect(new Set(enIds).size).toBe(enIds.length);
+    for (const id of zhIds) {
+      expect(enIds).toContain(id);
+    }
+  });
+
+  it('英文生成提示注入英文原生反模式，中文仍用中文清单', () => {
+    const en = chatgptPromptPack.build({ scene: 'chat', language: 'en' }).system;
+    expect(en).toContain('[Anti-patterns (the checker flags these)]');
+    expect(en).toContain("In today's fast-paced world");
+    expect(en).toContain('As an AI language model');
+    expect(en).not.toContain('助手开场');
+
+    const zh = chatgptPromptPack.build({ scene: 'chat', language: 'zh' }).system;
+    expect(zh).toContain('【反模式清单（出现就会被代码判为 AI 腔）】');
+    expect(zh).toContain('助手开场');
   });
 });
 
@@ -184,6 +250,28 @@ describe('ChatGPT 生成提示词', () => {
     }
   });
 
+  it('英文默认值使用 SCENE_DEFAULTS_EN，中文仍用中文字数', () => {
+    expect(chatgptPromptPack.build({ scene: 'chat', language: 'en' }).system).toContain(
+      'no more than 40 words',
+    );
+    expect(chatgptPromptPack.build({ scene: 'post', language: 'en' }).system).toContain(
+      'no more than 50 words',
+    );
+    expect(chatgptPromptPack.build({ scene: 'reply', language: 'en' }).system).toContain(
+      'no more than 50 words',
+    );
+    expect(chatgptPromptPack.build({ scene: 'long-form', language: 'en' }).system).toContain(
+      'no more than 400 words',
+    );
+    expect(chatgptPromptPack.build({ scene: 'thought', language: 'en' }).system).toContain(
+      'no more than 40 words',
+    );
+
+    expect(chatgptPromptPack.build({ scene: 'chat', language: 'zh' }).system).toContain(
+      '不超过 60 字',
+    );
+  });
+
   it('long-form 明确允许段落与句号、禁止标题与分点', () => {
     const { system } = chatgptPromptPack.build({ scene: 'long-form', language: 'en' });
     expect(system).toContain('paragraph breaks and periods are allowed');
@@ -251,14 +339,62 @@ describe('ChatGPT 改写提示词', () => {
     });
     expect(system).toContain('attempt 2');
     expect(system).toContain('[Rewrite rules]');
+    expect(system).toContain('Actually rewrite it');
+    expect(system).toContain('never return the text unchanged');
+    expect(system).toContain('never only change punctuation');
+    expect(system).toContain('at least half the sentences');
+    expect(system).toContain('keeping all information and the ending');
     expect(user).toContain("Certainly! It's not just a meal, it's a journey.");
+    expect(user).toContain(
+      'Below is the complete original text. It is not empty; you must rewrite it.',
+    );
+    expect(user).toContain('[Text to rewrite starts]');
+    expect(user).toContain('[Text to rewrite ends]');
+    expect(user).not.toContain('<failed text>');
+    expect(user).not.toContain('</failed text>');
     expect(user).toContain('Round 1 check failed: 出现助手开场白 [assistant_preamble]');
     expect(user).toContain('Change the wording only, never the facts');
     expect(user).toContain('answer a dinner invitation');
   });
 
-  it('中文改写提示用中文轮次标签', () => {
+  it('原文被非 XML 分隔符完整包住，且原文前有非空声明', () => {
+    const failedText = 'The first paragraph goes here.\n\nThe second paragraph goes here.';
     const { user } = chatgptPromptPack.buildRewrite({
+      scene: 'long-form',
+      language: 'en',
+      failedText,
+      issues,
+      attempt: 2,
+    });
+    const startIndex = user.indexOf('[Text to rewrite starts]');
+    const endIndex = user.indexOf('[Text to rewrite ends]');
+    const introIndex = user.indexOf('Below is the complete original text. It is not empty');
+    const textIndex = user.indexOf(failedText);
+    expect(introIndex).toBeGreaterThanOrEqual(0);
+    expect(startIndex).toBeGreaterThan(introIndex);
+    expect(textIndex).toBeGreaterThan(startIndex);
+    expect(endIndex).toBeGreaterThan(textIndex);
+    expect(user).toContain(failedText);
+  });
+
+  it('中文改写提示用中文非 XML 分隔符与非空声明', () => {
+    const { user } = chatgptPromptPack.buildRewrite({
+      scene: 'reply',
+      language: 'zh',
+      failedText: '这是必须被改写的完整原文。',
+      issues,
+      attempt: 2,
+    });
+    expect(user).toContain('以下是完整原文，不是空文本，必须基于它改写');
+    expect(user).toContain('【待改写文本开始】');
+    expect(user).toContain('【待改写文本结束】');
+    expect(user).toContain('这是必须被改写的完整原文。');
+    expect(user).not.toContain('<待改写文本>');
+    expect(user).not.toContain('</待改写文本>');
+  });
+
+  it('中文改写提示用中文轮次标签', () => {
+    const { system, user } = chatgptPromptPack.buildRewrite({
       scene: 'chat',
       language: 'zh',
       failedText: '当然！很高兴为您服务。',
@@ -267,6 +403,17 @@ describe('ChatGPT 改写提示词', () => {
     });
     expect(user).toContain('第 1 轮未通过：出现助手开场白（assistant_preamble）');
     expect(user).toContain('只改表达，不改事实');
+    expect(system).toContain('必须真正改写');
+    expect(system).toContain('不能原样返回');
+    expect(system).toContain('不能只改标点');
+    expect(system).toContain('至少调整一半句子');
+    expect(system).toContain('保留全部信息与结尾');
+  });
+
+  it('生成提示不含改写专属要求', () => {
+    const { system } = chatgptPromptPack.build({ scene: 'chat', language: 'en' });
+    expect(system).not.toContain('Actually rewrite it');
+    expect(system).not.toContain('never return the text unchanged');
   });
 
   it('问题过多时最多列 8 条且 error 优先', () => {
