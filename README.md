@@ -24,7 +24,7 @@ Prompt packs, deterministic detection, cleanup and one-shot rewriting that make 
 
 ## Install
 
-Requires Node.js ≥ 24 and pnpm ≥ 12. The project is currently developed from source; no npm release yet:
+Requires Node.js ≥ 24 and pnpm ≥ 12. Install from source:
 
 ```bash
 git clone git@github.com:shi-YangYang/remove-ai-feel.git
@@ -62,7 +62,7 @@ pnpm raf -- prompt --provider deepseek --scene chat --topic "回复朋友约饭"
 pnpm raf -- providers
 
 # Evaluate detection quality on an annotated JSONL corpus
-pnpm raf -- eval tests/fixtures/corpus/benchmark.jsonl --provider deepseek
+pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl --provider deepseek
 ```
 
 Real model rewriting needs a key and incurs API cost. It cleans, detects, and rewrites at most once if the result is still flagged:
@@ -130,7 +130,7 @@ The toolkit combines generation-time prompt constraints with post-generation det
 2. **Deterministic detector (zero tokens)**: Chinese and English AI-tell rules plus structural metrics (sentence length, short-sentence ratio, comma density, questions, repeated openings, dash/list/bold usage), with quote-content exemption, density normalization and a 0–100 score.
 3. **Outbound cleaner**: removes Markdown, emoji, stage directions, assistant preambles/closings, customer-service boilerplate and trailing periods without touching facts.
 4. **Rewrite once**: if the cleaned result still fails scenario lint, the pipeline asks the model to rewrite once with the concrete issues attached (`styleRetries`), then returns the last result instead of looping.
-5. **Evaluation**: `pnpm benchmark` runs annotated JSONL corpora and writes a confusion matrix, per-scene metrics and a deterministic SVG chart so prompt-pack updates can be compared.
+5. **Evaluation**: `pnpm benchmark` runs annotated JSONL corpora and writes a confusion matrix, per-scene metrics and deterministic JSON/Markdown reports so prompt-pack updates can be compared.
 
 ## Providers
 
@@ -146,54 +146,45 @@ See [`docs/prompt-packs.md`](docs/prompt-packs.md) for prompt content details an
 
 ## Evaluation
 
-The goal is **de-AI rewriting**, not AI-text provenance detection. Detection is kept as an auxiliary self-check for surface AI tells.
+Evaluation follows **DREP v1.1** (De-AI Rewrite Evaluation Protocol): dataset definition, frozen configuration, rewrite metrics, rule-coverage self-check, fidelity checks and recorded artifacts. Full protocol: [`docs/evaluation-protocol.md`](docs/evaluation-protocol.md).
 
-### Real-text rewrite check (C-ReD)
+### Dataset
 
-Inputs are 50 DeepSeek-V3 texts from the open-source Chinese benchmark [C-ReD](https://github.com/HeraldofLight/C-ReD) (ACL 2026 Findings), 10 each from composition, news, film review, paper and Q&A, paired with human answers to the same prompts. Clean texts (AI-flavor score ≤ 2 and no lint issues) are left untouched; only AI-flavored texts are rewritten. The pipeline also runs a fidelity repair pass when the rewrite keeps less than 75% of the original length or less than 30% of its character bigrams.
+The evaluation corpus is a DeepSeek-only subset of [C-ReD](https://github.com/HeraldofLight/C-ReD) (ACL 2026 Findings), from its question-answer domain:
 
-| Metric                       | All 50 texts | AI-flavored subset (17) | Human reference |
-| ---------------------------- | -----------: | ----------------------: | --------------: |
-| Mean AI-flavor score         |  2.48 → 1.64 |         **7.18 → 4.41** |               — |
-| Improved / unchanged / worse |  10 / 38 / 2 |              10 / 7 / 0 |               — |
-| Mean sentence length (chars) |  35.4 → 31.9 |                       — |            41.7 |
-| Short-sentence ratio         |  0.6% → 1.7% |                       — |            1.6% |
-| Length retained              |        94.6% |                     89% |               — |
-| Character-bigram overlap     |        82.2% |                     60% |               — |
+| Item                                              | Size |
+| ------------------------------------------------- | ---: |
+| Question / DeepSeek answer / human answer triples |  200 |
+| DeepSeek-V3 triples                               |  100 |
+| DeepSeek-R1 triples                               |  100 |
+| Benchmark rows (AI + human)                       |  400 |
 
-26/50 inputs were already clean and skipped (zero model calls); 7 rewrites triggered the fidelity repair. The 2 worse cases are short news items whose AI score rose by 2–3 points; the rewrite is not applied blindly to every text.
+Files: [`deepseek-qa-triples.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-triples.jsonl), [`deepseek-qa-benchmark.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl). Source, sampling and citation: [`CRED-NOTICE.md`](tests/fixtures/corpus/external/cred/CRED-NOTICE.md).
 
-With `--fallback-model deepseek-v4-pro`, the same run drops the AI-flavored subset from 7.18 to **1.12** (16/17 improved, 0 worse), but content retention falls to 85% length and 39% bigram overlap, and 10 rewrites end below the fidelity threshold. The fallback is a quality/cost trade-off, not a free win.
+### Protocol
 
-C-ReD has no explicit license, so its raw texts are **not bundled** in this repository; the numbers above are aggregate results from a local evaluation. Method and citation: [`docs/research/cred-rewrite-eval.md`](docs/research/cred-rewrite-eval.md).
+- `pnpm benchmark` evaluates the 400-row benchmark and writes [`reports/benchmark.json`](reports/benchmark.json) and [`reports/benchmark.md`](reports/benchmark.md): accuracy, precision, recall, FPR, score distribution, confusion matrix and per-group metrics.
+- Rewrite evaluation uses the same C-ReD questions with DeepSeek answers as input, measures before/after AI-flavor score, sentence structure, length retention and character-bigram overlap, and records every sample.
+- Clean text is skipped; rewrites below the fidelity threshold receive one repair pass; optional `--fallback-model` is reported as a separate condition.
 
-### Auxiliary: rule-coverage detection
+### Measured run
 
-The rule detector is a style checker, not a general AIGC detector. On the 60-sample hand-curated DeepSeek corpus it reaches 100% by construction:
+A real rewrite run on 50 C-ReD DeepSeek Q&A answers (25 DeepSeek-V3 + 25 DeepSeek-R1, `deepseek-v4.1-flash`, 2026-12-11):
 
-![Detection benchmark on the annotated DeepSeek test set](docs/assets/eval-deepseek.svg)
+| Metric                       |          All 50 | AI-flavored subset (13) |
+| ---------------------------- | --------------: | ----------------------: |
+| Mean AI-flavor score         | 2.34 → **1.24** |         9.00 → **4.77** |
+| Improved / unchanged / worse |      7 / 43 / 0 |               7 / 6 / 0 |
+| Length retained              |           99.4% |                   97.7% |
+| Character-bigram overlap     |           96.3% |                   88.2% |
 
-| Metric               | Result                                 |
-| -------------------- | -------------------------------------- |
-| Accuracy             | 100%                                   |
-| Precision            | 100%                                   |
-| Recall (AI detected) | 100%                                   |
-| False positive rate  | 0%                                     |
-| F1                   | 100%                                   |
-| Mean score           | AI 74.23 / human 1.67                  |
-| AI samples           | 30 detected (24 `ai` + 6 `mild`)       |
-| Human samples        | 30 classified human, 0 false positives |
+37 clean answers were skipped with zero model calls; 13 AI-flavored answers were edited in a single pass (`maxRetries=0`). The editor prompt trades some score reduction for fidelity: the earlier multi-retry run reached 2.31 on the same subset, but retained 85.9% length and 49.5% bigram overlap with 5 low-fidelity rewrites; this first-pass run keeps 97.7% length and 88.2% bigram overlap with 0 low-fidelity rewrites. Full per-sample metrics: [`reports/cred-qa-rewrite.json`](reports/cred-qa-rewrite.json), [`reports/cred-qa-rewrite.md`](reports/cred-qa-rewrite.md).
+
+### Reproduce
 
 ```bash
-pnpm benchmark   # regenerate reports/benchmark.json, reports/benchmark.md and the chart above
-```
-
-This corpus is a rule-coverage set, not a sample of real-world model traffic. On C-ReD's 10,982 DeepSeek-V3 texts the same rules detect 1 AI sample (0.009%) with 28/10,997 human false positives (0.25%): they do not generalize to arbitrary AI text. Full metrics and corpus schema: [`reports/benchmark.md`](reports/benchmark.md) and [`docs/evaluation.md`](docs/evaluation.md).
-
-A single-corpus quick check is also available:
-
-```bash
-pnpm raf -- eval <corpus.jsonl> --provider deepseek
+pnpm benchmark
+pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl --provider deepseek
 ```
 
 ## API

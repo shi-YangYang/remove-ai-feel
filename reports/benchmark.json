@@ -3,340 +3,58 @@
   "passed": true,
   "datasets": [
     {
-      "id": "deepseek-zh",
-      "name": "DeepSeek 中文标注测试集",
-      "provider": "deepseek",
-      "gate": true,
-      "reportOnly": false,
-      "total": 60,
-      "ai": 30,
-      "human": 30,
-      "aiDetected": 30,
-      "humanDetected": 0,
-      "accuracy": 1,
-      "precision": 1,
-      "recall": 1,
-      "falsePositiveRate": 0,
-      "f1": 1,
-      "avgAiScore": 74.23,
-      "avgHumanScore": 1.67,
-      "confusion": {
-        "ai": {
-          "human": 0,
-          "mild": 6,
-          "ai": 24
-        },
-        "human": {
-          "human": 30,
-          "mild": 0,
-          "ai": 0
-        }
-      },
-      "scoreDistribution": {
-        "bins": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
-        "ai": [0, 0, 0, 0, 3, 7, 2, 3, 6, 9],
-        "human": [28, 0, 2, 0, 0, 0, 0, 0, 0, 0]
-      },
-      "byScene": {
-        "chat": {
-          "total": 16,
-          "ai": 6,
-          "human": 10,
-          "accuracy": 1,
-          "recall": 1,
-          "falsePositiveRate": 0
-        },
-        "long-form": {
-          "total": 9,
-          "ai": 5,
-          "human": 4,
-          "accuracy": 1,
-          "recall": 1,
-          "falsePositiveRate": 0
-        },
-        "post": {
-          "total": 16,
-          "ai": 9,
-          "human": 7,
-          "accuracy": 1,
-          "recall": 1,
-          "falsePositiveRate": 0
-        },
-        "reply": {
-          "total": 11,
-          "ai": 6,
-          "human": 5,
-          "accuracy": 1,
-          "recall": 1,
-          "falsePositiveRate": 0
-        },
-        "thought": {
-          "total": 8,
-          "ai": 4,
-          "human": 4,
-          "accuracy": 1,
-          "recall": 1,
-          "falsePositiveRate": 0
-        }
-      },
-      "byLanguage": {
-        "zh": {
-          "total": 60,
-          "ai": 30,
-          "human": 30,
-          "accuracy": 1,
-          "recall": 1,
-          "falsePositiveRate": 0
-        }
-      },
-      "thresholds": {
-        "minAccuracy": 0.85,
-        "minRecall": 0.8,
-        "maxFalsePositiveRate": 0.2
-      },
-      "passed": true
-    },
-    {
-      "id": "deepseek-real",
-      "name": "DeepSeek 真实采样（AI） vs 通用人类文本",
-      "provider": "deepseek",
-      "gate": true,
-      "reportOnly": false,
-      "total": 60,
-      "ai": 30,
-      "human": 30,
-      "aiDetected": 7,
-      "humanDetected": 0,
-      "accuracy": 0.6167,
-      "precision": 1,
-      "recall": 0.2333,
-      "falsePositiveRate": 0,
-      "f1": 0.3783,
-      "avgAiScore": 13.43,
-      "avgHumanScore": 1.67,
-      "confusion": {
-        "ai": {
-          "human": 23,
-          "mild": 6,
-          "ai": 1
-        },
-        "human": {
-          "human": 30,
-          "mild": 0,
-          "ai": 0
-        }
-      },
-      "scoreDistribution": {
-        "bins": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
-        "ai": [19, 2, 2, 4, 2, 0, 1, 0, 0, 0],
-        "human": [28, 0, 2, 0, 0, 0, 0, 0, 0, 0]
-      },
-      "byScene": {
-        "chat": {
-          "total": 16,
-          "ai": 6,
-          "human": 10,
-          "accuracy": 0.75,
-          "recall": 0.3333,
-          "falsePositiveRate": 0
-        },
-        "long-form": {
-          "total": 10,
-          "ai": 6,
-          "human": 4,
-          "accuracy": 0.4,
-          "recall": 0,
-          "falsePositiveRate": 0
-        },
-        "post": {
-          "total": 13,
-          "ai": 6,
-          "human": 7,
-          "accuracy": 0.9231,
-          "recall": 0.8333,
-          "falsePositiveRate": 0
-        },
-        "reply": {
-          "total": 11,
-          "ai": 6,
-          "human": 5,
-          "accuracy": 0.4545,
-          "recall": 0,
-          "falsePositiveRate": 0
-        },
-        "thought": {
-          "total": 10,
-          "ai": 6,
-          "human": 4,
-          "accuracy": 0.4,
-          "recall": 0,
-          "falsePositiveRate": 0
-        }
-      },
-      "byLanguage": {
-        "zh": {
-          "total": 60,
-          "ai": 30,
-          "human": 30,
-          "accuracy": 0.6167,
-          "recall": 0.2333,
-          "falsePositiveRate": 0
-        }
-      },
-      "thresholds": {
-        "minAccuracy": 0.55,
-        "minRecall": 0.2,
-        "maxFalsePositiveRate": 0.1
-      },
-      "passed": true
-    },
-    {
-      "id": "deepseek-real-large",
-      "name": "DeepSeek 真实采样（AI, 100 条） vs 通用人类文本",
+      "id": "cred-deepseek-qa",
+      "name": "C-ReD DeepSeek Q&A 子集（200 组问答，AI / human 各 200 行）",
       "provider": "deepseek",
       "gate": false,
       "reportOnly": true,
-      "total": 130,
-      "ai": 100,
-      "human": 30,
-      "aiDetected": 16,
-      "humanDetected": 0,
-      "accuracy": 0.3538,
-      "precision": 1,
-      "recall": 0.16,
-      "falsePositiveRate": 0,
-      "f1": 0.2759,
-      "avgAiScore": 10.5,
-      "avgHumanScore": 1.67,
-      "confusion": {
-        "ai": {
-          "human": 84,
-          "mild": 11,
-          "ai": 5
-        },
-        "human": {
-          "human": 30,
-          "mild": 0,
-          "ai": 0
-        }
-      },
-      "scoreDistribution": {
-        "bins": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
-        "ai": [70, 11, 3, 4, 5, 4, 3, 0, 0, 0],
-        "human": [28, 0, 2, 0, 0, 0, 0, 0, 0, 0]
-      },
-      "byScene": {
-        "chat": {
-          "total": 30,
-          "ai": 20,
-          "human": 10,
-          "accuracy": 0.4333,
-          "recall": 0.15,
-          "falsePositiveRate": 0
-        },
-        "long-form": {
-          "total": 24,
-          "ai": 20,
-          "human": 4,
-          "accuracy": 0.1667,
-          "recall": 0,
-          "falsePositiveRate": 0
-        },
-        "post": {
-          "total": 27,
-          "ai": 20,
-          "human": 7,
-          "accuracy": 0.7037,
-          "recall": 0.6,
-          "falsePositiveRate": 0
-        },
-        "reply": {
-          "total": 25,
-          "ai": 20,
-          "human": 5,
-          "accuracy": 0.2,
-          "recall": 0,
-          "falsePositiveRate": 0
-        },
-        "thought": {
-          "total": 24,
-          "ai": 20,
-          "human": 4,
-          "accuracy": 0.2083,
-          "recall": 0.05,
-          "falsePositiveRate": 0
-        }
-      },
-      "byLanguage": {
-        "zh": {
-          "total": 130,
-          "ai": 100,
-          "human": 30,
-          "accuracy": 0.3538,
-          "recall": 0.16,
-          "falsePositiveRate": 0
-        }
-      },
-      "thresholds": {
-        "minAccuracy": 0.85,
-        "minRecall": 0.8,
-        "maxFalsePositiveRate": 0.2
-      },
-      "passed": false
-    },
-    {
-      "id": "chatgpt-hc3",
-      "name": "HC3 中文外部测试集（ChatGPT 回答 vs human）",
-      "provider": "chatgpt",
-      "gate": false,
-      "reportOnly": true,
-      "total": 120,
-      "ai": 60,
-      "human": 60,
+      "total": 400,
+      "ai": 200,
+      "human": 200,
       "aiDetected": 0,
-      "humanDetected": 0,
-      "accuracy": 0.5,
+      "humanDetected": 2,
+      "accuracy": 0.495,
       "precision": 0,
       "recall": 0,
-      "falsePositiveRate": 0,
+      "falsePositiveRate": 0.01,
       "f1": 0,
-      "avgAiScore": 4.58,
-      "avgHumanScore": 3.32,
+      "avgAiScore": 2.88,
+      "avgHumanScore": 3.72,
       "confusion": {
         "ai": {
-          "human": 60,
+          "human": 200,
           "mild": 0,
           "ai": 0
         },
         "human": {
-          "human": 60,
-          "mild": 0,
+          "human": 198,
+          "mild": 2,
           "ai": 0
         }
       },
       "scoreDistribution": {
         "bins": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
-        "ai": [49, 10, 1, 0, 0, 0, 0, 0, 0, 0],
-        "human": [50, 7, 3, 0, 0, 0, 0, 0, 0, 0]
+        "ai": [184, 15, 1, 0, 0, 0, 0, 0, 0, 0],
+        "human": [168, 20, 10, 2, 0, 0, 0, 0, 0, 0]
       },
       "byScene": {
         "reply": {
-          "total": 120,
-          "ai": 60,
-          "human": 60,
-          "accuracy": 0.5,
+          "total": 400,
+          "ai": 200,
+          "human": 200,
+          "accuracy": 0.495,
           "recall": 0,
-          "falsePositiveRate": 0
+          "falsePositiveRate": 0.01
         }
       },
       "byLanguage": {
         "zh": {
-          "total": 120,
-          "ai": 60,
-          "human": 60,
-          "accuracy": 0.5,
+          "total": 400,
+          "ai": 200,
+          "human": 200,
+          "accuracy": 0.495,
           "recall": 0,
-          "falsePositiveRate": 0
+          "falsePositiveRate": 0.01
         }
       },
       "thresholds": {

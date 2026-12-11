@@ -19,9 +19,8 @@ import { setRewriteClientFactoryForTest } from '../commands/rewrite.ts';
 
 /** 语料路径（从本测试文件解析到仓库根）。 */
 const CORPUS_DIR = fileURLToPath(new URL('../../../../tests/fixtures/corpus/', import.meta.url));
-const DEEPSEEK_CORPUS = join(CORPUS_DIR, 'deepseek.jsonl');
-const CHATGPT_CORPUS = join(CORPUS_DIR, 'chatgpt.jsonl');
-const BENCHMARK_CORPUS = join(CORPUS_DIR, 'benchmark.jsonl');
+/** C-ReD DeepSeek Q&A 子集（spec-008 / decision-010 后仓库唯一评测语料）。 */
+const CRED_BENCHMARK = join(CORPUS_DIR, 'external/cred/deepseek-qa-benchmark.jsonl');
 
 /** 典型 AI 腔文本。 */
 const AI_TEXT =
@@ -590,20 +589,20 @@ describe('score 命令', () => {
 });
 
 describe('eval 命令', () => {
-  it('benchmark 语料达标：退出码 0、准确率与混淆矩阵可见', async () => {
-    const result = await run(['eval', BENCHMARK_CORPUS]);
-    expect(result.code).toBe(0);
+  it('C-ReD 真实语料：默认门槛不达标退出码 1，指标与混淆矩阵可见', async () => {
+    const result = await run(['eval', CRED_BENCHMARK]);
+    expect(result.code).toBe(1);
     expect(result.output).toContain('准确率');
     expect(result.output).toContain('AI 检出率');
     expect(result.output).toContain('human 误报率');
     expect(result.output).toContain('混淆矩阵');
     expect(result.output).toContain('deepseek');
-    expect(result.output).toContain('chatgpt');
+    expect(result.output).toContain('未达标');
   });
 
-  it('--json 输出总体、分组与混淆矩阵，准确率 ≥ 0.8', async () => {
-    const result = await run(['eval', BENCHMARK_CORPUS, '--json']);
-    expect(result.code).toBe(0);
+  it('--json 输出总体、分组与混淆矩阵，指标与真实语料一致', async () => {
+    const result = await run(['eval', CRED_BENCHMARK, '--json']);
+    expect(result.code).toBe(1);
     const data = JSON.parse(result.output) as {
       corpus: string;
       provider: string | null;
@@ -616,32 +615,35 @@ describe('eval 命令', () => {
       confusion: { ai: Record<string, number>; human: Record<string, number> };
       groups: Array<{ provider: string; total: number; accuracy: number }>;
     };
-    expect(data.passed).toBe(true);
-    // benchmark.jsonl = deepseek（60 条）+ chatgpt（22 条）并集；语料扩充后同步期望值。
-    expect(data.total).toBe(82);
-    expect(data.accuracy).toBeGreaterThanOrEqual(0.8);
-    expect(data.recall).toBeGreaterThanOrEqual(0.8);
-    expect(data.falsePositiveRate).toBeLessThanOrEqual(0.2);
-    expect(data.avgAiScore).toBeGreaterThan(0);
-    expect(data.confusion.ai.ai).toBeGreaterThan(0);
-    expect(data.groups).toHaveLength(2);
+    expect(data.passed).toBe(false);
+    // C-ReD DeepSeek Q&A 子集：200 组问答展开为 400 行（AI / human 各 200）。
+    expect(data.total).toBe(400);
+    expect(data.accuracy).toBeCloseTo(0.495, 6);
+    expect(data.recall).toBe(0);
+    expect(data.falsePositiveRate).toBeCloseTo(0.01, 6);
+    expect(data.avgAiScore).toBeCloseTo(2.88, 6);
+    expect(data.confusion.ai.human).toBe(200);
+    expect(data.confusion.human.human).toBe(198);
+    expect(data.groups).toHaveLength(1);
+    expect(data.groups[0]?.provider).toBe('deepseek');
   });
 
   it('--provider 过滤后只评测该提供方样本，并输出分组', async () => {
-    const result = await run(['eval', DEEPSEEK_CORPUS, '--provider', 'deepseek', '--json']);
-    expect(result.code).toBe(0);
+    const result = await run(['eval', CRED_BENCHMARK, '--provider', 'deepseek', '--json']);
+    expect(result.code).toBe(1);
     const data = JSON.parse(result.output) as {
       provider: string;
       total: number;
       groups: Array<{ provider: string; total: number }>;
     };
     expect(data.provider).toBe('deepseek');
-    expect(data.total).toBe(60);
+    expect(data.total).toBe(400);
+    expect(data.groups).toHaveLength(1);
     expect(data.groups[0]?.provider).toBe('deepseek');
   });
 
   it('准确率未达门槛时退出码 1（门槛可调）', async () => {
-    const invalid = await run(['eval', CHATGPT_CORPUS, '--min-accuracy', '1.1']);
+    const invalid = await run(['eval', CRED_BENCHMARK, '--min-accuracy', '1.1']);
     expect(invalid.code).toBe(2);
     expect(invalid.errors).toContain('--min-accuracy');
 
@@ -673,9 +675,11 @@ describe('eval 命令', () => {
       expect(below.output).toContain('未达标');
     });
 
-    // benchmark 全量准确率为 1，在 1.0 门槛下应通过。
-    const strict = await run(['eval', BENCHMARK_CORPUS, '--min-accuracy', '1']);
+    // C-ReD 子集 accuracy 0.495：0.4 门槛通过，0.5 门槛不通过。
+    const strict = await run(['eval', CRED_BENCHMARK, '--min-accuracy', '0.4']);
     expect(strict.code).toBe(0);
+    const boundary = await run(['eval', CRED_BENCHMARK, '--min-accuracy', '0.5']);
+    expect(boundary.code).toBe(1);
   });
 
   it('非法语料退出码 2（不 partial 输出）', async () => {

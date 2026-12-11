@@ -102,7 +102,7 @@ function makeConfig(dir: string): BenchmarkConfig {
         corpus: join(dir, 'corpus.jsonl'),
         provider: 'deepseek',
         gate: true,
-        chart: join(dir, 'assets', 'eval-deepseek.svg'),
+        chart: join(dir, 'assets', 'chart-deepseek.svg'),
       },
     ],
     outputs: {
@@ -284,7 +284,7 @@ describe('writeBenchmarkArtifacts', () => {
 
     expect(paths.json).toBe(config.outputs.json);
     expect(paths.markdown).toBe(config.outputs.markdown);
-    expect(paths.charts).toEqual([join(dir, 'assets', 'eval-deepseek.svg')]);
+    expect(paths.charts).toEqual([join(dir, 'assets', 'chart-deepseek.svg')]);
 
     await expect(access(paths.json)).resolves.toBeUndefined();
     await expect(access(paths.markdown)).resolves.toBeUndefined();
@@ -319,7 +319,7 @@ describe('writeBenchmarkArtifacts', () => {
     const report = makeReport();
     const paths = await writeBenchmarkArtifacts(config, report);
     expect(paths.charts).toEqual([]);
-    await expect(access(join(dir, 'assets', 'eval-deepseek.svg'))).rejects.toThrow();
+    await expect(access(join(dir, 'assets', 'chart-deepseek.svg'))).rejects.toThrow();
   });
 
   it('多数据集按配置生成各自的图表', async () => {
@@ -329,7 +329,7 @@ describe('writeBenchmarkArtifacts', () => {
     config.datasets.push({
       id: 'chatgpt-en',
       name: 'ChatGPT 英文标注测试集',
-      corpus: join(dir, 'chatgpt.jsonl'),
+      corpus: join(dir, 'corpus-chatgpt.jsonl'),
       provider: 'chatgpt',
       gate: true,
       chart: secondChart,
@@ -339,7 +339,7 @@ describe('writeBenchmarkArtifacts', () => {
       makeResult('chatgpt-en', 'ChatGPT 英文标注测试集'),
     ]);
     const paths = await writeBenchmarkArtifacts(config, report);
-    expect(paths.charts).toEqual([join(dir, 'assets', 'eval-deepseek.svg'), secondChart]);
+    expect(paths.charts).toEqual([join(dir, 'assets', 'chart-deepseek.svg'), secondChart]);
     await expect(access(secondChart)).resolves.toBeUndefined();
   });
 
@@ -348,21 +348,21 @@ describe('writeBenchmarkArtifacts', () => {
     const config = makeConfig(dir);
     config.datasets = [
       {
-        id: 'hc3-external',
-        name: 'HC3 外部集',
-        corpus: join(dir, 'hc3.jsonl'),
+        id: 'external-report-only',
+        name: '外部 report-only 数据集',
+        corpus: join(dir, 'external.jsonl'),
         provider: 'chatgpt',
         gate: false,
-        chart: join(dir, 'assets', 'eval-hc3.svg'),
+        chart: join(dir, 'assets', 'chart-external.svg'),
       },
     ];
-    const result = makeResult('hc3-external', 'HC3 外部集');
+    const result = makeResult('external-report-only', '外部 report-only 数据集');
     const report = buildBenchmarkReport(config.title, [
       { ...result, gate: false, reportOnly: true },
     ]);
     expect(report.passed).toBe(true);
     const paths = await writeBenchmarkArtifacts(config, report);
-    expect(paths.charts).toEqual([join(dir, 'assets', 'eval-hc3.svg')]);
+    expect(paths.charts).toEqual([join(dir, 'assets', 'chart-external.svg')]);
     const chart = await readFile(paths.charts[0] ?? '', 'utf8');
     expect(chart).toContain('report-only（不参与总体判定）');
   });
@@ -387,6 +387,6 @@ describe('writeBenchmarkArtifacts', () => {
     expect(cliError.message).toContain('benchmark.json');
     // JSON 先写失败，Markdown / SVG 不应产生。
     await expect(access(config.outputs.markdown)).rejects.toThrow();
-    await expect(access(join(dir, 'assets', 'eval-deepseek.svg'))).rejects.toThrow();
+    await expect(access(join(dir, 'assets', 'chart-deepseek.svg'))).rejects.toThrow();
   });
 });

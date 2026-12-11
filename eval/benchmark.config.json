@@ -2,43 +2,10 @@
   "title": "remove-ai-feel detection benchmark",
   "datasets": [
     {
-      "id": "deepseek-zh",
-      "name": "DeepSeek 中文标注测试集",
-      "corpus": "../tests/fixtures/corpus/deepseek.jsonl",
+      "id": "cred-deepseek-qa",
+      "name": "C-ReD DeepSeek Q&A 子集（200 组问答，AI / human 各 200 行）",
+      "corpus": "../tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl",
       "provider": "deepseek",
-      "gate": true,
-      "chart": "../docs/assets/eval-deepseek.svg",
-      "thresholds": {
-        "minAccuracy": 0.85,
-        "minRecall": 0.8,
-        "maxFalsePositiveRate": 0.2
-      }
-    },
-    {
-      "id": "deepseek-real",
-      "name": "DeepSeek 真实采样（AI） vs 通用人类文本",
-      "corpus": "../tests/fixtures/corpus/real/deepseek/deepseek-real-vs-generic-human.jsonl",
-      "provider": "deepseek",
-      "gate": true,
-      "chart": "../docs/assets/eval-deepseek-real.svg",
-      "thresholds": {
-        "minAccuracy": 0.55,
-        "minRecall": 0.2,
-        "maxFalsePositiveRate": 0.1
-      }
-    },
-    {
-      "id": "deepseek-real-large",
-      "name": "DeepSeek 真实采样（AI, 100 条） vs 通用人类文本",
-      "corpus": "../tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl",
-      "provider": "deepseek",
-      "gate": false
-    },
-    {
-      "id": "chatgpt-hc3",
-      "name": "HC3 中文外部测试集（ChatGPT 回答 vs human）",
-      "corpus": "../tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl",
-      "provider": "chatgpt",
       "gate": false
     }
   ],

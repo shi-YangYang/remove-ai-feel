@@ -389,7 +389,7 @@ export function renderRealRewriteMarkdown(report: RealRewriteReport): string {
     '- 请求头只记录名称；`--header` 的值由运行环境提供（OpenCode Go / DSH 归属头的说明见 `docs/providers.md`）。',
   );
   lines.push(
-    '- 产物：`reports/real-rewrite.json`、`reports/real-rewrite.md`、`docs/assets/eval-real-rewrite.svg`。',
+    '- 产物：`samples/rewrite/real-rewrite.json`、`samples/rewrite/real-rewrite.md`、`samples/rewrite/real-rewrite.svg`（本地生成，不提交仓库）。',
   );
   lines.push(
     '- 退出码：0 成功（重写部分失败也返回 0，失败数记入报告）；2 参数 / 配置 / 写盘错误；3 采样请求错误。',

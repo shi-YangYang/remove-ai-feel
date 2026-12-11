@@ -1,86 +1,106 @@
-# C-ReD 真实文本改写评测（DeepSeek）
+# C-ReD DeepSeek Q&A 子集：评测数据与结果说明
 
 ## 目的
 
-验证「去 AI 味」在**真实社区 AI 文本**上的效果，而不是只用本项目自己采样的输出或人工构造语料。评测输入来自开源中文 AI 文本检测基准 **C-ReD**（ACL 2026 Findings），不把本项目采样当测试集。
+仓库的评测数据只保留 **C-ReD `question answer` 领域的 DeepSeek 子集**（decision-010）。早期的人工构造语料、项目自采样输出、HC3 外部样本与五领域小样本改写结果都已删除：它们来源混杂、规模有限，无法作为稳定的对照基线。
 
-## 数据来源
+本文件说明当前数据集的来源、结构、检测自查结果、改写评测方法与复现方式。所有数字都是「该数据 + 该规则版本」的快照，由 `pnpm benchmark` 重新生成。
 
+## 数据来源与抽样
+
+- 数据集：**C-ReD: A Comprehensive Chinese Benchmark for AI-Generated Text Detection Derived from Real-World Prompts**（ACL 2026 Findings）
 - 论文：<https://arxiv.org/abs/2604.11796>
 - 仓库：<https://github.com/HeraldofLight/C-ReD>
-- 数据：C-ReD 五个领域（composition / news / film review / paper / question answer），DeepSeek-V3 生成文本 + 同题人类文本
-- 规模：128,610 条（全基准）；本次每领域取前 10 组同题配对，共 50 组
-- 字段：`text / label / generator / prompt / composition_title`
-- 标签：C-ReD 原始 `label=0` 为 AI、`label=1` 为 human；本评测按文件来源映射为 `ai` / `human`
+- 子集文件：`benchmark data/question answer/` 下的
+  - `CReD_question_answer_deepseek-v3.csv`
+  - `CReD_question_answer_deepseek-r1.csv`
+  - `CReD_question_answer_human.csv`
 
-C-ReD 仓库当前**没有显式 LICENSE**，因此：
+抽样规则（确定性，不按结果挑选）：
 
-- 原始文本只在本地评测，不提交进本仓库；
-- 仓库只保留评测方法、聚合指标与引用；
-- 如需复现，请自行从上述仓库获取数据并遵守其条款。
+1. 按原始 CSV 顺序读取 DeepSeek-V3 / DeepSeek-R1 回答，各取前 100 条；
+2. 用 `original_id = human.id` 匹配同题人类回答；无法配对的样本跳过并记录；
+3. 原始文本不改写，只做字段重命名与 id 生成；
+4. 输出 200 组三元组；每组展开为 AI / human 两行，共 400 行 benchmark。
 
-## 方法
+C-ReD 仓库当前**没有显式 LICENSE**。本仓库只保存 200 组抽样、引用与 [`CRED-NOTICE.md`](../../tests/fixtures/corpus/external/cred/CRED-NOTICE.md)；再分发、商用或衍生使用前请自行核对原仓库 / 论文作者的要求。
 
-对每条 DeepSeek-V3 文本运行项目 `rewriteText`（DeepSeek provider、long-form、zh、maxRetries=1、额外要求「保留原文全部信息点与结尾」），记录：
+## 数据集结构
 
-- AI 腔分数（项目检测器，越低越好）
-- 句长 / 短句占比（与同题人类文本对比）
-- 长度保留率（改写后 / 原文）
-- 字符 bigram 重合率（粗略内容保留指标）
-- 原样返回 / 空输出 / 错误
+文件：
 
-## 结果（50 条五领域，2026-12-11 快照）
+```text
+tests/fixtures/corpus/external/cred/
+├── deepseek-qa-triples.jsonl    # 200 组：question / deepseek_answer / human_answer
+├── deepseek-qa-benchmark.jsonl  # 400 行：AI / human 各 200
+└── CRED-NOTICE.md               # 来源、抽样、许可证与引用
+```
 
-| 指标               |      全部 50 条 | 有 AI 腔子集（17 条） | 人类同题参考 |
-| ------------------ | --------------: | --------------------: | -----------: |
-| AI 腔平均分        | 2.48 → **1.64** |       7.18 → **4.41** |            — |
-| 下降 / 原样 / 变差 |     10 / 38 / 2 |            10 / 7 / 0 |            — |
-| 平均句长（字）     |     35.4 → 31.9 |                     — |         41.7 |
-| 短句占比           |     0.6% → 1.7% |                     — |         1.6% |
-| 长度保留率         |           94.6% |                   89% |            — |
-| bigram 重合率      |           82.2% |                   60% |            — |
+三元组字段：`id`（`cred-qa-<pair_id>`）、`pair_id`（`v3-001…v3-100` / `r1-001…r1-100`）、`question`、`question_title`、`deepseek_answer`、`human_answer`、`generator`（`deepseek-v3` / `deepseek-r1`）、`language`（`zh`）、`source`（`C-ReD/question answer`）、`original_id`。
 
-- 26/50 条输入本身 AI 腔分数 ≤ 2 且无 lint 问题，直接跳过（attempts=0），避免把已经像人的文本改出新 AI 腔。
-- 7 条改写触发保真修复（长度 < 75% 或 bigram < 30%）；修复提示明确「长度至少 75%、重合至少 30%」。
-- 2 条变差的是短新闻（0→2/3），说明短文本改写仍有风险；有 AI 腔子集（分数 ≥ 3）10 条下降、7 条原样、0 条变差。
-- 端点输出有随机性，单轮数字不是稳定承诺；检测器分数只是自查指标，不等于人类评审。
+benchmark 字段：`id`（`cred-qa-<pair_id>-ai` / `-human`）、`text`、`label`（`ai` / `human`）、`provider`（`deepseek`）、`language`（`zh`）、`scene`（`reply`）、`note`（来源 + pair + original_id）。
 
-## 阈值放在提示词里吗？
+结构约束：
 
-可以，但只放在**保真修复提示**里，作为软目标；首次改写不写死长度阈值。
+- 三元组 `id` / `pair_id` 唯一；benchmark 行 `id` 唯一；
+- AI / human 行通过 `id` 前缀（`cred-qa-<pair_id>-ai/-human`）与三元组关联，文本分别等于对应的 `deepseek_answer` / `human_answer`；
+- 同一 human 回答同题服务 V3 / R1 两条 AI 回答：200 行 human 对应 100 段不同文本；
+- AI 文本不重复；human 文本按同题各出现 2 次；
+- `provider=deepseek` 表示生成方；human 行只表示评测画像，不是 DeepSeek 生成。
 
-- 代码侧：`长度比 < 0.75` 或 `char-bigram 重合 < 0.30` 触发一次保真修复；这两个数值同时写进修复提示（「长度至少 75%、重合至少 30%」），让模型知道目标。
-- 首次改写只保留「保留全部信息与结尾」的定性要求。之前把「长度 ≥80% / 句长接近原文」放进首次改写，模型反而更保守（原样返回从 8 条升到 11 条），所以已回退。
-- `skip-clean` 阈值（AI 分 ≤2 且无 lint 问题直接跳过）只放在代码里，不写进提示词，避免模型用「我已经像人」自我豁免。
-- 结论：**阈值可以写进提示词，但必须由代码检查兜底**；提示词负责方向，代码负责判定。
+## 检测自查结果（`cred-deepseek-qa`，report-only）
 
-## 模型 fallback 对照
+对 400 行逐条运行规则检测器（`provider=deepseek`）：
 
-默认 `deepseek-v4.1-flash` 之外，可用 `--fallback-model deepseek-v4-pro` 在「原样返回 / 分数未降」时从原文再改一次：
+| 指标                 | 结果    | 说明                           |
+| -------------------- | ------- | ------------------------------ |
+| 准确率               | 49.50%  | AI / human 各 200 行           |
+| 精确率 / F1          | 0 / 0   | 检出样本中无真正 AI 样本       |
+| AI 检出率（recall）  | 0.00%   | 200 条 DeepSeek 回答不命中规则 |
+| human 误报率（FPR）  | 1.00%   | 200 条人类回答中 2 条被判 mild |
+| 平均 AI 腔分         | 2.88    | AI 行                          |
+| 平均人类文本分       | 3.72    | human 行                       |
+| 混淆矩阵（ai 行）    | 200/0/0 | human / mild / ai              |
+| 混淆矩阵（human 行） | 198/2/0 | human / mild / ai              |
 
-| 指标（有 AI 腔 17 条） |       flash | flash → pro fallback |
-| ---------------------- | ----------: | -------------------: |
-| AI 腔平均分            | 7.18 → 4.41 |      7.18 → **1.12** |
-| 下降 / 原样 / 变差     |  10 / 7 / 0 |       **16 / 1 / 0** |
-| 长度保留               |         89% |                  85% |
-| bigram 重合            |         60% |              **39%** |
+解读：
 
-fallback 显著压低分数，但删减更多细节；适合「文风优先」场景，不适合「信息保真优先」场景。默认 CLI 不启用 fallback。
+- 规则型检测器在真实社区问答文本上几乎不命中 DeepSeek 回答，说明它只能做「显式 AI 腔表面特征」自查，不是通用 AIGC 检测器；
+- 低 recall 不影响改写主任务：改写仍按检测结果决定是否处理，但评测结论不宣称检测能力；
+- 该数据集在 `eval/benchmark.config.json` 中为 `gate: false`（report-only），避免把真实数据的低指标变成 CI 失败；报告仍完整写出指标与混淆矩阵。
 
-## 检测器说明
+## 改写评测方法与阈值
 
-同一批 C-ReD 数据上，项目规则检测器对 DeepSeek-V3 的 AI 文本几乎不命中：
+- **输入**：C-ReD 三元组中的 DeepSeek-V3 / R1 回答；同题 human 回答只作为结构与节奏参考，不参与改写。
+- **管线**：`rewriteText` 执行「检测 → 清洗 → 一次 lint 重写」；AI 腔分数 ≤ 2 且无 lint 问题时跳过（零模型调用），避免把已经像人的文本改出新 AI 腔。
+- **保真修复**：改写后长度 < 75% 或字符 bigram 重合 < 30% 时，追加一次保真修复调用；修复提示明确「长度至少 75%、重合至少 30%、补回被删细节」。
+- **原样返回**：首次输出与原文完全相同时，带「从头重写、开头必须不同、保留细节与结尾、长度不少于原文 70%」提示重试一次。
+- **可选 fallback**：`--fallback-model` 在主模型原样返回或分数未降时用备用模型从原文再改一次，取 AI 分更低者；默认不启用。
+- **指标**：改写前后 AI 腔均分、平均句长、短句占比、长度保留率、字符 bigram 重合率、lint 通过率、原样 / 空输出 / 失败数。
+- **产物**：改写需要真实模型调用，结果只写本地报告（默认 `samples/rewrite/real-rewrite.*`），**不提交仓库**；仓库不保留自采样或改写结果数据集。采样输出默认写入 `samples/`，已被 `.gitignore` 忽略。
 
-- 5 个领域共 10,982 条 AI / 10,997 条 human；
-- AI 检出 1 条（约 0.009%），human 误报 28 条（约 0.25%）。
-
-因此规则检测器只能作为「AI 腔表面特征自查」，不是通用 AIGC 检测器；产品目标是改写，不是 provenance 分类。
+早期基于五领域小样本的改写数字已随语料与提示词更新删除，不再作为当前结论；如需数值，按 [`docs/evaluation-protocol.md`](../evaluation-protocol.md) 在本地重新运行并记录模型、日期、参数与全部失败样本。
 
 ## 复现
 
 ```bash
-# 1. 从 C-ReD 仓库获取五个领域的 DeepSeek-V3 与 human CSV（遵守其条款）
-# 2. 本地配对、运行 rewriteText、汇总指标
+# 检测自查（离线、确定性、report-only）
+pnpm benchmark
+
+# 改写评测（需要密钥；本地运行，输出不提交）
+pnpm sample:real --provider deepseek --count 20 --rewrite
 ```
 
-评测脚本为一次性研究脚本，未随仓库分发原始数据；聚合结果如上。后续若 C-ReD 明确许可证，可增加 `scripts/fetch-cred.ts` 与可复现报告。
+复现要求：记录 C-ReD 数据版本、抽样规则、模型与日期；遵守原仓库条款，不把完整 C-ReD 或改写输出提交到本仓库。
+
+## 引用
+
+```bibtex
+@inproceedings{qing2026CReD,
+  title={{C}-{R}e{D}: A Comprehensive Chinese Benchmark for {AI}-Generated Text Detection Derived from Real-World Prompts},
+  author={Qing, Chenxi and Wu, Junxi and Liu, Zheng and Qiu, Yixiang and Yu, Hongyao and Chen, Bin and Wu, Hao and Xia, Shu-Tao},
+  booktitle={Findings of the Association for Computational Linguistics: ACL 2026},
+  pages={42703--42733},
+  year={2026}
+}
+```

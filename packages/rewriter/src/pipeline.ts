@@ -53,7 +53,7 @@ const DEFAULT_MAX_RETRIES = 1;
 /**
  * 输入 AI 腔分数不高于该值且 lint 无问题时，改写直接返回原文、不调用模型。
  *
- * 50 条 C-ReD 多领域评测中 news/QA 的原文分数常在 0–2，盲目改写反而升到 3–13；
+ * C-ReD DeepSeek Q&A 评测中 news/QA 的原文分数常在 0–2，盲目改写反而升到 3–13；
  * 跳过干净文本可以避免制造新的 AI 腔。
  */
 const CLEAN_SKIP_AI_SCORE = 2;

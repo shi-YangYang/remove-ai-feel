@@ -57,7 +57,7 @@ const DEEPSEEK_PROFILE: StyleProfile = {
   },
   notes: [
     '中文基线来自 agent-town 895 条真实 DeepSeek 输出（2026-12），目标值经真实改造后输出验证。',
-    '英文基线来自 deepseek-v4.1-flash 于 2026-12-11 的 32 条五场景英文真实输出（files: tests/fixtures/corpus/real/deepseek/deepseek-en-sampled.jsonl）；平均句长 8.0 词、短句率 35.6%、逗号 68.1/千词、问句率 1.6%；角色相似度未测量（记 0）。',
+    '英文基线来自 deepseek-v4.1-flash 于 2026-12-11 的 32 条五场景英文真实输出（本地采样，样本不随仓库保留）；平均句长 8.0 词、短句率 35.6%、逗号 68.1/千词、问句率 1.6%；角色相似度未测量（记 0）。',
     '英文短句率 35.6% 与通用目标 ≥10% 差异大，且样本为普通助手提示下的真实输出；englishBaseline 只记录、不参与 styleScore / 检测阈值，Phase 2 再按语料 p90 复核。',
     '英文目标仍为通用人类写作经验的初始值，尚未用本项目语料标定；检测阈值：mild 30 分起、ai 55 分起，短文本密度下限 40 字符。',
   ],

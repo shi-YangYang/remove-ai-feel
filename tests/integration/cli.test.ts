@@ -12,9 +12,8 @@ import type { CliIo } from '../../packages/cli/src/index.ts';
 
 /** 语料目录（从 tests/integration 解析到仓库根）。 */
 const CORPUS_DIR = fileURLToPath(new URL('../fixtures/corpus/', import.meta.url));
-const DEEPSEEK_CORPUS = `${CORPUS_DIR}deepseek.jsonl`;
-const CHATGPT_CORPUS = `${CORPUS_DIR}chatgpt.jsonl`;
-const BENCHMARK_CORPUS = `${CORPUS_DIR}benchmark.jsonl`;
+/** C-ReD DeepSeek Q&A 子集（spec-008 / decision-010 后仓库唯一评测语料）。 */
+const CRED_BENCHMARK = `${CORPUS_DIR}external/cred/deepseek-qa-benchmark.jsonl`;
 
 /** 典型 AI 腔文本。 */
 const AI_TEXT =
@@ -151,42 +150,54 @@ describe('CLI 离线命令（无需密钥、不联网）', () => {
     expect(scoreData.results[0]?.targets.checks).toHaveLength(7);
   });
 
-  it('eval 三份语料均达标：退出码 0，AI 检出率 ≥ 0.8、human 误报率 ≤ 0.2', async () => {
-    for (const corpus of [DEEPSEEK_CORPUS, CHATGPT_CORPUS, BENCHMARK_CORPUS]) {
-      const result = await runWithoutApiKeys(['eval', corpus, '--json']);
-      expect(result.code).toBe(0);
-      const data = JSON.parse(result.output) as {
-        total: number;
-        accuracy: number;
-        recall: number;
-        falsePositiveRate: number;
-        groups: Array<{ total: number }>;
-      };
-      expect(data.total).toBeGreaterThanOrEqual(20);
-      expect(data.accuracy).toBeGreaterThanOrEqual(0.8);
-      expect(data.recall).toBeGreaterThanOrEqual(0.8);
-      expect(data.falsePositiveRate).toBeLessThanOrEqual(0.2);
-      expect(data.groups.length).toBeGreaterThan(0);
-    }
+  it('eval C-ReD 子集：默认门槛不达标，降低门槛后退出码 0', async () => {
+    const result = await runWithoutApiKeys(['eval', CRED_BENCHMARK, '--json']);
+    expect(result.code).toBe(1);
+    const data = JSON.parse(result.output) as {
+      total: number;
+      passed: boolean;
+      accuracy: number;
+      recall: number;
+      falsePositiveRate: number;
+      groups: Array<{ provider: string; total: number }>;
+    };
+    // 200 组问答展开为 400 行；规则检测器在真实 Q&A 文本上 recall 很低，如实返回。
+    expect(data.total).toBe(400);
+    expect(data.passed).toBe(false);
+    expect(data.accuracy).toBeCloseTo(0.495, 6);
+    expect(data.recall).toBe(0);
+    expect(data.falsePositiveRate).toBeCloseTo(0.01, 6);
+    expect(data.groups).toHaveLength(1);
+    expect(data.groups[0]?.provider).toBe('deepseek');
+
+    const relaxed = await runWithoutApiKeys([
+      'eval',
+      CRED_BENCHMARK,
+      '--min-accuracy',
+      '0.4',
+      '--json',
+    ]);
+    expect(relaxed.code).toBe(0);
   });
 
   it('eval --provider 过滤后按提供方分组输出', async () => {
     const result = await runWithoutApiKeys([
       'eval',
-      BENCHMARK_CORPUS,
+      CRED_BENCHMARK,
       '--provider',
-      'chatgpt',
+      'deepseek',
       '--json',
     ]);
-    expect(result.code).toBe(0);
+    expect(result.code).toBe(1);
     const data = JSON.parse(result.output) as {
       provider: string;
       total: number;
       groups: Array<{ provider: string }>;
     };
-    expect(data.provider).toBe('chatgpt');
-    expect(data.total).toBe(22);
-    expect(data.groups[0]?.provider).toBe('chatgpt');
+    expect(data.provider).toBe('deepseek');
+    expect(data.total).toBe(400);
+    expect(data.groups).toHaveLength(1);
+    expect(data.groups[0]?.provider).toBe('deepseek');
   });
 
   it('rewrite --dry-run 不需要密钥即可输出提示词与请求体', async () => {

@@ -328,7 +328,7 @@ export interface ParseCorpusRowsOptions {
   /**
    * 缺省 provider 时补齐的提供方。
    *
-   * 通用人类文本（`generic/human.jsonl`）不标记模型提供方；组装真实评测集时
+   * 通用人类文本（如本地自备的 human 语料）不标记模型提供方；组装评测集时
    * 才按评测画像补齐。显式写了非法 provider 仍然报错，不会被兜底掩盖。
    */
   fallbackProvider?: ProviderId;

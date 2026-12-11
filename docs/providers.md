@@ -45,7 +45,7 @@ const client = createDeepSeekClient({
 
 ```bash
 DEEPSEEK_API_KEY=<本机环境变量> node scripts/sample-real.ts --provider deepseek --count 30 \
-  --output tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl \
+  --output samples/deepseek/deepseek-sampled.jsonl \
   --header "x-opencode-session: <uuid>" \
   --header "x-deepseek-harness-session-id: <uuid>" \
   --header "User-Agent: deepseek-harness/<version> (+https://github.com/deepseek-ai/deepseek-harness)"

@@ -119,7 +119,7 @@ eval/benchmark.config.json（title / datasets / outputs；dataset 含 gate? / ch
   → 控制台摘要；gate 全部达标 exit 0，存在 gate 未达标 exit 1（产物仍写出）
 ```
 
-产物不含时间戳、随机数或运行环境绝对路径，同一输入两次运行字节一致；JSON / Markdown 同时保持 Prettier 可校验格式，便于作为 README 证据与回归基线提交仓库。当前配置包含：人工 DeepSeek 标注测试集、真实 DeepSeek 采样 vs 通用人类文本（gate true，回归基线）、HC3 中文外部交叉验证集（gate false，report-only，ChatGPT 语料独立）；README 只展示 DeepSeek 实测结果，对外部 HC3 与未实测的 ChatGPT 不作为质量结论。
+产物不含时间戳、随机数或运行环境绝对路径，同一输入两次运行字节一致；JSON / Markdown 同时保持 Prettier 可校验格式，便于作为 README 证据与回归基线提交仓库。当前配置只包含 C-ReD DeepSeek Q&A 子集（`cred-deepseek-qa`，gate false、report-only、不出图）：真实问答文本上的检测指标较低，如实写入报告，不作为质量门槛。
 
 ## 契约与边界
 
@@ -141,7 +141,7 @@ eval/benchmark.config.json（title / datasets / outputs；dataset 含 gate? / ch
 
 - 各 package 内单测覆盖公共 API 与边界（检测规则、清洗分支、指标计算、评分、lint、提示词差异、参数映射、管线重试、CLI 退出码、benchmark 配置 / 指标 / 图表 / 报告）。
 - `tests/integration/` 覆盖跨包链路（生成 / 改写、CLI 进程内调用、语料评测准确率）。
-- `tests/fixtures/corpus/` 提供 human / ai 标注语料，作为检测质量的回归门槛。
+- `tests/fixtures/corpus/` 只保留 C-ReD DeepSeek Q&A 子集（200 组 / 400 行）：集成测试断言结构、配对与去重，检测指标作为 report-only 基线记录；不再作为人工语料的 gate 门槛。
 - `packages/cli/src/benchmark/` 的测试使用临时语料 + 临时配置 + 临时输出目录，断言指标、错误路径（exit 2 不写 partial 产物）、阈值失败（exit 1 仍写产物）、SVG 转义与两次运行字节一致；不写仓库内被跟踪产物（真实产物由 `pnpm benchmark` 生成）。
 - 所有测试不联网；模型客户端通过注入假 `fetchImpl` / 假 `LlmClient` 测试。
 - 质量门禁：`pnpm typecheck`、`pnpm format:check`、`pnpm test`；CI 见 `.github/workflows/ci.yml`。

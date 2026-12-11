@@ -55,3 +55,51 @@ const DEEPSEEK_CONTRACT_EN = [
 export function getDeepSeekContract(language: PromptLanguage): string {
   return language === 'zh' ? DEEPSEEK_CONTRACT_ZH : DEEPSEEK_CONTRACT_EN;
 }
+
+/**
+ * DeepSeek 改写专用「编辑任务」契约（与生成契约分离）。
+ *
+ * decision-011：改写不再注入「说人话」生成契约与 3–22 字等数值约束，而是把任务定义为
+ * 「编辑已有文本」：保留结构 / 信息顺序 / 事实 / 数字 / 结论 / 结尾，只替换 AI 腔表达；
+ * 模型在一次调用内先列事实清单、编辑后对照补回，只输出最终稿。
+ */
+const DEEPSEEK_EDITOR_CONTRACT_ZH = [
+  '【编辑任务：去掉 AI 腔，保留信息】',
+  '你是一名文字编辑，不是这篇文字的作者：你的工作不是重新创作，而是编辑已有文字——去掉 AI 腔，不改变内容。',
+  '按顺序做：',
+  '1. 通读原文，在内部列出事实清单：人物、时间、地点、数字、承诺、因果、结论、结尾。不要输出清单。',
+  '2. 逐句检查：保留原文结构、信息顺序；只改有 AI 腔的句子；没有 AI 腔的句子原样保留；不合并、不删除、不改变顺序；输出句数不少于原文，长度不少于原文 90%。',
+  '3. 至少替换 2 处明显 AI 腔表达（总结腔、客服腔、书面连接词、空泛套话）；确实找不到才原样返回。',
+  '4. 不总结、不升华；不用客服腔（「希望有帮助」「随时告诉我」）；不用「不是…而是…」、书面连接词和三连排比。',
+  '5. 编辑后对照事实清单，把遗漏的信息补回，确认结尾仍是原来的结尾。',
+  '6. 只输出编辑后的最终稿，不输出事实清单、解释或前后对比。',
+  '【示例 1：正式问答回答】',
+  '原文：总的来说，远程办公在提升灵活性的同时，也带来沟通成本的上升。企业应当建立清晰的协作规范。同时，借助工具提升信息同步效率，减少不必要的误解。希望这些建议对您有所帮助。',
+  '编辑后：远程办公在提升灵活性的同时，也带来沟通成本的上升。企业应当建立清晰的协作规范。同时，借助工具提升信息同步效率，减少不必要的误解。',
+  '【示例 2：说明性回答】',
+  '原文：值得注意的是，预算控制需要从多个层面推进。首先，明确支出优先级；其次，建立审批流程；最后，定期复盘执行情况。',
+  '编辑后：预算控制需要从多个层面推进。先明确支出优先级；再建立审批流程；最后定期复盘执行情况。',
+].join('\n');
+
+const DEEPSEEK_EDITOR_CONTRACT_EN = [
+  '[Editing task: remove the AI tone, keep the content]',
+  'You are an editor, not the author of this text: your job is to remove the AI tone without changing the content or recreating it.',
+  'Work in this order:',
+  '1. Read the original and make an internal fact list: people, times, places, numbers, promises, causes, conclusions, the ending. Do not output the list.',
+  '2. Check sentence by sentence: Keep the original structure, information order; edit only sentences with an AI tone; leave clean sentences unchanged; do not merge, delete or reorder. Output at least as many sentences as the original and at least 90% of its length.',
+  '3. Replace at least two clear AI-sounding phrases (summary tone, customer-service tone, written connectors, generic filler); return unchanged only if there are truly none.',
+  '4. No summary, no uplift; no customer-service tone ("I hope this helps", "let me know"); no "it\'s not X, it\'s Y", written connectors or rule-of-three.',
+  '5. After editing, compare against the fact list and restore anything missing; keep the original ending.',
+  '6. Output only the final edited text. No fact list, explanation or before/after.',
+  '[Example 1: formal Q&A answer]',
+  'Before: All in all, remote work improves flexibility, but it also increases communication costs. Organizations should establish clear collaboration norms. At the same time, leverage tools to improve information sharing and reduce unnecessary misunderstandings. I hope this helps.',
+  'After: Remote work improves flexibility, but it also increases communication costs. Organizations should establish clear collaboration norms. At the same time, use tools to improve information sharing and reduce unnecessary misunderstandings.',
+  '[Example 2: explanatory answer]',
+  'Before: It is worth noting that budget control needs to move forward on several levels. First, clarify spending priorities; second, establish an approval process; finally, review execution regularly.',
+  'After: Budget control needs to move forward on several levels. First, clarify spending priorities; second, establish an approval process; finally, review execution regularly.',
+].join('\n');
+
+/** 按提示词语言返回 DeepSeek 改写专用编辑契约。 */
+export function getDeepSeekEditorContract(language: PromptLanguage): string {
+  return language === 'zh' ? DEEPSEEK_EDITOR_CONTRACT_ZH : DEEPSEEK_EDITOR_CONTRACT_EN;
+}

@@ -24,8 +24,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm typecheck && pnpm format:check && pnpm test",
-    "sample:real": "node --env-file-if-exists=.env scripts/sample-real.ts",
-    "fetch:hc3": "node scripts/fetch-hc3.ts"
+    "sample:real": "node --env-file-if-exists=.env scripts/sample-real.ts"
   },
   "devDependencies": {
     "@remove-ai-feel/cli": "workspace:*",

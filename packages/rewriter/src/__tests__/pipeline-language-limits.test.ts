@@ -61,7 +61,7 @@ describe('pipeline 语言感知 lint 限制', () => {
     });
 
     expect(result.language).toBe('en');
-    expect(result.prompt.system).toContain('no more than 40 words');
+    expect(result.prompt.system).toContain('Editing task');
     expect(result.issues.map((issue) => issue.code)).toContain('too_long');
   });
 
@@ -75,7 +75,7 @@ describe('pipeline 语言感知 lint 限制', () => {
     });
 
     expect(result.language).toBe('en');
-    expect(result.prompt.system).toContain('no more than 40 words');
+    expect(result.prompt.system).toContain('Editing task');
     expect(result.issues.map((issue) => issue.code)).toContain('too_long');
   });
 
@@ -84,7 +84,7 @@ describe('pipeline 语言感知 lint 限制', () => {
     const result = await rewriteText(rewriteOptions(client, ZH_AI_INPUT));
 
     expect(result.language).toBe('zh');
-    expect(result.prompt.system).toContain('不超过 60 字');
+    expect(result.prompt.system).toContain('编辑任务');
     expect(result.issues.map((issue) => issue.code)).toContain('too_long');
   });
 
@@ -96,7 +96,7 @@ describe('pipeline 语言感知 lint 限制', () => {
       constraints: { maxChars: 100 },
     });
 
-    expect(result.prompt.system).toContain('no more than 100 words');
+    expect(result.prompt.system).toContain('Editing task');
     expect(result.issues.map((issue) => issue.code)).not.toContain('too_long');
   });
 });

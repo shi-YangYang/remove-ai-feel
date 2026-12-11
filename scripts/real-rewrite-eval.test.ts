@@ -39,7 +39,7 @@ const SAMPLING: RewriteSamplingParameters = {
 
 /** 固定来源信息（模拟真实采样语料）。 */
 const SOURCE = {
-  corpus: 'tests/fixtures/corpus/real/deepseek/deepseek-sampled-rewrite.jsonl',
+  corpus: 'samples/deepseek/deepseek-sampled-rewrite.jsonl',
   provider: 'deepseek' as ProviderId,
   model: 'deepseek-v4.1-flash',
   note: 'real model sampling · deepseek-v4.1-flash · 2026-12-10',

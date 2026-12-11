@@ -24,7 +24,7 @@
 
 ## 安装
 
-需要 Node.js ≥ 24、pnpm ≥ 12。当前以源码方式开发使用，尚未发布 npm 包：
+需要 Node.js ≥ 24、pnpm ≥ 12。从源码安装：
 
 ```bash
 git clone git@github.com:shi-YangYang/remove-ai-feel.git
@@ -62,7 +62,7 @@ pnpm raf -- prompt --provider deepseek --scene chat --topic "回复朋友约饭"
 pnpm raf -- providers
 
 # 在标注语料上评测检测效果
-pnpm raf -- eval tests/fixtures/corpus/benchmark.jsonl --provider deepseek
+pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl --provider deepseek
 ```
 
 真实模型改写需要密钥并产生 API 费用：先生成、清洗、检测，仍不达标时最多重写一次：
@@ -130,7 +130,7 @@ const result = await rewriteText({
 2. **确定性检测（零 token）**：中英 AI 腔规则 + 结构指标（句长、短句率、逗号密度、问句、重复开头、破折号 / 列表 / 加粗），支持引号内豁免、密度归一化与 0–100 分。
 3. **出站清洗**：去除 Markdown、emoji、旁白 / 动作、助手开场与收尾、客服套话、句末句号，不改变事实。
 4. **最多重写一次**：清洗后仍不满足场景 lint 时，把具体问题交给模型重写一次（`styleRetries`），仍不达标则返回最后一次结果，不无限循环。
-5. **评测**：`pnpm benchmark` 批量运行标注 JSONL 语料，输出混淆矩阵、分组指标与确定性 SVG 结果图，提示词包升级后可对比效果。
+5. **评测**：`pnpm benchmark` 批量运行标注 JSONL 语料，输出混淆矩阵、分组指标与确定性 JSON / Markdown 报告，提示词包升级后可对比效果。
 
 ## 提供方
 
@@ -146,54 +146,45 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 
 ## 评测
 
-目标是**去 AI 味改写**，不是判断文本作者身份。检测器只作为 AI 腔表面特征的自查工具保留。
+评测遵循 **DREP v1.1**（De-AI Rewrite Evaluation Protocol）：数据集定义、配置冻结、改写指标、规则覆盖自查、保真检查与产物记录。完整协议见 [`docs/evaluation-protocol.md`](docs/evaluation-protocol.md)。
 
-### 真实文本改写检查（C-ReD）
+### 数据集
 
-输入为开源中文基准 [C-ReD](https://github.com/HeraldofLight/C-ReD)（ACL 2026 Findings）中 50 条 DeepSeek-V3 文本，覆盖作文、新闻、影评、论文、问答五个领域（各 10 条），并配有同题人类回答。对已经像人的文本（AI 腔分数 ≤ 2 且无 lint 问题）直接跳过，只改写有 AI 腔的文本；改写后若长度低于原文 75% 或字符 bigram 重合低于 30%，再执行一次保真修复。
+评测语料为 [C-ReD](https://github.com/HeraldofLight/C-ReD)（ACL 2026 Findings）问答领域的 **DeepSeek 专用子集**：
 
-| 指标               |  全部 50 条 | 有 AI 腔子集（17） | 人类同题参考 |
-| ------------------ | ----------: | -----------------: | -----------: |
-| AI 腔平均分        | 2.48 → 1.64 |    **7.18 → 4.41** |            — |
-| 下降 / 原样 / 变差 | 10 / 38 / 2 |         10 / 7 / 0 |            — |
-| 平均句长（字）     | 35.4 → 31.9 |                  — |         41.7 |
-| 短句占比           | 0.6% → 1.7% |                  — |         1.6% |
-| 长度保留率         |       94.6% |                89% |            — |
-| 字符 bigram 重合率 |       82.2% |                60% |            — |
+| 项目                                  | 数量 |
+| ------------------------------------- | ---: |
+| 问题 / DeepSeek 回答 / 人类回答三元组 |  200 |
+| DeepSeek-V3 三元组                    |  100 |
+| DeepSeek-R1 三元组                    |  100 |
+| benchmark 行数（AI + human）          |  400 |
 
-50 条中 26 条本来已经干净、直接跳过（零模型调用）；7 条改写触发保真修复。2 条变差的是短新闻，AI 分反而升了 2–3 分；不是所有文本都适合盲目改写。
+文件：[`deepseek-qa-triples.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-triples.jsonl)、[`deepseek-qa-benchmark.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl)。来源、抽样与引用见 [`CRED-NOTICE.md`](tests/fixtures/corpus/external/cred/CRED-NOTICE.md)。
 
-加上 `--fallback-model deepseek-v4-pro` 后，同一批有 AI 腔子集从 7.18 降到 **1.12**（16/17 下降、0 变差），但内容保留降到长度 85%、bigram 39%，10 条改写低于保真阈值。fallback 是「质量换成本 / 细节」的取舍，不是免费提升。
+### 协议
 
-C-ReD 没有显式许可证，因此原始文本**不随仓库分发**；以上是本地评测的聚合结果。方法与引用见 [`docs/research/cred-rewrite-eval.md`](docs/research/cred-rewrite-eval.md)。
+- `pnpm benchmark` 评测 400 行 benchmark，输出 [`reports/benchmark.json`](reports/benchmark.json) 与 [`reports/benchmark.md`](reports/benchmark.md)：accuracy、precision、recall、FPR、分数分布、混淆矩阵与分组指标。
+- 改写评测用同一批 C-ReD 问题与 DeepSeek 回答作为输入，统计改写前后 AI 腔分数、句子结构、长度保留率与字符 bigram 重合率，并保留每条样本。
+- 干净文本跳过；低于保真阈值的改写执行一次修复；可选 `--fallback-model` 作为独立条件记录。
 
-### 辅助：规则覆盖检测
+### 实测结果
 
-规则检测器是文风自查工具，不是通用 AIGC 检测器。在 60 条人工标注 DeepSeek 语料上，它按构造达到 100%：
+在 50 条 C-ReD DeepSeek Q&A 回答上做真实改写（DeepSeek-V3 25 条 + DeepSeek-R1 25 条，`deepseek-v4.1-flash`，2026-12-11）：
 
-![人工标注 DeepSeek 测试集检测结果](docs/assets/eval-deepseek.svg)
+| 指标               |      全部 50 条 | 有 AI 腔子集（13） |
+| ------------------ | --------------: | -----------------: |
+| AI 腔平均分        | 2.34 → **1.24** |    9.00 → **4.77** |
+| 下降 / 原样 / 变差 |      7 / 43 / 0 |          7 / 6 / 0 |
+| 长度保留率         |           99.4% |              97.7% |
+| 字符 bigram 重合率 |           96.3% |              88.2% |
 
-| 指标       | 结果                                |
-| ---------- | ----------------------------------- |
-| 准确率     | 100%                                |
-| 精确率     | 100%                                |
-| AI 检出率  | 100%                                |
-| 人类误报率 | 0%                                  |
-| F1         | 100%                                |
-| 平均分     | AI 74.23 / human 1.67               |
-| AI 样本    | 30 条全部检出（24 `ai` + 6 `mild`） |
-| 人类样本   | 30 条全部判为 human，0 误报         |
+37 条干净回答零模型调用跳过，13 条有 AI 腔回答在首轮（`maxRetries=0`）完成编辑。编辑提示词用一部分降分换保真：旧多轮重试在同一子集可到 2.31，但长度保留 85.9%、bigram 49.5%，5 条低保真；本次首轮长度 97.7%、bigram 88.2%，0 条低保真。逐条指标见 [`reports/cred-qa-rewrite.json`](reports/cred-qa-rewrite.json)、[`reports/cred-qa-rewrite.md`](reports/cred-qa-rewrite.md)。
+
+### 复现
 
 ```bash
-pnpm benchmark   # 重新生成 reports/benchmark.json、reports/benchmark.md 与上图
-```
-
-该语料是规则覆盖测试集，不是真实模型流量。把它放到 C-ReD 的 10,982 条 DeepSeek-V3 文本上，同样规则只检出 1 条 AI（0.009%），人类误报 28/10,997（0.25%）：它不具备通用 AIGC 检测能力。完整指标与语料格式见 [`reports/benchmark.md`](reports/benchmark.md) 与 [`docs/evaluation.md`](docs/evaluation.md)。
-
-单份语料的快速检查仍可使用：
-
-```bash
-pnpm raf -- eval <corpus.jsonl> --provider deepseek
+pnpm benchmark
+pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl --provider deepseek
 ```
 
 ## API

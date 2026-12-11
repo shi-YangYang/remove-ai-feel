@@ -198,14 +198,14 @@ describe('renderDryRunText', () => {
     const text = renderDryRunText(
       options,
       planSampling(options.provider, options.count),
-      'tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl',
+      'samples/deepseek/deepseek-sampled.jsonl',
     );
     expect(text).toContain('计划采样：5 条');
     expect(text).toContain('重写评估：开启');
     expect(text).toContain('x-opencode-session');
     expect(text).not.toContain('super-secret-header-value');
     expect(text).toContain('DEEPSEEK_API_KEY');
-    expect(text).toContain('tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl');
+    expect(text).toContain('samples/deepseek/deepseek-sampled.jsonl');
     expect(text).toContain('[05] thought');
   });
 });
@@ -273,7 +273,7 @@ describe('采样 note / JSONL 读写', () => {
 
   it('通用人类文本缺省 provider 时可指定 fallback；显式非法 provider 不被掩盖', () => {
     const genericLine =
-      '{"id":"generic-human-001","text":"今天加班到八点，回家路上买了个煎饼","label":"human","language":"zh","scene":"post","note":"generic human · from curated corpus"}';
+      '{"id":"generic-human-001","text":"今天加班到八点，回家路上买了个煎饼","label":"human","language":"zh","scene":"post","note":"C-ReD DeepSeek Q&A"}';
     const rows = parseCorpusRows(genericLine, { fallbackProvider: 'deepseek' });
     expect(rows).toEqual([
       {
@@ -283,7 +283,7 @@ describe('采样 note / JSONL 读写', () => {
         provider: 'deepseek',
         language: 'zh',
         scene: 'post',
-        note: 'generic human · from curated corpus',
+        note: 'C-ReD DeepSeek Q&A',
       },
     ]);
     // 不传 fallback 时仍要求 provider（采样语料必须自带来源）。

@@ -39,7 +39,7 @@
     <g font-family="'SF Mono', 'JetBrains Mono', Menlo, monospace" font-size="15">
       <text x="824" y="136" fill="#7dd3fc">$ raf lint draft.txt</text>
       <text x="824" y="164" fill="#f87171">[ai] 82</text>
-      <text x="878" y="164" fill="#94a3b8">不是…而是… / 总结腔</text>
+      <text x="900" y="164" fill="#94a3b8">不是…而是… / 总结腔</text>
       <text x="824" y="194" fill="#7dd3fc">$ raf prompt --provider deepseek</text>
       <text x="824" y="222" fill="#34d399">pack 0.1.0 · temperature 1.1</text>
     </g>

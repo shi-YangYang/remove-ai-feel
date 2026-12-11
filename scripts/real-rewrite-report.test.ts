@@ -51,7 +51,7 @@ const SAMPLING: RewriteSamplingParameters = {
 
 /** 固定来源信息（模拟真实采样语料）。 */
 const SOURCE = {
-  corpus: 'tests/fixtures/corpus/real/deepseek/deepseek-sampled-rewrite.jsonl',
+  corpus: 'samples/deepseek/deepseek-sampled-rewrite.jsonl',
   provider: 'deepseek' as ProviderId,
   model: 'deepseek-v4.1-flash',
   note: 'real model sampling · deepseek-v4.1-flash · 2026-12-10',
@@ -137,12 +137,8 @@ describe('renderRealRewriteMarkdown', () => {
     );
     expect(markdown).toContain('参数记录：采样运行时直接记录');
     // R-2：复现命令的输出来自 source.corpus，不是硬编码的采样文件。
-    expect(markdown).toContain(
-      '--output tests/fixtures/corpus/real/deepseek/deepseek-sampled-rewrite.jsonl',
-    );
-    expect(markdown).not.toContain(
-      '--output tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl',
-    );
+    expect(markdown).toContain('--output samples/deepseek/deepseek-sampled-rewrite.jsonl');
+    expect(markdown).not.toContain('--output samples/deepseek/deepseek-sampled.jsonl');
     expect(markdown).toContain('--count 20');
   });
 
@@ -188,7 +184,7 @@ describe('renderRealRewriteSvg', () => {
   it('XML 特殊字符被转义（语料路径 / note）', async () => {
     const report = buildRewriteReport({
       ...SOURCE,
-      corpus: 'tests/fixtures/real/a&b<c>.jsonl',
+      corpus: 'samples/a&b<c>.jsonl',
       note: 'note with <tag> & "quotes"',
       samples: await createMixedSamples(),
     });
@@ -210,7 +206,7 @@ describe('renderReproduceCommand', () => {
   it('provider / 条数 / 输出路径 / 请求头全部取自 source，不硬编码', async () => {
     const report = buildRewriteReport({
       ...SOURCE,
-      corpus: 'tests/fixtures/corpus/real/deepseek/custom-snapshot.jsonl',
+      corpus: 'samples/deepseek/custom-snapshot.jsonl',
       samplingParameters: {
         ...SAMPLING,
         requestedCount: 3,
@@ -221,7 +217,7 @@ describe('renderReproduceCommand', () => {
     });
     expect(renderReproduceCommand(report)).toEqual([
       'pnpm sample:real --provider deepseek --count 3 --rewrite \\',
-      '  --output tests/fixtures/corpus/real/deepseek/custom-snapshot.jsonl \\',
+      '  --output samples/deepseek/custom-snapshot.jsonl \\',
       '  --delay-ms 0 \\',
       '  --header "x-opencode-session: <值>"',
     ]);
@@ -230,13 +226,13 @@ describe('renderReproduceCommand', () => {
   it('requestedCount 为 0 时回退 sampleCount；路径含空格时加引号', async () => {
     const report = buildRewriteReport({
       ...SOURCE,
-      corpus: 'tests/fixtures/real corpus/snapshot.jsonl',
+      corpus: 'samples/real corpus/snapshot.jsonl',
       samplingParameters: { ...SAMPLING, requestedCount: 0, headers: [] },
       samples: await createMixedSamples(),
     });
     const lines = renderReproduceCommand(report);
     expect(lines[0]).toContain('--count 2');
-    expect(lines[1]).toContain('"tests/fixtures/real corpus/snapshot.jsonl"');
+    expect(lines[1]).toContain('"samples/real corpus/snapshot.jsonl"');
     expect(lines).toHaveLength(3);
   });
 });
