@@ -321,37 +321,18 @@ describe('loadBenchmarkConfig', () => {
     expect(config.outputs.markdown.endsWith('reports/benchmark.md')).toBe(true);
 
     const byId = new Map(config.datasets.map((dataset) => [dataset.id, dataset]));
-    const real = byId.get('deepseek-real');
-    expect(real?.gate).toBe(true);
-    expect(real?.thresholds).toEqual({
-      minAccuracy: 0.55,
-      minRecall: 0.2,
-      maxFalsePositiveRate: 0.1,
-    });
+    // spec-008 / decision-010：只保留 C-ReD DeepSeek Q&A 子集，gate false、无 chart。
+    expect(config.datasets).toHaveLength(1);
+    expect([...byId.keys()]).toEqual(['cred-deepseek-qa']);
+    const cred = byId.get('cred-deepseek-qa');
+    expect(cred?.provider).toBe('deepseek');
+    expect(cred?.gate).toBe(false);
+    expect(cred?.chart).toBeUndefined();
+    expect(cred?.thresholds).toBeUndefined();
     expect(
-      real?.corpus.endsWith(
-        'tests/fixtures/corpus/real/deepseek/deepseek-real-vs-generic-human.jsonl',
-      ),
+      cred?.corpus.endsWith('tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl'),
     ).toBe(true);
-    expect(real?.chart?.endsWith('docs/assets/eval-deepseek-real.svg')).toBe(true);
-
-    const large = byId.get('deepseek-real-large');
-    expect(large?.provider).toBe('deepseek');
-    expect(large?.gate).toBe(false);
-    expect(large?.chart).toBeUndefined();
-    expect(large?.thresholds).toBeUndefined();
-    expect(
-      large?.corpus.endsWith(
-        'tests/fixtures/corpus/real/deepseek/deepseek-real-large-vs-generic-human.jsonl',
-      ),
-    ).toBe(true);
-
-    const external = byId.get('chatgpt-hc3');
-    expect(external?.gate).toBe(false);
-    expect(external?.chart).toBeUndefined();
-    expect(
-      external?.corpus.endsWith('tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl'),
-    ).toBe(true);
+    expect(config.datasets.filter((dataset) => dataset.chart !== undefined)).toHaveLength(0);
   });
 });
 

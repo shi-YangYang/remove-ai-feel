@@ -169,7 +169,7 @@ describe('benchmark 正常路径', () => {
         name: 'DeepSeek 中文标注测试集',
         corpus: './corpus.jsonl',
         provider: 'deepseek',
-        chart: './assets/eval-deepseek.svg',
+        chart: './assets/chart-deepseek.svg',
       },
     ]);
 
@@ -182,7 +182,7 @@ describe('benchmark 正常路径', () => {
 
     const jsonPath = join(dir, 'out', 'benchmark.json');
     const markdownPath = join(dir, 'out', 'benchmark.md');
-    const chartPath = join(dir, 'assets', 'eval-deepseek.svg');
+    const chartPath = join(dir, 'assets', 'chart-deepseek.svg');
     const firstJson = await readText(jsonPath);
     const firstMarkdown = await readText(markdownPath);
     const firstChart = await readText(chartPath);
@@ -256,7 +256,7 @@ describe('benchmark 正常路径', () => {
         name: '难例测试集',
         corpus: './corpus.jsonl',
         provider: 'deepseek',
-        chart: './assets/eval-deepseek.svg',
+        chart: './assets/chart-deepseek.svg',
       },
     ]);
 
@@ -275,13 +275,13 @@ describe('benchmark 正常路径', () => {
     expect(parsed.datasets[0]?.recall).toBe(0);
     // 失败仍写全部产物。
     await expect(readText(join(dir, 'out', 'benchmark.md'))).resolves.toContain('FAIL');
-    await expect(readText(join(dir, 'assets', 'eval-deepseek.svg'))).resolves.toContain('FAIL');
+    await expect(readText(join(dir, 'assets', 'chart-deepseek.svg'))).resolves.toContain('FAIL');
   });
 
   it('多数据集 + 多 provider：逐个评测，仅 chart 配置的数据集出图', async () => {
     const dir = await createTempDir();
-    await writeCorpus(dir, 'deepseek.jsonl', [aiRow('d1'), humanRow('d2')]);
-    await writeCorpus(dir, 'chatgpt.jsonl', [
+    await writeCorpus(dir, 'corpus-deepseek.jsonl', [aiRow('d1'), humanRow('d2')]);
+    await writeCorpus(dir, 'corpus-chatgpt.jsonl', [
       { id: 'c1', text: AI_TEXT, label: 'ai', provider: 'chatgpt', language: 'zh' },
       { id: 'c2', text: HUMAN_TEXT, label: 'human', provider: 'chatgpt', language: 'zh' },
     ]);
@@ -289,14 +289,14 @@ describe('benchmark 正常路径', () => {
       {
         id: 'deepseek-zh',
         name: 'DeepSeek 测试集',
-        corpus: './deepseek.jsonl',
+        corpus: './corpus-deepseek.jsonl',
         provider: 'deepseek',
-        chart: './assets/eval-deepseek.svg',
+        chart: './assets/chart-deepseek.svg',
       },
       {
         id: 'chatgpt-zh',
         name: 'ChatGPT 测试集',
-        corpus: './chatgpt.jsonl',
+        corpus: './corpus-chatgpt.jsonl',
         provider: 'chatgpt',
       },
     ]);
@@ -308,7 +308,7 @@ describe('benchmark 正常路径', () => {
     };
     expect(parsed.datasets.map((dataset) => dataset.id)).toEqual(['deepseek-zh', 'chatgpt-zh']);
     expect(parsed.datasets.map((dataset) => dataset.provider)).toEqual(['deepseek', 'chatgpt']);
-    await expect(readText(join(dir, 'assets', 'eval-deepseek.svg'))).resolves.toContain('<svg');
+    await expect(readText(join(dir, 'assets', 'chart-deepseek.svg'))).resolves.toContain('<svg');
     // 未配置 chart 的 chatgpt 数据集不出图。
     await expectMissing(join(dir, 'assets', 'eval-chatgpt.svg'));
   });
@@ -324,7 +324,7 @@ describe('benchmark 正常路径', () => {
     const configPath = await writeBenchmarkConfig(dir, [
       { id: 'gate-pass', name: 'gate 数据集', corpus: './gate.jsonl', provider: 'deepseek' },
       {
-        id: 'hc3-external',
+        id: 'external-report-only',
         name: '外部 report-only 数据集',
         corpus: './external.jsonl',
         provider: 'deepseek',
@@ -349,7 +349,7 @@ describe('benchmark 正常路径', () => {
     expect(parsed.passed).toBe(true);
     expect(parsed.datasets[0]).toMatchObject({ id: 'gate-pass', gate: true, reportOnly: false });
     expect(parsed.datasets[1]).toMatchObject({
-      id: 'hc3-external',
+      id: 'external-report-only',
       gate: false,
       reportOnly: true,
       passed: false,

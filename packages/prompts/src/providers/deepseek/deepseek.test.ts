@@ -307,39 +307,63 @@ describe('DeepSeek 生成提示词', () => {
   });
 });
 
-describe('DeepSeek 改写提示词', () => {
+describe('DeepSeek 改写提示词（编辑任务）', () => {
   const issues: LintIssue[] = [
     { code: 'max_chars', severity: 'error', message: '超过字数上限' },
     { code: 'ai_score', severity: 'error', message: 'AI 腔分数过高' },
   ];
 
-  it('user 含待改写文本、问题清单、只改事实要求与话题', () => {
-    const { system, user } = deepseekPromptPack.buildRewrite({
+  it('system 是编辑任务，不含生成契约与 3–22 字等数值约束', () => {
+    const { system } = deepseekPromptPack.buildRewrite({
       scene: 'chat',
       language: 'zh',
       failedText: '总的来说，今天真是充实的一天。',
       issues,
       attempt: 2,
-      topic: '回应朋友约饭',
     });
-    expect(system).toContain('第 2 次尝试');
-    expect(system).toContain('改写要求');
-    expect(system).toContain('必须真正改写');
-    expect(system).toContain('不能原样返回');
-    expect(system).toContain('不能只改标点');
-    expect(system).toContain('至少调整一半句子');
-    expect(system).toContain('保留全部信息与结尾');
+    for (const expected of [
+      '编辑任务',
+      '不是重新创作',
+      '事实清单',
+      '保留原文结构、信息顺序',
+      '不总结',
+      '客服腔',
+      '示例 1',
+      '示例 2',
+    ]) {
+      expect(system).toContain(expected);
+    }
+    for (const forbidden of [
+      '常驻文风契约',
+      '说人话',
+      '3–22 字',
+      '至少 1 句不超过 8 字',
+      '至少调整一半句子',
+      '从头重写',
+      '必须真正改写',
+      '不能原样返回',
+    ]) {
+      expect(system).not.toContain(forbidden);
+    }
+  });
+
+  it('user 含待编辑原文、问题清单与只输出最终稿要求', () => {
+    const { user } = deepseekPromptPack.buildRewrite({
+      scene: 'chat',
+      language: 'zh',
+      failedText: '总的来说，今天真是充实的一天。',
+      issues,
+      attempt: 2,
+    });
     expect(user).toContain('总的来说，今天真是充实的一天。');
-    expect(user).toContain('以下是完整原文，不是空文本，必须基于它改写');
+    expect(user).toContain('以下是完整原文，不是空文本；请按编辑任务处理，保留全部信息。');
     expect(user).toContain('【待改写文本开始】');
     expect(user).toContain('【待改写文本结束】');
     expect(user).not.toContain('<待改写文本>');
     expect(user).not.toContain('</待改写文本>');
     expect(user).toContain('第 1 轮未通过：超过字数上限（max_chars）');
     expect(user).toContain('第 1 轮未通过：AI 腔分数过高（ai_score）');
-    expect(user).toContain('只改表达，不改事实');
-    expect(user).toContain('回应朋友约饭');
-    expect(user).toContain('直接输出改写后的文字');
+    expect(user).toContain('只输出编辑后的最终文字');
   });
 
   it('原文被非 XML 分隔符完整包住，且原文前有非空声明', () => {
@@ -353,7 +377,7 @@ describe('DeepSeek 改写提示词', () => {
     });
     const startIndex = user.indexOf('【待改写文本开始】');
     const endIndex = user.indexOf('【待改写文本结束】');
-    const introIndex = user.indexOf('以下是完整原文，不是空文本，必须基于它改写');
+    const introIndex = user.indexOf('以下是完整原文，不是空文本；请按编辑任务处理');
     const textIndex = user.indexOf(failedText);
     expect(introIndex).toBeGreaterThanOrEqual(0);
     expect(startIndex).toBeGreaterThan(introIndex);
@@ -362,46 +386,50 @@ describe('DeepSeek 改写提示词', () => {
     expect(user).toContain(failedText);
   });
 
-  it('英文改写提示用英文非 XML 分隔符与英文非空声明', () => {
-    const { user } = deepseekPromptPack.buildRewrite({
-      scene: 'reply',
-      language: 'en',
-      failedText: 'The original paragraph that must be rewritten.',
-      issues,
-      attempt: 2,
-    });
-    expect(user).toContain(
-      'Below is the complete original text. It is not empty; you must rewrite it.',
-    );
-    expect(user).toContain('[Text to rewrite starts]');
-    expect(user).toContain('[Text to rewrite ends]');
-    expect(user).toContain('The original paragraph that must be rewritten.');
-    expect(user).not.toContain('<failed text>');
-    expect(user).not.toContain('</failed text>');
-  });
-
-  it('英文改写提示用 Round 标签与英文要求', () => {
-    const { system, user } = deepseekPromptPack.buildRewrite({
+  it('英文 system 是编辑任务，含事实清单与正例，不含生成契约', () => {
+    const { system } = deepseekPromptPack.buildRewrite({
       scene: 'reply',
       language: 'en',
       failedText: 'Certainly! Here is my answer.',
       issues,
       attempt: 2,
     });
-    expect(user).toContain('Certainly! Here is my answer.');
-    expect(user).toContain('Round 1 check failed: 超过字数上限 [max_chars]');
-    expect(user).toContain('Change the wording only');
-    expect(system).toContain('Actually rewrite it');
-    expect(system).toContain('never return the text unchanged');
-    expect(system).toContain('never only change punctuation');
-    expect(system).toContain('at least half the sentences');
-    expect(system).toContain('keeping all information and the ending');
+    expect(system).toContain('Editing task');
+    expect(system).toContain('fact list');
+    expect(system).toContain('Keep the original structure');
+    expect(system).toContain('Example 1');
+    expect(system).not.toContain('Standing style contract');
+    expect(system).not.toContain('3-22 words');
+    expect(system).not.toContain('at least half the sentences');
+    expect(system).not.toContain('Actually rewrite it');
+    expect(system).not.toContain('write like a person');
   });
 
-  it('生成提示不含改写专属要求', () => {
+  it('英文 user 用英文非 XML 分隔符与非空声明', () => {
+    const { user } = deepseekPromptPack.buildRewrite({
+      scene: 'reply',
+      language: 'en',
+      failedText: 'The original paragraph that must be edited.',
+      issues,
+      attempt: 2,
+    });
+    expect(user).toContain(
+      'Below is the complete original text. It is not empty; edit it without dropping information.',
+    );
+    expect(user).toContain('[Text to rewrite starts]');
+    expect(user).toContain('[Text to rewrite ends]');
+    expect(user).toContain('The original paragraph that must be edited.');
+    expect(user).not.toContain('<failed text>');
+    expect(user).not.toContain('</failed text>');
+    expect(user).toContain('Round 1 check failed: 超过字数上限 [max_chars]');
+  });
+
+  it('生成提示仍保留生成契约与数值约束，且不含编辑任务', () => {
     const { system } = deepseekPromptPack.build({ scene: 'chat', language: 'zh' });
-    expect(system).not.toContain('必须真正改写');
-    expect(system).not.toContain('不能原样返回');
+    expect(system).toContain('【常驻文风契约：说人话】');
+    expect(system).toContain('不超过 60 字');
+    expect(system).not.toContain('编辑任务');
+    expect(system).not.toContain('事实清单');
   });
 
   it('问题过多时最多列 8 条且 error 优先', () => {
@@ -413,7 +441,7 @@ describe('DeepSeek 改写提示词', () => {
     const { user } = deepseekPromptPack.buildRewrite({
       scene: 'chat',
       language: 'zh',
-      failedText: '待改写文本',
+      failedText: '待编辑文本',
       issues: many,
       attempt: 2,
     });
@@ -426,7 +454,7 @@ describe('DeepSeek 改写提示词', () => {
     const { user } = deepseekPromptPack.buildRewrite({
       scene: 'chat',
       language: 'zh',
-      failedText: '待改写文本',
+      failedText: '待编辑文本',
       issues,
       attempt: 3,
     });

@@ -322,39 +322,60 @@ describe('ChatGPT 生成提示词', () => {
   });
 });
 
-describe('ChatGPT 改写提示词', () => {
+describe('ChatGPT 改写提示词（编辑任务）', () => {
   const issues: LintIssue[] = [
     { code: 'assistant_preamble', severity: 'error', message: '出现助手开场白' },
     { code: 'ai_score', severity: 'error', message: 'AI 腔分数过高' },
   ];
 
-  it('英文 user 含失败文本、Round 问题清单与只改事实要求', () => {
-    const { system, user } = chatgptPromptPack.buildRewrite({
+  it('英文 system 是编辑任务，含事实清单与正例，不含生成契约', () => {
+    const { system } = chatgptPromptPack.buildRewrite({
       scene: 'reply',
       language: 'en',
       failedText: "Certainly! It's not just a meal, it's a journey.",
       issues,
       attempt: 2,
-      topic: 'answer a dinner invitation',
     });
-    expect(system).toContain('attempt 2');
-    expect(system).toContain('[Rewrite rules]');
-    expect(system).toContain('Actually rewrite it');
-    expect(system).toContain('never return the text unchanged');
-    expect(system).toContain('never only change punctuation');
-    expect(system).toContain('at least half the sentences');
-    expect(system).toContain('keeping all information and the ending');
+    for (const expected of [
+      'Editing task',
+      'fact list',
+      'Keep the original structure, information order',
+      'Example 1',
+      'Example 2',
+    ]) {
+      expect(system).toContain(expected);
+    }
+    for (const forbidden of [
+      'Standing style contract',
+      'write like a person',
+      '6 words',
+      '15–25 words',
+      'at least half the sentences',
+      'Actually rewrite it',
+      'never return the text unchanged',
+    ]) {
+      expect(system).not.toContain(forbidden);
+    }
+  });
+
+  it('英文 user 含失败文本、Round 问题清单与编辑说明', () => {
+    const { user } = chatgptPromptPack.buildRewrite({
+      scene: 'reply',
+      language: 'en',
+      failedText: "Certainly! It's not just a meal, it's a journey.",
+      issues,
+      attempt: 2,
+    });
     expect(user).toContain("Certainly! It's not just a meal, it's a journey.");
     expect(user).toContain(
-      'Below is the complete original text. It is not empty; you must rewrite it.',
+      'Below is the complete original text. It is not empty; edit it without dropping information.',
     );
     expect(user).toContain('[Text to rewrite starts]');
     expect(user).toContain('[Text to rewrite ends]');
     expect(user).not.toContain('<failed text>');
     expect(user).not.toContain('</failed text>');
     expect(user).toContain('Round 1 check failed: 出现助手开场白 [assistant_preamble]');
-    expect(user).toContain('Change the wording only, never the facts');
-    expect(user).toContain('answer a dinner invitation');
+    expect(user).toContain('Output only the final edited text.');
   });
 
   it('原文被非 XML 分隔符完整包住，且原文前有非空声明', () => {
@@ -377,43 +398,49 @@ describe('ChatGPT 改写提示词', () => {
     expect(user).toContain(failedText);
   });
 
-  it('中文改写提示用中文非 XML 分隔符与非空声明', () => {
-    const { user } = chatgptPromptPack.buildRewrite({
-      scene: 'reply',
-      language: 'zh',
-      failedText: '这是必须被改写的完整原文。',
-      issues,
-      attempt: 2,
-    });
-    expect(user).toContain('以下是完整原文，不是空文本，必须基于它改写');
-    expect(user).toContain('【待改写文本开始】');
-    expect(user).toContain('【待改写文本结束】');
-    expect(user).toContain('这是必须被改写的完整原文。');
-    expect(user).not.toContain('<待改写文本>');
-    expect(user).not.toContain('</待改写文本>');
-  });
-
-  it('中文改写提示用中文轮次标签', () => {
-    const { system, user } = chatgptPromptPack.buildRewrite({
+  it('中文 system 是编辑任务，不含生成契约与中文字数约束', () => {
+    const { system } = chatgptPromptPack.buildRewrite({
       scene: 'chat',
       language: 'zh',
       failedText: '当然！很高兴为您服务。',
       issues,
       attempt: 2,
     });
-    expect(user).toContain('第 1 轮未通过：出现助手开场白（assistant_preamble）');
-    expect(user).toContain('只改表达，不改事实');
-    expect(system).toContain('必须真正改写');
-    expect(system).toContain('不能原样返回');
-    expect(system).toContain('不能只改标点');
-    expect(system).toContain('至少调整一半句子');
-    expect(system).toContain('保留全部信息与结尾');
+    expect(system).toContain('编辑任务');
+    expect(system).toContain('事实清单');
+    expect(system).toContain('保留原文结构、信息顺序');
+    expect(system).toContain('示例 1');
+    expect(system).not.toContain('常驻文风契约');
+    expect(system).not.toContain('像人一样写');
+    expect(system).not.toContain('至少 1 句不超过 8 字');
+    expect(system).not.toContain('至少调整一半句子');
+    expect(system).not.toContain('必须真正改写');
+    expect(system).not.toContain('从头重写');
   });
 
-  it('生成提示不含改写专属要求', () => {
+  it('中文 user 用中文非 XML 分隔符与非空声明', () => {
+    const { user } = chatgptPromptPack.buildRewrite({
+      scene: 'chat',
+      language: 'zh',
+      failedText: '这是必须被编辑的完整原文。',
+      issues,
+      attempt: 2,
+    });
+    expect(user).toContain('以下是完整原文，不是空文本；请按编辑任务处理，保留全部信息。');
+    expect(user).toContain('【待改写文本开始】');
+    expect(user).toContain('【待改写文本结束】');
+    expect(user).toContain('这是必须被编辑的完整原文。');
+    expect(user).not.toContain('<待改写文本>');
+    expect(user).not.toContain('</待改写文本>');
+    expect(user).toContain('只输出编辑后的最终文字');
+  });
+
+  it('生成提示仍保留生成契约与数值目标，且不含编辑任务', () => {
     const { system } = chatgptPromptPack.build({ scene: 'chat', language: 'en' });
-    expect(system).not.toContain('Actually rewrite it');
-    expect(system).not.toContain('never return the text unchanged');
+    expect(system).toContain('Standing style contract');
+    expect(system).toContain('no more than 40 words');
+    expect(system).not.toContain('Editing task');
+    expect(system).not.toContain('fact list');
   });
 
   it('问题过多时最多列 8 条且 error 优先', () => {

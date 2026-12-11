@@ -2,17 +2,17 @@
 
 > 调研时间：2026-12-10（Asia/Shanghai）。
 > 调研目标：为 remove-ai-feel 的检测器寻找可接入的外部评测语料（spec-003 FR-5），优先中文、human vs AI 二分类、可直接获取且许可证清晰的数据集。
-> 方法：通过 `https://hf-mirror.com/api/datasets/<id>`（HuggingFace 镜像 API）与 `https://api.github.com`（GitHub REST API）核对数据集卡片、文件清单、体积与许可证；抽样实测下载 HC3 中文版并转换为项目语料。
+> 方法：通过 `https://hf-mirror.com/api/datasets/<id>`（HuggingFace 镜像 API）与 `https://api.github.com`（GitHub REST API）核对数据集卡片、文件清单、体积与许可证；抽样实测下载 HC3 中文版以核实可达性与许可证。HC3 样本、转换脚本与 NOTICE 已按 decision-010 移除；当前仓库评测数据为 C-ReD DeepSeek Q&A 子集（见第五节）。
 > 网络限制：本环境 `huggingface.co` 直连不可达、`raw.githubusercontent.com` 不可达，`hf-mirror.com` 与 `api.github.com` 可用；`web_search` 实测返回 HTTP 402（余额不足），因此无法通过搜索引擎或论文页面二次核对的信息统一标注「未核实」，不编造数字。
 
 ## 一、结论摘要
 
-1. **已接入：HC3 中文版（`Hello-SimpleAI/HC3-Chinese`）**。已下载 `medicine.jsonl`（1,074 行 / 1,609,192 B）与 `open_qa.jsonl`（3,293 行 / 6,529,129 B），每个子集取前 30 行、每行取第 1 条 human 与第 1 条 ChatGPT 回答，生成 `tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl`（120 条：60 human + 60 ai，83,855 B）与 `HC3-NOTICE.md`（CC BY-SA 4.0 归属与更严格源许可说明）。
-2. **重要修正：`Hello-SimpleAI/HC3` 下的 medicine / open_qa 是英文子集，不是中文子集。** 实测其 `medicine.jsonl` 首行为英文医疗问答（2,683,640 B），`open_qa.jsonl` 首行为英文（2,910,828 B）；中文内容位于独立仓库 `Hello-SimpleAI/HC3-Chinese`。任务交接中的「约 2.7MB / 2.9MB 中文子集」实际对应英文文件体积，`scripts/fetch-hc3.ts` 已按「输出 `language: zh`」的正确语义默认使用 HC3-Chinese。
-3. **许可证需要逐子集判断**：HC3 整体为 CC BY-SA 4.0，但数据集声明「源数据许可更严格时以其为准」。中文 `medicine` 子集源自 CC BY-NC 4.0 的 Chinese Medical Dialogue，因此已接入样本中的 medicine 部分按 **CC BY-NC 4.0** 使用；`open_qa` 源数据为 MIT，按 **CC BY-SA 4.0** 提供。
-4. **可核实的中文公开 AI 文本检测数据集非常少**：本次只有 HC3-Chinese 具备完整中文问答对与清晰许可证；CHEAT 等中文相关数据集的数据入口/许可证在本环境未能核实。
+1. **当前接入：C-ReD DeepSeek Q&A 子集**（ACL 2026 Findings；200 组三元组 / 400 行 benchmark，见 [`cred-rewrite-eval.md`](cred-rewrite-eval.md) 与 `tests/fixtures/corpus/external/cred/CRED-NOTICE.md`）。HC3 中文版曾用于外部交叉验证，已按 decision-010 删除：仓库不再保留其样本、转换脚本或 NOTICE。
+2. **重要修正：`Hello-SimpleAI/HC3` 下的 medicine / open_qa 是英文子集，不是中文子集。** 实测其 `medicine.jsonl` 首行为英文医疗问答（2,683,640 B），`open_qa.jsonl` 首行为英文（2,910,828 B）；中文内容位于独立仓库 `Hello-SimpleAI/HC3-Chinese`。任务交接中的「约 2.7MB / 2.9MB 中文子集」实际对应英文文件体积。
+3. **许可证需要逐子集判断**：HC3 整体为 CC BY-SA 4.0，但数据集声明「源数据许可更严格时以其为准」。中文 `medicine` 子集源自 CC BY-NC 4.0 的 Chinese Medical Dialogue，`open_qa` 源数据为 MIT；这是移除前的调研结论，当前仓库不再保存 HC3 样本。
+4. **可核实的中文公开 AI 文本检测数据集非常少**：本次调研中只有 HC3-Chinese 具备完整中文问答对与清晰许可证；CHEAT 等中文相关数据集的数据入口/许可证在本环境未能核实。C-ReD 作为中文检测基准由用户指定接入（见第五节）。
 5. **其余 9 个候选数据集未接入**，主要原因：纯英文、GB/TB 级体积、许可证未声明或未核实、官方入口不可达（SemEval-2024 Task 8 官方 GitHub 仓库返回 HTTP 451 DMCA）、或数据托管在不可达的 Google Drive。它们仍可作为后续有网络/存储条件时的候选（详见第四节）。
-6. **适配度排序（面向本项目当前能力）**：HC3-Chinese（高，已接入）> M4（中，多语多域，但数据约 1.0GB 且文件下载受网络限制）≈ SemEval-2024 Task 8（中，任务设计最接近，镜像可用但非官方且体积 100MB+）> CHEAT（中低，学术摘要领域且入口未核实）> ArguGPT（中低，英文议论文）> RAID / TuringBench / GPT-wiki-intro / OpenLLMText / MGTBench（低：领域、语言、体积或许可证限制）。
+6. **适配度排序（面向本项目当前能力）**：C-ReD（高，已接入；中文、真实社区问答、DeepSeek 生成 + 人类对照）> HC3-Chinese（高，曾接入，已移除）> M4（中，多语多域，但数据约 1.0GB 且文件下载受网络限制）≈ SemEval-2024 Task 8（中，任务设计最接近，镜像可用但非官方且体积 100MB+）> CHEAT（中低，学术摘要领域且入口未核实）> ArguGPT（中低，英文议论文）> RAID / TuringBench / GPT-wiki-intro / OpenLLMText / MGTBench（低：领域、语言、体积或许可证限制）。
 
 ## 二、环境与可达性实测
 
@@ -31,24 +31,24 @@
 
 ## 三、候选数据集总览
 
-| #   | 数据集              | 语言                                   | 规模（可核实）                                                                                     | 标签结构                                                                          | 许可证（可核实）                                    | 本环境获取                                                      | 适配度                             | 接入状态          |
-| --- | ------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------- | ----------------- |
-| 1   | HC3 / HC3-Chinese   | 中、英                                 | 中文版 7 个子集；medicine 1,074 行、open_qa 3,293 行（实测）                                       | 每行问题 + human_answers[] + chatgpt_answers[]                                    | 整体 CC BY-SA 4.0；medicine 源 CC BY-NC 4.0         | hf-mirror 可下载（实测）                                        | 高（中文、二分类、来源清晰）       | **已接入 120 条** |
-| 2   | CHEAT               | 未核实（论文为学术摘要，疑英文）       | 第三方重建仓库称原始 4,514 篇摘要 × 4 个版本                                                       | ChatGPT / AI 润色 / 人机融合 / 人工 四类                                          | 未核实                                              | 官方入口未核实；仅第三方 GitHub 重建仓库                        | 中低（摘要域，入口不明确）         | 未接入            |
-| 3   | M4                  | 多语（en 为主 + ar/bg/de/id/ru/ur 等） | GitHub `data/` 38 个 JSONL，合计 1,005,995,293 B                                                   | 按「领域 × 生成器」分文件（生成文本 vs 人类文本）                                 | 仓库未声明许可证（GitHub API license=null）         | GitHub API 元数据可达；大文件需 raw.githubusercontent（不可达） | 中（多语多域，但体积与网络受限）   | 未接入            |
-| 4   | MGTBench            | 英                                     | 3 个数据集（Essay / WP / Reuters）                                                                 | human vs machine，多生成器                                                        | 代码 MIT；数据基于 Verma et al.，数据自身许可未核实 | 数据在 Google Drive（本环境未验证）                             | 低中（英文 + 外部网盘）            | 未接入            |
-| 5   | TuringBench         | 英                                     | HF 卡片未标注；zip 239,282,873 B                                                                   | human vs machine + 多分类作者归属                                                 | apache-2.0（HF 卡片）                               | hf-mirror 元数据可达，LFS 大文件未下载                          | 低（英文、原因分类任务）           | 未接入            |
-| 6   | GPT-wiki-intro      | 英                                     | 150k 主题（README），约 300k 条文本；zip 127,274,450 B                                             | wiki_intro（人类）vs generated_intro（GPT Curie）                                 | CC（具体版本未在卡片注明，未核实）                  | hf-mirror 元数据可达，LFS 大文件未下载                          | 低（英文百科导语）                 | 未接入            |
-| 7   | RAID                | en / cs / de                           | 10M+ 文档；train.csv 11.8GB、test.csv 1.22GB（实测 linked size）                                   | 11 个模型 × 11 个领域 × 4 解码策略 × 12 对抗攻击；train/extra 有标签、test 无标签 | MIT（HF 卡片）                                      | hf-mirror 元数据可达，文件 1–12GB 未下载                        | 低（体量过大、英文为主）           | 未接入            |
-| 8   | SemEval-2024 Task 8 | en / ar / de / it（HF 镜像标签）       | 镜像：subtaskA 单语 train 119,757；多语 train 172,417；subtaskB train 71,027；subtaskC train 3,649 | subtaskA 检测 / B 归属 / C 混合文本；字段 text/label/model/source/domain 等       | 官方未核实；非官方镜像标 apache-2.0                 | 官方仓库 HTTP 451 DMCA；HF 非官方镜像可用                       | 中（任务设计最接近，但镜像非官方） | 未接入            |
-| 9   | ArguGPT             | 英                                     | 约 8k（4k human vs 4k machine）+ 1k OOD；机器有效样本 4,708                                        | human vs machine（议论文）                                                        | HF 标 `cc`（具体版本未核实）；GitHub 仓库无 LICENSE | hf-mirror 可下载机器作文 CSV；人类作文部分来源受限              | 低中（英文议论文，非问答）         | 未接入            |
-| 10  | OpenLLMText         | 多语（有 `lang` 字段，语种清单未核实） | 344,530 条、850,154,598 B（HF 卡片）                                                               | 字段含 label/agent/domain/type 等                                                 | 未核实（卡片无许可证声明）                          | hf-mirror parquet 可下载（未实际下载验证）                      | 低（来源/许可证不明）              | 未接入            |
+| #   | 数据集              | 语言                                   | 规模（可核实）                                                                                     | 标签结构                                                                          | 许可证（可核实）                                    | 本环境获取                                                      | 适配度                             | 接入状态                             |
+| --- | ------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------- | ------------------------------------ |
+| 1   | HC3 / HC3-Chinese   | 中、英                                 | 中文版 7 个子集；medicine 1,074 行、open_qa 3,293 行（实测）                                       | 每行问题 + human_answers[] + chatgpt_answers[]                                    | 整体 CC BY-SA 4.0；medicine 源 CC BY-NC 4.0         | hf-mirror 可下载（实测）                                        | 高（中文、二分类、来源清晰）       | 曾接入 120 条（decision-010 已移除） |
+| 2   | CHEAT               | 未核实（论文为学术摘要，疑英文）       | 第三方重建仓库称原始 4,514 篇摘要 × 4 个版本                                                       | ChatGPT / AI 润色 / 人机融合 / 人工 四类                                          | 未核实                                              | 官方入口未核实；仅第三方 GitHub 重建仓库                        | 中低（摘要域，入口不明确）         | 未接入                               |
+| 3   | M4                  | 多语（en 为主 + ar/bg/de/id/ru/ur 等） | GitHub `data/` 38 个 JSONL，合计 1,005,995,293 B                                                   | 按「领域 × 生成器」分文件（生成文本 vs 人类文本）                                 | 仓库未声明许可证（GitHub API license=null）         | GitHub API 元数据可达；大文件需 raw.githubusercontent（不可达） | 中（多语多域，但体积与网络受限）   | 未接入                               |
+| 4   | MGTBench            | 英                                     | 3 个数据集（Essay / WP / Reuters）                                                                 | human vs machine，多生成器                                                        | 代码 MIT；数据基于 Verma et al.，数据自身许可未核实 | 数据在 Google Drive（本环境未验证）                             | 低中（英文 + 外部网盘）            | 未接入                               |
+| 5   | TuringBench         | 英                                     | HF 卡片未标注；zip 239,282,873 B                                                                   | human vs machine + 多分类作者归属                                                 | apache-2.0（HF 卡片）                               | hf-mirror 元数据可达，LFS 大文件未下载                          | 低（英文、原因分类任务）           | 未接入                               |
+| 6   | GPT-wiki-intro      | 英                                     | 150k 主题（README），约 300k 条文本；zip 127,274,450 B                                             | wiki_intro（人类）vs generated_intro（GPT Curie）                                 | CC（具体版本未在卡片注明，未核实）                  | hf-mirror 元数据可达，LFS 大文件未下载                          | 低（英文百科导语）                 | 未接入                               |
+| 7   | RAID                | en / cs / de                           | 10M+ 文档；train.csv 11.8GB、test.csv 1.22GB（实测 linked size）                                   | 11 个模型 × 11 个领域 × 4 解码策略 × 12 对抗攻击；train/extra 有标签、test 无标签 | MIT（HF 卡片）                                      | hf-mirror 元数据可达，文件 1–12GB 未下载                        | 低（体量过大、英文为主）           | 未接入                               |
+| 8   | SemEval-2024 Task 8 | en / ar / de / it（HF 镜像标签）       | 镜像：subtaskA 单语 train 119,757；多语 train 172,417；subtaskB train 71,027；subtaskC train 3,649 | subtaskA 检测 / B 归属 / C 混合文本；字段 text/label/model/source/domain 等       | 官方未核实；非官方镜像标 apache-2.0                 | 官方仓库 HTTP 451 DMCA；HF 非官方镜像可用                       | 中（任务设计最接近，但镜像非官方） | 未接入                               |
+| 9   | ArguGPT             | 英                                     | 约 8k（4k human vs 4k machine）+ 1k OOD；机器有效样本 4,708                                        | human vs machine（议论文）                                                        | HF 标 `cc`（具体版本未核实）；GitHub 仓库无 LICENSE | hf-mirror 可下载机器作文 CSV；人类作文部分来源受限              | 低中（英文议论文，非问答）         | 未接入                               |
+| 10  | OpenLLMText         | 多语（有 `lang` 字段，语种清单未核实） | 344,530 条、850,154,598 B（HF 卡片）                                                               | 字段含 label/agent/domain/type 等                                                 | 未核实（卡片无许可证声明）                          | hf-mirror parquet 可下载（未实际下载验证）                      | 低（来源/许可证不明）              | 未接入                               |
 
 > 说明：表中「规模」只写能从 HF 卡片、GitHub contents/HEAD 或实际下载核实到的数字；论文中难以核对的口径一律不写或标注「未核实」。
 
 ## 四、逐数据集详情
 
-### 1. HC3 / HC3-Chinese（已接入）
+### 1. HC3 / HC3-Chinese（调研；已移除，未保留）
 
 | 字段            | 内容                                                                                                                                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -60,7 +60,7 @@
 | 获取方式        | `https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese`（经 `https://hf-mirror.com/datasets/Hello-SimpleAI/HC3-Chinese/resolve/main/<category>.jsonl` 下载）；论文 <https://arxiv.org/abs/2301.07597>                                                                  |
 | 环境可达性      | 实测可达并已下载；`all.jsonl` 为 21,726,779 B 的 LFS 大文件，未下载（按子集文件抽取即可）                                                                                                                                                                                   |
 | 与本项目适配度  | **高**：中文问答对、human/AI 二分类、许可证清晰、体积可控；可直接映射到项目语料的 `label` / `provider` / `language` / `scene` 字段                                                                                                                                          |
-| 已接入情况      | **已接入**：`scripts/fetch-hc3.ts` 默认下载 medicine + open_qa 各前 30 行，输出 120 条（60 human + 60 ai）到 `tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl`，并生成 `HC3-NOTICE.md`                                                                           |
+| 已接入情况      | **未保留**：HC3 中文样本、转换脚本与 NOTICE 已按 decision-010 删除；本文件只保留调研结论，当前评测数据见第五节 C-ReD 子集                                                                                                                                                   |
 | 核对时间 / 方式 | 2026-12-10；hf-mirror API + README + 实际下载与行数统计                                                                                                                                                                                                                     |
 
 ### 2. CHEAT
@@ -198,58 +198,59 @@
 | 已接入情况      | 未接入（原因：许可证与来源未核实）                                     |
 | 核对时间 / 方式 | 2026-12-10；hf-mirror API + 卡片 YAML                                  |
 
-## 五、HC3 接入设计与复现
+## 五、当前接入：C-ReD DeepSeek Q&A 子集
 
-### 5.1 为什么选 HC3-Chinese
+### 5.1 为什么选 C-ReD
 
-- **中文**：直接满足项目对中文 human vs ChatGPT 对比语料的需求，且每条样本可映射为 `label: human | ai`。
-- **许可证清晰**：整体 CC BY-SA 4.0，逐子集源许可在官方 README 中有明确表格；可保留归属后作为衍生样本使用。
-- **体积可控**：按子集文件抽取前 30 行，输出 120 条 / 83,855 B，远低于 500KB 上限，不下载 `all.jsonl`（21.7MB LFS）。
-- **可复现**：下载、抽取、转换、归属文件全部由 `scripts/fetch-hc3.ts` 确定性完成；命令记录在 `HC3-NOTICE.md` 与实施报告中。
+- **中文真实社区问答**：question / DeepSeek-V3 / DeepSeek-R1 / 同题人类回答，贴近「用户提问 — AI 回答 — 人类回答」的场景；
+- **生成方明确**：每条 AI 文本带 `generator` 与 `original_id`，可与同题人类回答配对；
+- **可控抽样**：只取 `question answer` 领域前 100 组 V3 + 100 组 R1，共 200 组 / 400 行，仓库体积小；
+- **可复现**：固定按 CSV 顺序抽样，不调用模型；只做字段重命名与 id 生成，不改写原文；
+- **许可证**：C-ReD 仓库没有显式 LICENSE；仓库只保留抽样、引用与 NOTICE，再分发遵守原仓库条款。
 
-### 5.2 复现命令
+### 5.2 抽样与文件
 
-```bash
-# 默认：medicine + open_qa，各前 30 行 → 120 条样本（60 human + 60 ai）
-node scripts/fetch-hc3.ts
+- 来源：<https://github.com/HeraldofLight/C-ReD> 的 `benchmark data/question answer/` 下
+  `CReD_question_answer_deepseek-v3.csv`、`CReD_question_answer_deepseek-r1.csv`、`CReD_question_answer_human.csv`；
+- 论文：<https://arxiv.org/abs/2604.11796>（ACL 2026 Findings）；
+- 抽样：V3 / R1 各取前 100 条可配对的 DeepSeek 回答，human 按 `original_id = human.id` 匹配；无法配对的跳过；
+- 文件（`tests/fixtures/corpus/external/cred/`）：
+  - `deepseek-qa-triples.jsonl`：200 组三元组（question / deepseek_answer / human_answer）；
+  - `deepseek-qa-benchmark.jsonl`：400 行扁平语料（AI / human 各 200）；
+  - `CRED-NOTICE.md`：来源、抽样、许可证与引用。
+- 三元组字段：`id / pair_id / question / question_title / deepseek_answer / human_answer / generator / language / source / original_id`；
+- benchmark 字段：`id / text / label / provider / language / scene / note`。
 
-# 自定义镜像 / 子集 / 数量 / 输出路径（--help 查看全部参数）
-node scripts/fetch-hc3.ts --categories medicine,open_qa --limit 30 \
-  --output tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl \
-  --notice tests/fixtures/corpus/external/chatgpt/HC3-NOTICE.md \
-  --mirror https://hf-mirror.com
-```
+### 5.3 结构统计
 
-- 退出码：0 成功；2 参数 / 下载 / 转换 / 写盘错误；失败时不写 partial 文件。
-- 转换规则：每个子集读取前 `--limit` 行；每行取第 1 条 human 与第 1 条 ChatGPT 回答；空、过短（< 10 字）、重复文本跳过并计数；回答正文不改写。
-- 输出字段：`id`（`hc3-zh-<category>-<label>-<序号>`）、`text`、`label`（`human` / `ai`）、`provider`（`chatgpt`）、`language`（`zh`）、`scene`（`reply`）、`note`（来源 + 适用许可）。
+| 项目                        | 数值                                                             |
+| --------------------------- | ---------------------------------------------------------------- |
+| 三元组                      | 200 组（DeepSeek-V3 100 + DeepSeek-R1 100）                      |
+| benchmark 行                | 400（AI 200 + human 200）                                        |
+| 同题组                      | 100（V3 / R1 共用同一条 human 回答）                             |
+| provider / language / scene | `deepseek` / `zh` / `reply`                                      |
+| id                          | 三元组 `cred-qa-<pair_id>`；行 `cred-qa-<pair_id>-ai` / `-human` |
 
-### 5.3 已生成样本统计
+### 5.4 检测自查结果（report-only）
 
-| 子集     | 读取行数 | 输出 human | 输出 ai | 跳过空 | 跳过过短 | 跳过重复 | note 许可                    |
-| -------- | -------- | ---------- | ------- | ------ | -------- | -------- | ---------------------------- |
-| medicine | 30       | 30         | 30      | 0      | 0        | 0        | CC BY-NC 4.0（源数据更严格） |
-| open_qa  | 30       | 30         | 30      | 0      | 0        | 0        | CC BY-SA 4.0                 |
+| 指标                | 结果   | 说明                           |
+| ------------------- | ------ | ------------------------------ |
+| 准确率              | 49.50% | AI / human 各 200 行           |
+| 精确率 / F1         | 0 / 0  | 检出样本中无真正 AI 样本       |
+| AI 检出率（recall） | 0.00%  | 200 条 DeepSeek 回答不命中规则 |
+| human 误报率（FPR） | 1.00%  | 2 条人类回答被判 mild          |
+| 平均 AI 腔分        | 2.88   | AI 行                          |
+| 平均人类文本分      | 3.72   | human 行                       |
 
-- 文件：`tests/fixtures/corpus/external/chatgpt/hc3-zh-sample.jsonl`（120 行 / 83,855 B）；`tests/fixtures/corpus/external/chatgpt/HC3-NOTICE.md`（3,365 B，含逐子集许可证与修改说明）。
-- 已用项目 `packages/cli/src/io.ts` 的 `parseCorpus` 校验通过：120 条、human 60 / ai 60、id 唯一、provider / language / scene 合法。
-
-### 5.4 与 DeepSeek 真实评测集的关系（提供方隔离）
-
-- **不再复用 HC3 human 半**：decision-007 规定 ChatGPT 与 DeepSeek 专属语料不混用；HC3 属于 ChatGPT 对比语料，其 human 回答与 ChatGPT 回答一起留在 `external/chatgpt/`，只服务 benchmark `chatgpt-hc3`（report-only）。
-- DeepSeek 真实评测集改为 `tests/fixtures/corpus/real/deepseek/deepseek-real-vs-generic-human.jsonl` = 30 条真实 DeepSeek 采样（ai）+ 30 条通用人类文本（human，`generic/human.jsonl`）。
-- 组装脚本 `scripts/build-real-benchmark.ts` 默认读取 `real/deepseek/deepseek-sampled.jsonl` + `generic/human.jsonl`：
-  - AI 半保留采样 id / note；human 半 `provider` 置为 `deepseek`（评测画像），`note` 保留 `generic human · from curated corpus` 并追加 `evaluated with deepseek profile`；
-  - human id 沿用 `generic-human-001…030`；组装确定性，默认参数生成的文件与仓库现有语料字节一致；
-- 命令：`node scripts/build-real-benchmark.ts`（默认取 30 条 human / 30 条 AI）；真实数据归属与样本质量声明见 `tests/fixtures/corpus/real/deepseek/REAL-DATA-NOTICE.md`，通用人类文本说明见 `tests/fixtures/corpus/generic/human.jsonl`。
-- 许可证边界：通用人类文本为项目自有标注语料（仓库 MIT），不继承 HC3 的 CC BY-NC / CC BY-SA 条款；HC3 样本的 license 仍按本目录 `HC3-NOTICE.md` 逐子集执行，不因目录迁移改变。
+该数据集在 `eval/benchmark.config.json` 中为 `gate: false`，不参与总体判定与退出码；结果由 `pnpm benchmark` 重新生成。
 
 ### 5.5 局限
 
-- **抽样方式**：取每个子集文件的前 30 行（按原始文件顺序），不是随机抽样；样本可能偏向早期话题，不能代表 HC3 整体分布。
-- **provider 语义**：`provider: "chatgpt"` 表示语料来源（ChatGPT 对比语料），human 样本并非 ChatGPT 生成；评测时按 `label` 区分，不要按 provider 过滤成「ChatGPT 输出」。按 decision-007，本目录整体只服务 `chatgpt-hc3` 数据集，不把 human 半边借给 DeepSeek。
-- **许可证**：medicine 子集按 CC BY-NC 4.0 使用；如后续要求仓库整体只用 CC BY-SA 兼容数据，可把默认子集改为 `open_qa,finance`（finance 源 CC BY 4.0），脚本已支持。
-- **用途**：仅作外部交叉验证样本，不进入 README 图表（与 decision-006「外部 ChatGPT 语料不进 README」、decision-007「提供方语料隔离」一致）。
+- **单一领域**：只覆盖 `question answer`，短文本为主（86–300 字符），不能代表长文、对话与社媒；
+- **provider 语义**：human 行 `provider=deepseek` 只表示评测画像，不是 DeepSeek 生成；
+- **human 复用**：同题 human 回答在 benchmark 中出现两次，200 行 human 对应 100 段不同文本；
+- **许可证**：C-ReD 无显式 LICENSE，再分发 / 商用前需核对原仓库与论文作者要求；
+- **检测能力**：规则检测器在真实数据上 recall 为 0，只作 AI 腔表面特征自查，不是通用 AIGC 检测器。
 
 ## 六、未纳入 / 未核实
 
@@ -264,6 +265,7 @@ node scripts/fetch-hc3.ts --categories medicine,open_qa --limit 30 \
 
 ## 七、参考链接
 
+- C-ReD（当前接入）：<https://github.com/HeraldofLight/C-ReD>；论文 <https://arxiv.org/abs/2604.11796>
 - HC3（中文版）：<https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese>
 - HC3（英文版）：<https://huggingface.co/datasets/Hello-SimpleAI/HC3>
 - HC3 论文：<https://arxiv.org/abs/2301.07597>
@@ -282,5 +284,5 @@ node scripts/fetch-hc3.ts --categories medicine,open_qa --limit 30 \
 ## 八、局限与后续建议
 
 - **未核实项**：论文级数字（如各数据集的精确样本数、生成器数量、官方语种清单）多数未能通过允许的网络渠道核对；文档中已逐项标注「未核实」，使用前建议在可访问官方论文 / 数据页的环境复核。
-- **语言覆盖**：可核实的中文 AI 文本检测公开数据仅 HC3-Chinese；若后续需要更多中文样本，可评估中文社区数据集（需自行核实许可证与来源），或基于项目真实采样持续扩充。
-- **接入建议**：外部数据集只作为交叉验证；README 图表与结论继续使用项目自采数据（decision-006）。若未来仓库体积预算放宽，优先评估 SemEval-2024 Task 8（任务设计最接近）与 M4（多语多域）。
+- **语言覆盖**：可核实的中文 AI 文本检测公开数据中，HC3-Chinese 覆盖问答但逐子集许可证不同；C-ReD 提供中文多领域 DeepSeek 生成文本与人类对照，是本仓库当前唯一评测数据（只取 `question answer` 子集）。
+- **接入建议**：外部数据集只作为候选，接入前记录 Decision 并确认许可证与分层归属；当前 README 与评测统一使用 C-ReD DeepSeek Q&A 子集（decision-010），不再使用人工构造或项目自采样数据。若未来仓库体积预算放宽，优先评估 SemEval-2024 Task 8（任务设计最接近）与 M4（多语多域）。

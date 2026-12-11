@@ -45,7 +45,7 @@ const GLOBAL_USAGE = `remove-ai-feel ${CLI_VERSION} — 让 DeepSeek 与 ChatGPT
   pbpaste | remove-ai-feel lint --provider chatgpt --json
   remove-ai-feel score draft.txt
   remove-ai-feel prompt --provider deepseek --scene chat --topic "回复朋友约饭"
-  remove-ai-feel eval tests/fixtures/corpus/benchmark.jsonl --provider deepseek
+  remove-ai-feel eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl --provider deepseek
   remove-ai-feel benchmark --config eval/benchmark.config.json
   remove-ai-feel rewrite --provider deepseek --dry-run
 

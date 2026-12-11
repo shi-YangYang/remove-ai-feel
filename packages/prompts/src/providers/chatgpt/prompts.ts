@@ -24,7 +24,7 @@ import type { ConstraintNumbers } from '../../shared/format.ts';
 import { getSceneDescription, getSceneLabel, resolveConstraints } from '../../shared/scenes.ts';
 import type { PackBuildRequest, PackRewriteRequest, PromptLanguage } from '../../types.ts';
 import { getChatGPTAntiPatterns } from './anti-patterns.ts';
-import { getChatGPTContract } from './contract.ts';
+import { getChatGPTContract, getChatGPTEditorContract } from './contract.ts';
 
 /** ChatGPT 身份设定：写作者本人，不是助手，不报幕。 */
 function chatGptIdentity(language: PromptLanguage): string {
@@ -127,26 +127,23 @@ function chatGptGenerationRules(
   ]);
 }
 
-/** 改写场景的额外要求：只改表达、不改事实。 */
-function chatGptRewriteRules(language: PromptLanguage): string {
-  const header = language === 'zh' ? '【改写要求】' : '[Rewrite rules]';
-  const rules =
-    language === 'zh'
-      ? [
-          '只改表达，不改事实：事实、人名、数字、时间、承诺、关系与结论都不变。',
-          '必须真正改写：不能原样返回，不能只改标点；至少调整一半句子的句式和用词，保留全部信息与结尾。',
-          '保留原意与所有关键细节：不新增没发生的事，也不删原句的信息。',
-          '按上面的契约和场景规则重写，逐条避开用户消息里列出的问题。',
-          '不要解释修改、不要输出前后对比、不要输出问题清单。',
-        ]
-      : [
-          'Change the wording only. Facts, names, numbers, dates, promises, relationships and conclusions stay exactly the same.',
-          'Actually rewrite it: never return the text unchanged and never only change punctuation; rewrite the sentence structure and wording of at least half the sentences, keeping all information and the ending.',
-          'Keep the meaning and every key detail: add nothing that did not happen, drop nothing from the original.',
-          'Rewrite against the contract and scene rules above; fix every issue listed in the user message.',
-          'Do not explain the edits, do not show a before/after, do not list the issues.',
-        ];
-  return joinSections([header, renderNumbered(rules)]);
+/** 编辑身份：编辑已有文字，不是作者，不重新创作。 */
+function chatGptEditorIdentity(language: PromptLanguage): string {
+  return language === 'zh'
+    ? '你是一名文字编辑，不是这篇文字的作者：你的工作是去掉 AI 腔，不改变内容，也不重新创作。'
+    : 'You are an editor, not the author of this text: your job is to remove the AI tone without changing the content or recreating it.';
+}
+
+/** 编辑任务的语言指令（与生成提示的「写出」措辞区分）。 */
+function chatGptEditorLanguageDirective(language: PromptLanguage): string {
+  return language === 'zh' ? '用简体中文编辑下面这段文字。' : 'Edit the text below in English.';
+}
+
+/** 编辑输出格式：只输出最终稿，不输出事实清单 / 解释 / 前后对比。 */
+function chatGptEditorOutputFormat(language: PromptLanguage): string {
+  return language === 'zh'
+    ? '【输出格式】只输出编辑后的最终文字：不要输出事实清单、解释、前后对比、问题清单或 Markdown 代码块。'
+    : 'Output format: only the final edited text. No fact list, explanation, before/after, issue list or code fences.';
 }
 
 /** 输出格式要求（ChatGPT 包：plain prose，不要求 JSON，无开场 / 收尾）。 */
@@ -164,8 +161,8 @@ function chatGptOutputFormat(scene: StyleScene, language: PromptLanguage): strin
 /** 试用第几次尝试的说明（便于审计重写链路）。 */
 function chatGptAttemptLine(attempt: number, language: PromptLanguage): string {
   return language === 'zh'
-    ? `这是第 ${attempt} 次尝试：上一轮文字被代码检测出问题，这次要避开。`
-    : `This is attempt ${attempt}: the previous round was flagged by the checker. Avoid those issues this time.`;
+    ? `这是第 ${attempt} 次尝试：上一轮文字被代码检测出问题，这次只针对这些问题编辑。`
+    : `This is attempt ${attempt}: the previous round was flagged by the checker. Edit around those issues this time.`;
 }
 
 /** 无话题时的兜底指令。 */
@@ -204,38 +201,33 @@ export function buildChatGPTPrompt(request: PackBuildRequest): { system: string;
   return { system, user };
 }
 
-/** 构建带纠正问题的改写提示词。 */
+/** 构建编辑任务提示词（与生成提示词分离；decision-011）。 */
 export function buildChatGPTRewritePrompt(request: PackRewriteRequest): {
   system: string;
   user: string;
 } {
-  const { scene, language, attempt } = request;
-  const constraints = resolveConstraints(scene, request.constraints, request.language);
+  const { language, attempt } = request;
 
   const system = joinSections([
-    chatGptIdentity(language),
+    chatGptEditorIdentity(language),
+    chatGptEditorLanguageDirective(language),
+    getChatGPTEditorContract(language),
     chatGptAttemptLine(attempt, language),
-    renderLanguageDirective(language),
-    chatGptSceneBlock(scene, language),
-    getChatGPTContract(language),
-    chatGptGenerationRules(scene, language, constraints),
-    chatGptRewriteRules(language),
-    renderAntiPatterns(getChatGPTAntiPatterns(language), language),
-    chatGptOutputFormat(scene, language),
+    chatGptEditorOutputFormat(language),
   ]);
 
   const attemptHeader =
     language === 'zh'
-      ? `【第 ${attempt} 次尝试：改写下面这段文字】`
-      : `[Attempt ${attempt}: rewrite the text below]`;
+      ? `【第 ${attempt} 次尝试：编辑下面这段文字】`
+      : `[Attempt ${attempt}: edit the text below]`;
   // 原文分隔符刻意不用 XML 风格标签：真实模型会把 <待改写文本>…</待改写文本> 当成空节点 /
-  // 结构标记而忽略原文（C-ReD 长文本复现），改用非 XML 分隔并在原文前明确声明原文非空。
+  // 结构标记而忽略原文（C-ReD 长文本复现），改用非 XML 分隔。
   const textStart = language === 'zh' ? '【待改写文本开始】' : '[Text to rewrite starts]';
   const textEnd = language === 'zh' ? '【待改写文本结束】' : '[Text to rewrite ends]';
   const textIntro =
     language === 'zh'
-      ? '以下是完整原文，不是空文本，必须基于它改写。'
-      : 'Below is the complete original text. It is not empty; you must rewrite it.';
+      ? '以下是完整原文，不是空文本；请按编辑任务处理，保留全部信息。'
+      : 'Below is the complete original text. It is not empty; edit it without dropping information.';
 
   const user = joinSections([
     attemptHeader,
@@ -244,17 +236,8 @@ export function buildChatGPTRewritePrompt(request: PackRewriteRequest): {
     request.failedText,
     textEnd,
     renderIssuesBlock(request.issues, language, attempt),
-    renderTopicBlock(request.topic, language),
-    renderPersonaBlock(request.persona, language),
-    renderAudienceBlock(request.audience, language),
-    renderSampleLines(request.sampleLines, language),
     renderExtraInstructionsBlock(request.extraInstructions, language),
-    language === 'zh'
-      ? '只改表达，不改事实：原意、事实、时间、数字、承诺、关系与边界保持不变；不编造、不删关键信息。'
-      : 'Change the wording only, never the facts: meaning, facts, times, numbers, promises, relationships and boundaries stay unchanged; do not invent or delete anything.',
-    language === 'zh'
-      ? '直接输出改写后的文字，不要解释修改原因、不要对比前后版本、不要输出问题清单。'
-      : 'Output only the rewritten text: no explanation, no before/after, no issue list.',
+    language === 'zh' ? '只输出编辑后的最终文字。' : 'Output only the final edited text.',
   ]);
 
   return { system, user };

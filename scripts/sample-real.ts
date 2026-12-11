@@ -67,9 +67,9 @@ import {
 
 /** 默认报告产物路径（相对当前工作目录）。 */
 export const DEFAULT_REWRITE_REPORT_PATHS = {
-  json: 'reports/real-rewrite.json',
-  markdown: 'reports/real-rewrite.md',
-  svg: 'docs/assets/eval-real-rewrite.svg',
+  json: 'samples/rewrite/real-rewrite.json',
+  markdown: 'samples/rewrite/real-rewrite.md',
+  svg: 'samples/rewrite/real-rewrite.svg',
 } as const;
 
 /** 报告产物路径集合。 */

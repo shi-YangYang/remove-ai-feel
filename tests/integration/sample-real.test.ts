@@ -131,9 +131,9 @@ function createDeps(
     now: () => new Date('2026-12-10T04:00:00Z'),
     sleep: async () => {},
     reportPaths: {
-      json: 'reports/real-rewrite.json',
-      markdown: 'reports/real-rewrite.md',
-      svg: 'docs/assets/eval-real-rewrite.svg',
+      json: 'samples/rewrite/real-rewrite.json',
+      markdown: 'samples/rewrite/real-rewrite.md',
+      svg: 'samples/rewrite/real-rewrite.svg',
     },
     ...extra,
   };
@@ -194,9 +194,7 @@ describe('runSampleReal：帮助 / dry-run / 配置错误', () => {
     expect(output).toContain('x-opencode-session');
     expect(output).not.toContain('header-secret-value');
     expect(output).toContain('DEEPSEEK_API_KEY');
-    expect(
-      await readText(join(dir, 'tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl')),
-    ).toBe(undefined);
+    expect(await readText(join(dir, 'samples/deepseek/deepseek-sampled.jsonl'))).toBe(undefined);
   });
 
   it('缺少密钥：退出码 2、中文提示、不发起请求、不写语料', async () => {
@@ -416,9 +414,9 @@ describe('runSampleReal：--rewrite 重写效果评估', () => {
     expect(rewriteCalls).toHaveLength(2);
     expect(JSON.stringify(rewriteCalls[0]?.body)).toContain('总的来说');
 
-    const jsonPath = join(dir, 'reports/real-rewrite.json');
-    const markdownPath = join(dir, 'reports/real-rewrite.md');
-    const svgPath = join(dir, 'docs/assets/eval-real-rewrite.svg');
+    const jsonPath = join(dir, 'samples/rewrite/real-rewrite.json');
+    const markdownPath = join(dir, 'samples/rewrite/real-rewrite.md');
+    const svgPath = join(dir, 'samples/rewrite/real-rewrite.svg');
     const json = await readText(jsonPath);
     const markdown = await readText(markdownPath);
     const svg = await readText(svgPath);
@@ -463,7 +461,7 @@ describe('runSampleReal：--rewrite 重写效果评估', () => {
     expect(markdown).toContain('采样参数：temperature 1');
     expect(markdown).toContain('--output corpus/deepseek-sampled.jsonl');
     expect(svg?.startsWith('<svg ')).toBe(true);
-    expect(captured.output()).toContain('报告：reports/real-rewrite.json');
+    expect(captured.output()).toContain('报告：samples/rewrite/real-rewrite.json');
 
     // 同一输入再跑一次：产物字节一致（确定性，无时间戳）。
     const before = { json, markdown, svg };
@@ -511,7 +509,7 @@ describe('runSampleReal：--rewrite 重写效果评估', () => {
     expect(captured.errors()).toContain('2 条样本重写失败');
     expectNoSecrets(captured.all());
 
-    const json = (await readText(join(dir, 'reports/real-rewrite.json'))) ?? '';
+    const json = (await readText(join(dir, 'samples/rewrite/real-rewrite.json'))) ?? '';
     const report = JSON.parse(json) as {
       source: { evaluatedCount: number; failedCount: number };
       summary: { after: { avgAiScore: number } };
@@ -540,7 +538,7 @@ describe('runSampleReal：provider / 模型注入', () => {
       },
     };
     const code = await runSampleReal(
-      ['--provider', 'chatgpt', '--count', '1', '--output', 'corpus/chatgpt.jsonl'],
+      ['--provider', 'chatgpt', '--count', '1', '--output', 'corpus/sampled-chatgpt.jsonl'],
       captured.io,
       createDeps(dir, { OPENAI_API_KEY: API_KEY }, undefined, {
         clientFactory: () => fakeClient,
@@ -549,7 +547,7 @@ describe('runSampleReal：provider / 模型注入', () => {
     );
     expect(code).toBe(0);
     expect(requests).toEqual([{ provider: 'chatgpt', model: 'gpt-5-mini' }]);
-    const corpus = (await readText(join(dir, 'corpus/chatgpt.jsonl'))) ?? '';
+    const corpus = (await readText(join(dir, 'corpus/sampled-chatgpt.jsonl'))) ?? '';
     expect(corpus).toContain('"provider":"chatgpt"');
     expectNoSecrets(captured.all(), corpus);
   });

@@ -88,7 +88,7 @@
 
 ## 六、英文实测基线（2026-12-11）
 
-- 样本：`tests/fixtures/corpus/real/deepseek/deepseek-en-sampled.jsonl`，32 条 DeepSeek 英文真实输出，覆盖 chat / post / reply / long-form / thought 五场景。
+- 样本：32 条 DeepSeek 英文真实输出，覆盖 chat / post / reply / long-form / thought 五场景（本地采样快照，样本不随仓库保留）。
 - 模型 / 日期：`deepseek-v4.1-flash` / 2026-12-11；使用普通助手系统提示、不注入本项目去 AI 味契约，采集模型默认风格。
 - 指标（写入 `STYLE_PROFILES.deepseek.englishBaseline`，口径见 `docs/evaluation.md`）：
 

@@ -15,3 +15,6 @@ test-results/
 /AGENTS.md
 /constitution/
 /specs/
+
+# 本地真实采样输出（不提交；spec-008 / decision-010）
+/samples/

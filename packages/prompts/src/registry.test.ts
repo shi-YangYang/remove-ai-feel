@@ -140,7 +140,8 @@ describe('buildRewritePrompt', () => {
       issues,
       attempt: 2,
     });
-    expect(deepseek.system).toContain('说人话');
+    expect(deepseek.system).toContain('编辑任务');
+    expect(deepseek.system).not.toContain('说人话');
     expect(deepseek.user).toContain('第 1 轮未通过');
     expect(deepseek.user).toContain('总的来说，很好。');
 
@@ -152,7 +153,8 @@ describe('buildRewritePrompt', () => {
       issues,
       attempt: 2,
     });
-    expect(chatgpt.system).toContain('write like a person');
+    expect(chatgpt.system).toContain('Editing task');
+    expect(chatgpt.system).not.toContain('write like a person');
     expect(chatgpt.user).toContain('Round 1 check failed');
     expect(chatgpt.user).toContain('Certainly! Great question!');
   });

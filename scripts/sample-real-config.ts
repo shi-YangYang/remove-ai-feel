@@ -36,9 +36,8 @@ export const SAMPLE_REAL_DEFAULT_DELAY_MS = 200;
 /** 请求间隔上限（防止误传超大值把脚本挂住）。 */
 export const SAMPLE_REAL_MAX_DELAY_MS = 60_000;
 
-/** 默认输出路径（与 benchmark / 报告约定一致；DeepSeek 专属目录，spec-004）。 */
-export const SAMPLE_REAL_DEFAULT_OUTPUT =
-  'tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl';
+/** 默认输出路径（本地采样快照目录；不提交仓库，spec-008 / decision-010）。 */
+export const SAMPLE_REAL_DEFAULT_OUTPUT = 'samples/deepseek/deepseek-sampled.jsonl';
 
 /** 支持的提供方。 */
 export const SAMPLE_REAL_PROVIDERS: readonly ProviderId[] = PROVIDER_IDS;
@@ -267,7 +266,7 @@ export function renderUsage(): string {
 示例：
   node scripts/sample-real.ts --dry-run --count 5
   DEEPSEEK_API_KEY=*** node scripts/sample-real.ts --count 30 \\
-    --output tests/fixtures/corpus/real/deepseek/deepseek-sampled.jsonl \\
+    --output samples/deepseek/deepseek-sampled.jsonl \\
     --header "x-opencode-session: <uuid>"
   node scripts/sample-real.ts --count 20 --rewrite`;
 }
