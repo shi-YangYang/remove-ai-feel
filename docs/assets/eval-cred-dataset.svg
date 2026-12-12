@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="280" viewBox="0 0 1000 280" role="img" aria-label="C-ReD DeepSeek Q&amp;A evaluation set">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#111c31"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="0.5" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+<rect width="1000" height="280" rx="18" fill="url(#bg)"/>
+<text x="36" y="52" font-family="'SF Pro Display','PingFang SC',system-ui,sans-serif" font-size="26" font-weight="700" fill="url(#a)">C-ReD DeepSeek Q&amp;A · evaluation set</text>
+<text x="36" y="80" font-family="system-ui,sans-serif" font-size="14" fill="#94a3b8">Question / DeepSeek-V3 or R1 answer / human answer · ACL 2026 Findings</text>
+<g font-family="system-ui,sans-serif">
+<rect x="36" y="112" width="292" height="128" rx="14" fill="#101a2c" stroke="#1e293b"/>
+<text x="58" y="160" font-size="44" font-weight="700" fill="#e2e8f0">200</text><text x="58" y="190" font-size="15" fill="#94a3b8">Q / AI / human triples</text>
+<rect x="354" y="112" width="292" height="128" rx="14" fill="#101a2c" stroke="#1e293b"/>
+<text x="376" y="160" font-size="44" font-weight="700" fill="#e2e8f0">400</text><text x="376" y="190" font-size="15" fill="#94a3b8">benchmark rows (AI + human)</text>
+<rect x="672" y="112" width="292" height="128" rx="14" fill="#101a2c" stroke="#1e293b"/>
+<text x="694" y="150" font-size="26" font-weight="700" fill="#7dd3fc">100 V3</text><text x="694" y="178" font-size="26" font-weight="700" fill="#a78bfa">100 R1</text><text x="694" y="204" font-size="15" fill="#94a3b8">DeepSeek generators</text>
+<text x="36" y="270" font-size="12" fill="#64748b">Source: C-ReD question answer · 200 paired samples · raw texts follow the upstream terms</text>
+</g></svg>
