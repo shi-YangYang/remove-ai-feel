@@ -133,7 +133,7 @@ export interface GenerateOptions {
   sampleLines?: readonly string[];
   /** 模型客户端（由调用方创建；管线不读环境变量）。 */
   client: LlmClient;
-  /** 允许的重写次数，默认 1（最多 2 次调用）。 */
+  /** 允许的风格重试次数，默认 0（不自动重试）；显式 >0 才重试。 */
   maxRetries?: number;
   /** 是否执行出站清洗，默认 true。 */
   clean?: boolean;

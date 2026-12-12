@@ -65,7 +65,7 @@ function options(client: LlmClient, extra: Partial<GenerateOptions> = {}): Gener
 describe('core + prompts + rewriter 管线链路', () => {
   it('假客户端先返回 AI 腔、后返回人类文本：恰好重写一次并返回人类文本', async () => {
     const client = createRecordingClient('deepseek', [AI_TEXT, HUMAN_TEXT]);
-    const result = await generateStyled(options(client));
+    const result = await generateStyled(options(client, { maxRetries: 1 }));
 
     expect(result.attempts).toBe(2);
     expect(result.styleRetries).toBe(1);
@@ -99,7 +99,7 @@ describe('core + prompts + rewriter 管线链路', () => {
 
   it('连续不达标时返回最后一次结果并保留 issues，不抛文风错误', async () => {
     const client = createRecordingClient('deepseek', [AI_TEXT, AI_TEXT]);
-    const result = await generateStyled(options(client));
+    const result = await generateStyled(options(client, { maxRetries: 1 }));
     expect(result.attempts).toBe(2);
     expect(result.text.length).toBeGreaterThan(0);
     expect(result.issues.length).toBeGreaterThan(0);

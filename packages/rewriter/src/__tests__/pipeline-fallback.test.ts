@@ -81,7 +81,7 @@ describe('rewriteTextWithFallback', () => {
 
     const result = await rewriteTextWithFallback(rewriteOptions(primary, INPUT_HIGH), fallback);
 
-    expect(primary.requests).toHaveLength(2); // 原样返回保护会先重试一次
+    expect(primary.requests).toHaveLength(2); // 空/原样兜底重试一次后仍原样
     expect(fallback.requests).toHaveLength(1);
     expect(result.text).toBe(GOOD_REWRITE);
     expect(result.model).toBe('deepseek-pro');
