@@ -2,16 +2,17 @@
  * 生成 / 改写管线（decision-004）。
  *
  * 流程：构建提示词 → 调用客户端 → 出站清洗 → 检测（AI 腔 + 场景 lint）→
- * 有 error 且未超过 `maxRetries`（默认 1）时带具体 issues 重写一次 → 返回完整元数据。
+ * 默认只调用一次；显式 `maxRetries > 0` 时才因 lint / 空输出 / 原样返回重试 → 返回完整元数据。
  *
  * 约束：
  * - 检测与评分完全由确定性代码（core）完成，不引入 LLM 评审；
- * - 最多重写一次，仍不达标返回最后一次结果，不抛文风错误；
+ * - 默认 maxRetries=0，不因 lint / 风格问题自动重写；显式 >0 时按次数重试，仍不达标返回最后一次结果；
  * - 网络 / 配置 / 超时错误正常向上抛出，由调用方决定如何处理；
  * - 清洗为空时回退模型原始输出（trim），并保留检测出的 issues；
- * - 改写场景模型输出为空时先带 empty_output 问题重试一次，仍为空则回退原文；
- * - 改写场景模型原样返回原文时先带 unchanged_output 问题与方法提示重试一次，
- *   仍原样则回退原文；
+ * - 改写场景模型输出为空时默认直接回退原文并保留 issues；显式 maxRetries>0 时先带
+ *   empty_output 问题重试，仍为空则回退原文；
+ * - 改写场景模型原样返回原文时默认直接回退原文；显式 maxRetries>0 时先带
+ *   unchanged_output 问题与方法提示重试，仍原样则回退原文；
  * - 改写成功后若长度 < 原文 75% 或 bigram < 0.30，额外发起一次保真修复调用
  *   （不占 lint 重试预算），修复后仍低保真则返回修复结果并附加 low_fidelity issue；
  * - 改写场景若输入 AI 腔分数 ≤ 2 且 lint 无问题，跳过模型调用、原样返回（可关）。
@@ -48,7 +49,7 @@ import type {
 } from './types.ts';
 
 /** 默认允许的重写次数：1 表示最多 2 次模型调用。 */
-const DEFAULT_MAX_RETRIES = 1;
+const DEFAULT_MAX_RETRIES = 0;
 
 /**
  * 输入 AI 腔分数不高于该值且 lint 无问题时，改写直接返回原文、不调用模型。
@@ -332,7 +333,8 @@ async function runPipeline(
     const blankRewrite = initialText !== undefined && isBlankText(text);
     const unchangedRewrite =
       initialText !== undefined && !blankRewrite && isUnchangedRewrite(text, rawText, initialText);
-    const canRetry = attempt - 1 < maxRetries;
+    // 空输出 / 原样返回由代码兜底：默认允许一次恢复调用；风格问题只在显式 maxRetries>0 时重试。
+    const canRetry = blankRewrite || unchangedRewrite ? attempt < 2 : attempt - 1 < maxRetries;
     if (!canRetry || (!needsStyleRetry(issues) && !blankRewrite && !unchangedRewrite)) break;
 
     attempt += 1;

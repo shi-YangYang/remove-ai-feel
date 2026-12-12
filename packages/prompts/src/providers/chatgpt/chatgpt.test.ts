@@ -339,7 +339,11 @@ describe('ChatGPT 改写提示词（编辑任务）', () => {
     for (const expected of [
       'Editing task',
       'fact list',
-      'Keep the original structure, information order',
+      'preserve the original structure and information order',
+      'Hard requirements',
+      'must return the edited body',
+      'Never return an empty string',
+      'rewrite the whole passage',
       'Example 1',
       'Example 2',
     ]) {
@@ -368,14 +372,15 @@ describe('ChatGPT 改写提示词（编辑任务）', () => {
     });
     expect(user).toContain("Certainly! It's not just a meal, it's a journey.");
     expect(user).toContain(
-      'Below is the complete original text. It is not empty; edit it without dropping information.',
+      'Below is the complete original text. It is not empty; you must return the edited body, never an empty output.',
     );
     expect(user).toContain('[Text to rewrite starts]');
     expect(user).toContain('[Text to rewrite ends]');
     expect(user).not.toContain('<failed text>');
     expect(user).not.toContain('</failed text>');
     expect(user).toContain('Round 1 check failed: 出现助手开场白 [assistant_preamble]');
-    expect(user).toContain('Output only the final edited text.');
+    expect(user).toContain('never empty, punctuation only or "no changes needed"');
+    expect(user).toContain('Output only the final edited text:');
   });
 
   it('原文被非 XML 分隔符完整包住，且原文前有非空声明', () => {
@@ -408,7 +413,12 @@ describe('ChatGPT 改写提示词（编辑任务）', () => {
     });
     expect(system).toContain('编辑任务');
     expect(system).toContain('事实清单');
+    expect(system).toContain('逐句保留、逐句检查');
+    expect(system).toContain('不整段重写');
     expect(system).toContain('保留原文结构、信息顺序');
+    expect(system).toContain('硬性要求');
+    expect(system).toContain('无论有没有找到 AI 腔');
+    expect(system).toContain('不得输出空字符串');
     expect(system).toContain('示例 1');
     expect(system).not.toContain('常驻文风契约');
     expect(system).not.toContain('像人一样写');
@@ -426,12 +436,13 @@ describe('ChatGPT 改写提示词（编辑任务）', () => {
       issues,
       attempt: 2,
     });
-    expect(user).toContain('以下是完整原文，不是空文本；请按编辑任务处理，保留全部信息。');
+    expect(user).toContain('以下是完整原文，不是空文本；必须返回编辑后的正文，不得空输出。');
     expect(user).toContain('【待改写文本开始】');
     expect(user).toContain('【待改写文本结束】');
     expect(user).toContain('这是必须被编辑的完整原文。');
     expect(user).not.toContain('<待改写文本>');
     expect(user).not.toContain('</待改写文本>');
+    expect(user).toContain('不得为空、只输出标点或「无需修改」');
     expect(user).toContain('只输出编辑后的最终文字');
   });
 

@@ -58,6 +58,7 @@ describe('rewriteText 原样返回保护', () => {
       text: HUMAN_TEXT,
       client,
       skipIfClean: false,
+      maxRetries: 1,
     });
 
     expect(result.attempts).toBe(2);
@@ -89,6 +90,7 @@ describe('rewriteText 原样返回保护', () => {
       text: HUMAN_TEXT_EN,
       client,
       skipIfClean: false,
+      maxRetries: 1,
     });
 
     expect(result.attempts).toBe(2);
@@ -117,6 +119,7 @@ describe('rewriteText 原样返回保护', () => {
       text: HUMAN_TEXT_WITH_PERIOD,
       client,
       skipIfClean: false,
+      maxRetries: 1,
     });
 
     expect(result.attempts).toBe(2);
@@ -125,7 +128,7 @@ describe('rewriteText 原样返回保护', () => {
     expect(client.requests[1]?.user).toContain(HUMAN_TEXT_WITH_PERIOD);
   });
 
-  it('始终原样返回时回退原文，保留检测结果且不抛错', async () => {
+  it('默认 maxRetries=0 时始终原样返回：重试一次后回退原文，保留检测结果且不抛错', async () => {
     const client = createFakeClient('deepseek', [AI_TEXT, AI_TEXT]);
     const result = await rewriteText({
       provider: 'deepseek',
@@ -135,20 +138,15 @@ describe('rewriteText 原样返回保护', () => {
     });
 
     expect(result.attempts).toBe(2);
+    expect(result.styleRetries).toBe(1);
     expect(result.text).toBe(AI_TEXT);
     expect(result.cleaned).toBe(false);
     expect(result.issues.length).toBeGreaterThan(0);
     expect(result.aiFlavor.verdict).not.toBe('human');
-
-    // 重试提示保留原文与上一轮问题清单，并明确要求不能原样返回。
-    const retryRequest = client.requests[1];
-    expect(retryRequest?.user).toContain(AI_TEXT);
-    expect(retryRequest?.user).toContain('第 1 轮未通过');
-    expect(retryRequest?.user).toContain('ai_flavor');
-    expect(retryRequest?.user).toContain('上一次你原样返回了原文；这次必须真正改写，不能原样返回');
+    expect(client.requests).toHaveLength(2);
   });
 
-  it('maxRetries=0 时原样返回直接回退，不额外调用模型', async () => {
+  it('maxRetries=0 时原样返回重试一次后回退，不无限调用', async () => {
     const client = createFakeClient('deepseek', [HUMAN_TEXT]);
     const result = await rewriteText({
       provider: 'deepseek',
@@ -159,13 +157,13 @@ describe('rewriteText 原样返回保护', () => {
       skipIfClean: false,
     });
 
-    expect(result.attempts).toBe(1);
+    expect(result.attempts).toBe(2);
     expect(result.text).toBe(HUMAN_TEXT);
     expect(result.cleaned).toBe(false);
-    expect(client.requests).toHaveLength(1);
+    expect(client.requests).toHaveLength(2);
   });
 
-  it('空输出后原样返回：重试耗尽后回退原文', async () => {
+  it('默认下空输出重试一次，仍不可用则回退原文', async () => {
     const client = createFakeClient('deepseek', ['', AI_TEXT]);
     const result = await rewriteText({
       provider: 'deepseek',
@@ -177,6 +175,7 @@ describe('rewriteText 原样返回保护', () => {
     expect(result.attempts).toBe(2);
     expect(result.text).toBe(AI_TEXT);
     expect(result.cleaned).toBe(false);
+    expect(client.requests).toHaveLength(2);
   });
 
   it('生成场景不触发原样返回保护', async () => {

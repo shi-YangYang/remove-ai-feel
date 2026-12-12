@@ -37,7 +37,7 @@ import { isBlank, readTextFile, writeJson, writeLine } from '../io.ts';
 import type { CliIo } from '../io.ts';
 
 /** 默认允许的重写次数。 */
-const DEFAULT_MAX_RETRIES = 1;
+const DEFAULT_MAX_RETRIES = 0;
 
 /** 命令用法。 */
 const USAGE = `用法：remove-ai-feel rewrite [文件] [选项]
@@ -49,11 +49,11 @@ const USAGE = `用法：remove-ai-feel rewrite [文件] [选项]
   -p, --provider <deepseek|chatgpt>  提供方（默认 deepseek）
   -s, --scene <chat|post|reply|long-form|thought>  场景（默认 chat）
   -l, --language <zh|en>             提示词语言（缺省用提供方包默认语言）
-      --topic <文本>                 话题（生成时使用；改写时作为上下文）
+      --topic <文本>                 话题（仅生成时使用；改写任务不使用）
       --persona <文本>               说话人 / 写作者人设
       --extra <文本>                 额外要求
       --model <模型名>               覆盖环境变量中的模型
-      --max-retries <次数>           允许的重写次数（默认 1，最多 2 次调用）
+      --max-retries <次数>           允许的风格重试次数（默认 0，不自动重试；显式 >0 才重试）
       --force                        即使文本已像人也强制改写（默认跳过 AI 分 ≤2 且无 lint 问题的文本）
       --fallback-model <模型名>      改写失败 / 未降分时用该模型从原文再改一次（多一次调用、成本增加；
                                      也可用 DEEPSEEK_FALLBACK_MODEL / OPENAI_FALLBACK_MODEL）

@@ -1,8 +1,8 @@
 /**
  * 改写管线的空输出保护测试（task-21 可选加固）。
  *
- * 真实模型偶发返回空串时：先带 empty_output 问题重写一次；仍为空则回退原文，
- * 保证调用方不会拿到空文本。全部使用假 LlmClient，不联网。
+ * 默认 maxRetries=0：空输出直接回退原文，不额外调用模型；显式 maxRetries>0 时才带
+ * empty_output 问题重写。全部使用假 LlmClient，不联网。
  */
 
 import { describe, expect, it } from 'vitest';
@@ -36,13 +36,31 @@ function createFakeClient(provider: ProviderId, responses: readonly string[]): F
 }
 
 describe('rewriteText 空输出保护', () => {
-  it('首次返回空串时带 empty_output 问题重写一次，返回第二次结果', async () => {
+  it('默认 maxRetries=0：空输出由代码兜底重试一次，仍空则回退原文并保留 issues', async () => {
+    const client = createFakeClient('deepseek', ['']);
+    const result = await rewriteText({
+      provider: 'deepseek',
+      scene: 'chat',
+      text: AI_TEXT,
+      client,
+    });
+
+    expect(result.attempts).toBe(2);
+    expect(result.styleRetries).toBe(1);
+    expect(result.text).toBe(AI_TEXT);
+    expect(result.cleaned).toBe(false);
+    expect(result.issues.length).toBeGreaterThan(0);
+    expect(client.requests).toHaveLength(2);
+  });
+
+  it('显式 maxRetries=1：首次空串时带 empty_output 问题重写一次，返回第二次结果', async () => {
     const client = createFakeClient('deepseek', ['', '行 那明天下午吧']);
     const result = await rewriteText({
       provider: 'deepseek',
       scene: 'chat',
       text: AI_TEXT,
       client,
+      maxRetries: 1,
     });
 
     expect(result.attempts).toBe(2);
@@ -57,13 +75,14 @@ describe('rewriteText 空输出保护', () => {
     expect(retryRequest?.user).toContain(AI_TEXT);
   });
 
-  it('重试后仍为空时回退原文，不返回空串', async () => {
+  it('显式 maxRetries=1 后仍为空时回退原文，不返回空串', async () => {
     const client = createFakeClient('deepseek', ['', '']);
     const result = await rewriteText({
       provider: 'deepseek',
       scene: 'chat',
       text: AI_TEXT,
       client,
+      maxRetries: 1,
     });
 
     expect(result.attempts).toBe(2);
@@ -72,21 +91,6 @@ describe('rewriteText 空输出保护', () => {
     expect(result.cleaned).toBe(false);
     expect(result.issues.length).toBeGreaterThan(0);
     expect(result.metrics.totalChars).toBeGreaterThan(0);
-  });
-
-  it('maxRetries=0 时直接回退原文，不额外调用模型', async () => {
-    const client = createFakeClient('deepseek', ['']);
-    const result = await rewriteText({
-      provider: 'deepseek',
-      scene: 'chat',
-      text: AI_TEXT,
-      client,
-      maxRetries: 0,
-    });
-
-    expect(result.attempts).toBe(1);
-    expect(result.text).toBe(AI_TEXT);
-    expect(client.requests).toHaveLength(1);
   });
 
   it('生成场景不受影响：空输出仍按原语义返回空串', async () => {

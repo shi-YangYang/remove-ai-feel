@@ -65,7 +65,7 @@ pnpm raf -- providers
 pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl --provider deepseek
 ```
 
-真实模型改写需要密钥并产生 API 费用：先生成、清洗、检测，仍不达标时最多重写一次：
+真实模型改写需要密钥并产生 API 费用：用编辑提示词改写，干净文本跳过，空输出 / 原样返回恢复一次，低保真修复一次；默认不做风格重试：
 
 ```bash
 cp .env.example .env     # 填入 DEEPSEEK_API_KEY 或 OPENAI_API_KEY
@@ -126,10 +126,10 @@ const result = await rewriteText({
 
 本项目把「生成前提示词约束 + 生成后确定性检测 + 一次重写 + 评测」组合起来：
 
-1. **提示词包（生成前）**：每个提供方有独立的常驻文风契约、反模式、场景数值约束与采样参数。DeepSeek 侧重中文结构习惯（每句 3–22 字、至少 1 句 ≤8 字、逗号 ≤1/句、句末不加「。」）；ChatGPT 侧重英文助手套话与格式装饰。
+1. **提示词包（生成前）**：每个提供方有独立的常驻文风契约、反模式、场景约束与采样参数。DeepSeek 侧重中文结构习惯；ChatGPT 侧重英文助手套话与格式装饰。改写使用独立的编辑契约：保留原文结构与事实，只改有 AI 腔的句子，返回编辑后的正文。
 2. **确定性检测（零 token）**：中英 AI 腔规则 + 结构指标（句长、短句率、逗号密度、问句、重复开头、破折号 / 列表 / 加粗），支持引号内豁免、密度归一化与 0–100 分。
 3. **出站清洗**：去除 Markdown、emoji、旁白 / 动作、助手开场与收尾、客服套话、句末句号，不改变事实。
-4. **最多重写一次**：清洗后仍不满足场景 lint 时，把具体问题交给模型重写一次（`styleRetries`），仍不达标则返回最后一次结果，不无限循环。
+4. **有界编辑**：改写由编辑提示词完成。默认不做风格重试；空输出 / 原样返回恢复一次，低保真改写修复一次，不无限循环。
 5. **评测**：`pnpm benchmark` 批量运行标注 JSONL 语料，输出混淆矩阵、分组指标与确定性 JSON / Markdown 报告，提示词包升级后可对比效果。
 
 ## 提供方
@@ -159,6 +159,10 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 | DeepSeek-R1 三元组                    |  100 |
 | benchmark 行数（AI + human）          |  400 |
 
+![C-ReD DeepSeek Q&A 评测集](docs/assets/eval-cred-dataset.zh.svg)
+
+数据集中的回答由 **DeepSeek-V3** 和 **DeepSeek-R1** 生成；改写实验使用的是**编辑提示词 + `deepseek-v4.1-flash-1017`**。数据生成模型与改写栈不是同一个，结果描述的是**提示词 + 改写器**的效果，不代表 V3 / R1 的回答质量。
+
 文件：[`deepseek-qa-triples.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-triples.jsonl)、[`deepseek-qa-benchmark.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl)。来源、抽样与引用见 [`CRED-NOTICE.md`](tests/fixtures/corpus/external/cred/CRED-NOTICE.md)。
 
 ### 协议
@@ -169,16 +173,20 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 
 ### 实测结果
 
-在 50 条 C-ReD DeepSeek Q&A 回答上做真实改写（DeepSeek-V3 25 条 + DeepSeek-R1 25 条，`deepseek-v4.1-flash`，2026-12-11）：
+在 50 条 C-ReD DeepSeek Q&A 回答上做真实改写（DeepSeek-V3 生成 25 条 + DeepSeek-R1 生成 25 条；改写栈为编辑提示词 + `deepseek-v4.1-flash-1017`，2026-12-11）：
 
 | 指标               |      全部 50 条 | 有 AI 腔子集（13） |
 | ------------------ | --------------: | -----------------: |
-| AI 腔平均分        | 2.34 → **1.24** |    9.00 → **4.77** |
-| 下降 / 原样 / 变差 |      7 / 43 / 0 |          7 / 6 / 0 |
-| 长度保留率         |           99.4% |              97.7% |
-| 字符 bigram 重合率 |           96.3% |              88.2% |
+| AI 腔平均分        | 2.34 → **1.52** |    9.00 → **5.85** |
+| 下降 / 原样 / 变差 |      6 / 44 / 0 |          6 / 7 / 0 |
+| 长度保留率         |           99.7% |              98.7% |
+| 字符 bigram 重合率 |           97.2% |              89.1% |
 
-37 条干净回答零模型调用跳过，13 条有 AI 腔回答在首轮（`maxRetries=0`）完成编辑。编辑提示词用一部分降分换保真：旧多轮重试在同一子集可到 2.31，但长度保留 85.9%、bigram 49.5%，5 条低保真；本次首轮长度 97.7%、bigram 88.2%，0 条低保真。逐条指标见 [`reports/cred-qa-rewrite.json`](reports/cred-qa-rewrite.json)、[`reports/cred-qa-rewrite.md`](reports/cred-qa-rewrite.md)。
+![13 条有 AI 腔回答的改写效果](docs/assets/eval-rewrite.zh.svg)
+
+![保真：长度保留与 bigram 重合](docs/assets/eval-fidelity.zh.svg)
+
+37 条干净回答零模型调用跳过，13 条有 AI 腔回答改写。编辑提示词保留原文结构与事实；默认 `maxRetries=0` 不做风格重试，空输出 / 原样返回恢复一次，低保真改写执行一次修复。逐条指标见 [`reports/cred-qa-rewrite.json`](reports/cred-qa-rewrite.json)、[`reports/cred-qa-rewrite.md`](reports/cred-qa-rewrite.md)。
 
 ### 复现
 

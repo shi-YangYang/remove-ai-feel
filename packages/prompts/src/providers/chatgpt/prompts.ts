@@ -226,8 +226,8 @@ export function buildChatGPTRewritePrompt(request: PackRewriteRequest): {
   const textEnd = language === 'zh' ? '【待改写文本结束】' : '[Text to rewrite ends]';
   const textIntro =
     language === 'zh'
-      ? '以下是完整原文，不是空文本；请按编辑任务处理，保留全部信息。'
-      : 'Below is the complete original text. It is not empty; edit it without dropping information.';
+      ? '以下是完整原文，不是空文本；必须返回编辑后的正文，不得空输出。'
+      : 'Below is the complete original text. It is not empty; you must return the edited body, never an empty output.';
 
   const user = joinSections([
     attemptHeader,
@@ -237,7 +237,9 @@ export function buildChatGPTRewritePrompt(request: PackRewriteRequest): {
     textEnd,
     renderIssuesBlock(request.issues, language, attempt),
     renderExtraInstructionsBlock(request.extraInstructions, language),
-    language === 'zh' ? '只输出编辑后的最终文字。' : 'Output only the final edited text.',
+    language === 'zh'
+      ? '只输出编辑后的最终文字：不得为空、只输出标点或「无需修改」；确实无需修改则原样返回原文。'
+      : 'Output only the final edited text: never empty, punctuation only or "no changes needed"; if no edit is needed, return the original text unchanged.',
   ]);
 
   return { system, user };

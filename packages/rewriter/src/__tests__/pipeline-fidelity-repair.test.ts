@@ -163,7 +163,7 @@ describe('rewriteText 保真后处理', () => {
 
   it('空输出保护保持：空串重试后达标，不触发保真修复', async () => {
     const client = createFakeClient('deepseek', ['', FAITHFUL_REWRITE]);
-    const result = await rewriteText(rewriteOptions(client));
+    const result = await rewriteText({ ...rewriteOptions(client), maxRetries: 1 });
 
     expect(result.attempts).toBe(2);
     expect(result.text).toBe(FAITHFUL_REWRITE);
@@ -173,7 +173,7 @@ describe('rewriteText 保真后处理', () => {
 
   it('原样返回保护保持：原样重试后达标，不触发保真修复', async () => {
     const client = createFakeClient('deepseek', [LONG_ORIGINAL, FAITHFUL_REWRITE]);
-    const result = await rewriteText(rewriteOptions(client));
+    const result = await rewriteText({ ...rewriteOptions(client), maxRetries: 1 });
 
     expect(result.attempts).toBe(2);
     expect(result.text).toBe(FAITHFUL_REWRITE);

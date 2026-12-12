@@ -60,7 +60,7 @@ function generateOptions(client: LlmClient, extra: Partial<GenerateOptions> = {}
 describe('generateStyled', () => {
   it('首次 AI 腔、重写后人类文本：恰好重写 1 次并返回人类文本', async () => {
     const client = createFakeClient('deepseek', [AI_TEXT, HUMAN_TEXT]);
-    const result = await generateStyled(generateOptions(client));
+    const result = await generateStyled(generateOptions(client, { maxRetries: 1 }));
 
     expect(result.attempts).toBe(2);
     expect(result.styleRetries).toBe(1);
@@ -90,7 +90,7 @@ describe('generateStyled', () => {
 
   it('连续不达标：达到 maxRetries 后返回最后一次结果，不抛文风错误', async () => {
     const client = createFakeClient('deepseek', [AI_TEXT, AI_TEXT, AI_TEXT]);
-    const result = await generateStyled(generateOptions(client));
+    const result = await generateStyled(generateOptions(client, { maxRetries: 1 }));
     expect(result.attempts).toBe(2);
     expect(result.styleRetries).toBe(1);
     expect(result.issues.some((issue) => issue.code === 'ai_flavor')).toBe(true);
@@ -103,6 +103,15 @@ describe('generateStyled', () => {
     expect(result.attempts).toBe(1);
     expect(result.styleRetries).toBe(0);
     expect(client.requests).toHaveLength(1);
+  });
+
+  it('默认 maxRetries=0：不因 lint 问题自动再生成', async () => {
+    const client = createFakeClient('deepseek', [AI_TEXT, HUMAN_TEXT]);
+    const result = await generateStyled(generateOptions(client));
+    expect(result.attempts).toBe(1);
+    expect(result.styleRetries).toBe(0);
+    expect(client.requests).toHaveLength(1);
+    expect(result.issues.some((issue) => issue.code === 'ai_flavor')).toBe(true);
   });
 
   it('maxRetries=2 时最多重写两次（attempts=3）', async () => {
@@ -154,7 +163,9 @@ describe('generateStyled', () => {
 
   it('constraints 通过场景 lint 上限生效：过短上限触发重写', async () => {
     const client = createFakeClient('deepseek', [HUMAN_TEXT, HUMAN_TEXT]);
-    const result = await generateStyled(generateOptions(client, { constraints: { maxChars: 5 } }));
+    const result = await generateStyled(
+      generateOptions(client, { constraints: { maxChars: 5 }, maxRetries: 1 }),
+    );
     expect(result.attempts).toBe(2);
     expect(result.issues.some((issue) => issue.code === 'too_long')).toBe(true);
   });
@@ -249,6 +260,7 @@ describe('rewriteText', () => {
       scene: 'chat',
       text: AI_TEXT,
       client,
+      maxRetries: 1,
     });
     expect(result.attempts).toBe(2);
     expect(result.styleRetries).toBe(1);

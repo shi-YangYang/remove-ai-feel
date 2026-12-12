@@ -325,7 +325,12 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
       '编辑任务',
       '不是重新创作',
       '事实清单',
+      '逐句保留、逐句检查',
+      '不整段重写',
       '保留原文结构、信息顺序',
+      '硬性要求',
+      '无论有没有找到 AI 腔',
+      '不得输出空字符串',
       '不总结',
       '客服腔',
       '示例 1',
@@ -356,13 +361,14 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
       attempt: 2,
     });
     expect(user).toContain('总的来说，今天真是充实的一天。');
-    expect(user).toContain('以下是完整原文，不是空文本；请按编辑任务处理，保留全部信息。');
+    expect(user).toContain('以下是完整原文，不是空文本；必须返回编辑后的正文，不得空输出。');
     expect(user).toContain('【待改写文本开始】');
     expect(user).toContain('【待改写文本结束】');
     expect(user).not.toContain('<待改写文本>');
     expect(user).not.toContain('</待改写文本>');
     expect(user).toContain('第 1 轮未通过：超过字数上限（max_chars）');
     expect(user).toContain('第 1 轮未通过：AI 腔分数过高（ai_score）');
+    expect(user).toContain('不得为空、只输出标点或「无需修改」');
     expect(user).toContain('只输出编辑后的最终文字');
   });
 
@@ -377,7 +383,7 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
     });
     const startIndex = user.indexOf('【待改写文本开始】');
     const endIndex = user.indexOf('【待改写文本结束】');
-    const introIndex = user.indexOf('以下是完整原文，不是空文本；请按编辑任务处理');
+    const introIndex = user.indexOf('以下是完整原文，不是空文本；必须返回编辑后的正文');
     const textIndex = user.indexOf(failedText);
     expect(introIndex).toBeGreaterThanOrEqual(0);
     expect(startIndex).toBeGreaterThan(introIndex);
@@ -396,7 +402,11 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
     });
     expect(system).toContain('Editing task');
     expect(system).toContain('fact list');
-    expect(system).toContain('Keep the original structure');
+    expect(system).toContain('preserve the original structure and information order');
+    expect(system).toContain('Hard requirements');
+    expect(system).toContain('must return the edited body');
+    expect(system).toContain('Never return an empty string');
+    expect(system).toContain('rewrite the whole passage');
     expect(system).toContain('Example 1');
     expect(system).not.toContain('Standing style contract');
     expect(system).not.toContain('3-22 words');
@@ -414,7 +424,7 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
       attempt: 2,
     });
     expect(user).toContain(
-      'Below is the complete original text. It is not empty; edit it without dropping information.',
+      'Below is the complete original text. It is not empty; you must return the edited body, never an empty output.',
     );
     expect(user).toContain('[Text to rewrite starts]');
     expect(user).toContain('[Text to rewrite ends]');
@@ -422,6 +432,7 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
     expect(user).not.toContain('<failed text>');
     expect(user).not.toContain('</failed text>');
     expect(user).toContain('Round 1 check failed: 超过字数上限 [max_chars]');
+    expect(user).toContain('never empty, punctuation only or "no changes needed"');
   });
 
   it('生成提示仍保留生成契约与数值约束，且不含编辑任务', () => {
