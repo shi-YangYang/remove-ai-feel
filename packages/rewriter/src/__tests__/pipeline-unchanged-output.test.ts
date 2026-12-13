@@ -59,6 +59,7 @@ describe('rewriteText 原样返回保护', () => {
       client,
       skipIfClean: false,
       maxRetries: 1,
+      qualityGate: false,
     });
 
     expect(result.attempts).toBe(2);
@@ -91,6 +92,7 @@ describe('rewriteText 原样返回保护', () => {
       client,
       skipIfClean: false,
       maxRetries: 1,
+      qualityGate: false,
     });
 
     expect(result.attempts).toBe(2);
@@ -120,6 +122,7 @@ describe('rewriteText 原样返回保护', () => {
       client,
       skipIfClean: false,
       maxRetries: 1,
+      qualityGate: false,
     });
 
     expect(result.attempts).toBe(2);

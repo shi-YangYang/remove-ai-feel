@@ -331,6 +331,8 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
       '硬性要求',
       '无论有没有找到 AI 腔',
       '不得输出空字符串',
+      '90%–110%',
+      '不新增事实、例子、数字或观点',
       '不总结',
       '客服腔',
       '示例 1',
@@ -406,6 +408,8 @@ describe('DeepSeek 改写提示词（编辑任务）', () => {
     expect(system).toContain('Hard requirements');
     expect(system).toContain('must return the edited body');
     expect(system).toContain('Never return an empty string');
+    expect(system).toContain('between 90% and 110%');
+    expect(system).toContain('add no new facts, examples, numbers or opinions');
     expect(system).toContain('rewrite the whole passage');
     expect(system).toContain('Example 1');
     expect(system).not.toContain('Standing style contract');

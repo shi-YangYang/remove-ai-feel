@@ -7,7 +7,7 @@
 [![pnpm 12](https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white)](pnpm-workspace.yaml)
 [![CI](https://github.com/shi-YangYang/remove-ai-feel/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
-Prompt packs, deterministic detection, cleanup and one-shot rewriting that make DeepSeek and ChatGPT sound human.
+Prompt packs, deterministic detection, cleanup, editor-prompt rewriting and quality gates that make DeepSeek and ChatGPT sound human.
 
 [简体中文](README.zh-CN.md)
 
@@ -117,7 +117,7 @@ const result = await rewriteText({
   client,
 });
 // result.text: rewritten text
-// result.attempts / result.styleRetries / result.issues / result.aiFlavor
+// result.attempts / result.styleRetries / result.issues / result.aiFlavor / result.qualityGateApplied
 ```
 
 Runnable examples (detection, prompt preview, fake-client rewrite) are in [`examples/`](examples/README.md).
@@ -126,11 +126,12 @@ Runnable examples (detection, prompt preview, fake-client rewrite) are in [`exam
 
 The toolkit combines generation-time prompt constraints with post-generation deterministic checks:
 
-1. **Prompt packs (generation-time)**: each provider ships a resident style contract, provider-specific anti-patterns, scene-level constraints and sampling parameters. DeepSeek's pack focuses on Chinese structural habits; ChatGPT's pack focuses on English assistant boilerplate and formatting. Rewriting uses a separate editor contract: keep the original structure and facts, edit only AI-sounding sentences, and return the edited text.
+1. **Prompt packs**: each provider ships a resident style contract, provider-specific anti-patterns, scene-level constraints and sampling parameters. Rewriting uses a separate editor contract v2: minimal edits, at least 70% of the original wording retained, length 90–110%, no new facts or examples.
 2. **Deterministic detector (zero tokens)**: Chinese and English AI-tell rules plus structural metrics (sentence length, short-sentence ratio, comma density, questions, repeated openings, dash/list/bold usage), with quote-content exemption, density normalization and a 0–100 score.
 3. **Outbound cleaner**: removes Markdown, emoji, stage directions, assistant preambles/closings, customer-service boilerplate and trailing periods without touching facts.
-4. **Edit with bounded fallbacks**: the editor prompt handles the rewrite. By default there are no style retries; empty or unchanged outputs recover once, and a low-fidelity edit gets one repair pass. The pipeline never loops indefinitely.
-5. **Evaluation**: `pnpm benchmark` runs annotated JSONL corpora and writes a confusion matrix, per-scene metrics and deterministic JSON/Markdown reports so prompt-pack updates can be compared.
+4. **Bounded edit + quality gate**: the editor prompt handles the rewrite. By default there are no style retries; empty or unchanged outputs recover once, and a low-fidelity / fact-loss edit gets one repair pass. If the rewritten AI score is not lower than the input, the original text is returned (`no_improvement`). A normal rewrite uses 1 model call; the maximum is 3.
+5. **Deterministic fact check**: numbers, percentages, dates, quoted names and uppercase abbreviations are compared before and after; missing or added facts trigger one repair and are reported as `fact_loss` / `fact_gain`.
+6. **Evaluation**: `pnpm benchmark` runs annotated JSONL corpora and writes a confusion matrix, per-scene metrics and deterministic JSON/Markdown reports so prompt-pack updates can be compared.
 
 ## Providers
 
@@ -143,6 +144,15 @@ DeepSeek and ChatGPT have different default languages, failure modes and paramet
 | Sampling         | `thinking: disabled`, scene-specific `temperature` (chat 1.1 / post 1.0 / reply 0.95 / long-form 0.9 / thought 0.85); no `top_p` / penalties | `reasoning_effort` (minimal), `verbosity` (low), `max_tokens`; no `temperature`       |
 
 See [`docs/prompt-packs.md`](docs/prompt-packs.md) for prompt content details and [`docs/providers.md`](docs/providers.md) for model configuration.
+
+## Rewrite Models
+
+| Rewrite path  | Model                                              | Notes                                          |
+| ------------- | -------------------------------------------------- | ---------------------------------------------- |
+| DeepSeek API  | `deepseek-v4.1-flash-1017`                         | default API path; editor prompt + quality gate |
+| GPT-6.3 Astra | `gpt-6.3-astra`, Codex CLI, `reasoning_effort=low` | direct rewrite; no Flash pre-pass              |
+
+The GPT-6.3 path is run through Codex CLI and does not use Flash to pre-generate or pre-rewrite. Both paths share the editor contract and the code-level quality / fact gates.
 
 ## Evaluation
 
@@ -158,6 +168,7 @@ The evaluation corpus is a DeepSeek-only subset of [C-ReD](https://github.com/He
 | DeepSeek-V3 triples                               |  100 |
 | DeepSeek-R1 triples                               |  100 |
 | Benchmark rows (AI + human)                       |  400 |
+| GPT-6.3 Astra Q&A triples (separate)              |   20 |
 
 ![C-ReD DeepSeek Q&A evaluation set](docs/assets/eval-cred-dataset.svg)
 
@@ -188,6 +199,22 @@ A real rewrite run on 50 C-ReD DeepSeek Q&A answers (25 generated by DeepSeek-V3
 
 37 clean answers were skipped with zero model calls; 13 AI-flavored answers were edited. The editor prompt keeps the original structure and facts; `maxRetries=0` disables style retries, while empty or unchanged outputs get one recovery call and low-fidelity rewrites get one repair pass. Full per-sample metrics: [`reports/cred-qa-rewrite.json`](reports/cred-qa-rewrite.json), [`reports/cred-qa-rewrite.md`](reports/cred-qa-rewrite.md).
 
+### GPT-6.3 Astra run (prompt v2)
+
+A separate run uses the v2 minimal-edit prompt and `gpt-6.3-astra` through Codex CLI at `reasoning_effort=low`, with no Flash pre-pass. 13 AI-flavored C-ReD answers were attempted; 11 returned valid output.
+
+| Metric                       | GPT-6.3 Astra v2 |
+| ---------------------------- | ---------------: |
+| Mean AI-flavor score         |  8.73 → **1.82** |
+| Improved / unchanged / worse |       11 / 0 / 0 |
+| Length retained              |           100.2% |
+| Character-bigram overlap     |            70.2% |
+| Empty outputs                |                0 |
+| Fact missing / added         |            0 / 1 |
+| First-pass success           |           5 / 11 |
+
+Report: [`reports/gpt63-prompt-v2.md`](reports/gpt63-prompt-v2.md). Dataset seed: [`gpt63-astra-qa-triples.jsonl`](tests/fixtures/corpus/external/gpt6-astra/gpt63-astra-qa-triples.jsonl). Research notes: [`docs/research/gpt-6-astra.md`](docs/research/gpt-6-astra.md).
+
 ### Reproduce
 
 ```bash
@@ -199,7 +226,7 @@ pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl
 
 - `@remove-ai-feel/core` — detection, cleaning, metrics, scoring, lint (pure functions, zero dependencies).
 - `@remove-ai-feel/prompts` — provider prompt packs, scene constraints, prompt builders.
-- `@remove-ai-feel/rewriter` — DeepSeek / ChatGPT clients and the rewrite-once pipeline.
+- `@remove-ai-feel/rewriter` — DeepSeek / ChatGPT clients, editor-prompt rewrite pipeline, quality and fact gates.
 - `@remove-ai-feel/cli` — the `remove-ai-feel` / `raf` command line.
 
 Full export list and signatures: [`docs/api.md`](docs/api.md). Architecture and directory responsibilities: [`docs/architecture.md`](docs/architecture.md). Detection rules and scoring: [`docs/detection-rules.md`](docs/detection-rules.md).

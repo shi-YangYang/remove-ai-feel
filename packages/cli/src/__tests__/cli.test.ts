@@ -29,6 +29,9 @@ const AI_TEXT =
 /** 自然人类文本。 */
 const HUMAN_TEXT = '行 那明天下午吧 我看看时间再回你';
 
+/** 与 AI_TEXT 同 AI 分、但文字不同的改写结果（用于质量门）。 */
+const SAME_SCORE_REWRITE = '总的来说，这不是普通的对话，而是充满温度的交流';
+
 /** fallback 测试用高质量改写（AI 分低）。 */
 const FALLBACK_REWRITE =
   '说白了，这不只是一段普通的对话，更像一场有温度的交流。先理解对方，再去感受';
@@ -722,6 +725,7 @@ describe('rewrite 命令', () => {
     expect(result.output).toContain('--dry-run');
     expect(result.output).toContain('--force');
     expect(result.output).toContain('--fallback-model');
+    expect(result.output).toContain('--no-quality-gate');
   });
 
   it('--dry-run 无需密钥、不联网，输出提示词与请求体预览', async () => {
@@ -847,11 +851,26 @@ describe('rewrite 命令', () => {
     expect(skipped.errors).toContain('cleaned=false');
     expect(calls).toBe(0);
 
-    const forced = await run(['rewrite', '--provider', 'deepseek', '--force'], HUMAN_TEXT);
+    const forced = await run(
+      ['rewrite', '--provider', 'deepseek', '--force', '--no-quality-gate'],
+      HUMAN_TEXT,
+    );
     expect(forced.code).toBe(0);
     expect(forced.output.trim()).toBe('强制改写后的说法');
     expect(forced.errors).toContain('attempts=1');
     expect(calls).toBe(1);
+  });
+
+  it('默认质量门回退未降分结果，--no-quality-gate 保留', async () => {
+    setRewriteClientFactoryForTest((provider) => createFakeClient(provider, SAME_SCORE_REWRITE));
+
+    const gated = await run(['rewrite', '--provider', 'deepseek'], AI_TEXT);
+    expect(gated.code).toBe(0);
+    expect(gated.output.trim()).toBe(AI_TEXT);
+
+    const ungated = await run(['rewrite', '--provider', 'deepseek', '--no-quality-gate'], AI_TEXT);
+    expect(ungated.code).toBe(0);
+    expect(ungated.output.trim()).toBe(SAME_SCORE_REWRITE);
   });
 
   it('--fallback-model 时创建 fallback 客户端并选择更优结果', async () => {

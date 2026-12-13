@@ -88,6 +88,7 @@ describe('rewriteText 干净文本跳过', () => {
       text: CLEAN_TEXT,
       client,
       skipIfClean: false,
+      qualityGate: false,
     });
 
     expect(client.requests).toHaveLength(1);

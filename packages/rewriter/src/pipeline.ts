@@ -13,8 +13,9 @@
  *   empty_output 问题重试，仍为空则回退原文；
  * - 改写场景模型原样返回原文时默认直接回退原文；显式 maxRetries>0 时先带
  *   unchanged_output 问题与方法提示重试，仍原样则回退原文；
- * - 改写成功后若长度 < 原文 75% 或 bigram < 0.30，额外发起一次保真修复调用
- *   （不占 lint 重试预算），修复后仍低保真则返回修复结果并附加 low_fidelity issue；
+ * - 改写结果 AI 腔分数未低于输入时，默认回退原文并附加 no_improvement（可关闭）；
+ * - 改写成功后若长度 < 原文 75%、bigram < 0.30 或事实集合缺失 / 新增，额外发起一次
+ *   保真修复调用；修复后仍不达标则附加 low_fidelity / fact_loss / fact_gain；
  * - 改写场景若输入 AI 腔分数 ≤ 2 且 lint 无问题，跳过模型调用、原样返回（可关）。
  */
 
@@ -47,6 +48,8 @@ import type {
   LlmUsage,
   RewriteTextOptions,
 } from './types.ts';
+import { diffFacts, formatFactTokens } from './facts.ts';
+import type { FactDiff } from './facts.ts';
 
 /** 默认允许的重写次数：1 表示最多 2 次模型调用。 */
 const DEFAULT_MAX_RETRIES = 0;
@@ -223,17 +226,58 @@ const LOW_FIDELITY_ISSUE: LintIssue = {
   message: `保真修复后仍丢失较多原文信息：长度低于原文 ${Math.round(FIDELITY_REPAIR_MIN_LENGTH_RATIO * 100)}% 或与原文字符重合低于 ${Math.round(FIDELITY_REPAIR_MIN_BIGRAM * 100)}%`,
 };
 
+/** 质量门：改写后 AI 腔分数没有下降时，回退原文并记录该 issue。 */
+const NO_IMPROVEMENT_ISSUE: LintIssue = {
+  code: 'no_improvement',
+  severity: 'warn',
+  message: '改写后 AI 腔分数没有下降，已回退原文',
+};
+
+/** 事实保真 issue 工厂（缺失 / 新增分别记录）。 */
+function buildFactIssues(diff: FactDiff): LintIssue[] {
+  const issues: LintIssue[] = [];
+  if (diff.missing.length > 0) {
+    issues.push({
+      code: 'fact_loss',
+      severity: 'error',
+      message: `事实保真失败：缺少原文中的 ${formatFactTokens(diff.missing)}`,
+    });
+  }
+  if (diff.added.length > 0) {
+    issues.push({
+      code: 'fact_gain',
+      severity: 'error',
+      message: `事实保真失败：新增了原文没有的 ${formatFactTokens(diff.added)}`,
+    });
+  }
+  return issues;
+}
+
 /**
  * 保真修复提示：把原文与修复要求放进 extraInstructions。
  * 阈值由代码常量生成并写进提示（只用于修复，不进入首次改写提示）。
  */
-function buildFidelityRepairInstructions(originalText: string, language: PromptLanguage): string {
+function buildFidelityRepairInstructions(
+  originalText: string,
+  language: PromptLanguage,
+  factDiff?: FactDiff,
+): string {
   const original = originalText.trim();
   const lengthPercent = Math.round(FIDELITY_REPAIR_MIN_LENGTH_RATIO * 100);
   const bigramPercent = Math.round(FIDELITY_REPAIR_MIN_BIGRAM * 100);
+  const missing = factDiff?.missing.length ? formatFactTokens(factDiff.missing) : '';
+  const added = factDiff?.added.length ? formatFactTokens(factDiff.added) : '';
+  const factBlockZh =
+    missing === '' && added === ''
+      ? ''
+      : `\n【事实对照】\n${missing === '' ? '' : `缺少的事实：${missing}。`}${added === '' ? '' : `新增的事实：${added}。`}\n只补回缺少的事实、删除新增的事实，其他内容不要改。`;
+  const factBlockEn =
+    missing === '' && added === ''
+      ? ''
+      : `\n[Fact check]\n${missing === '' ? '' : `Missing facts: ${missing}. `}${added === '' ? '' : `Added facts: ${added}. `}\nRestore the missing facts and remove the added facts; change nothing else.`;
   return language === 'zh'
-    ? `【原文（用于补齐被删信息，不要照抄句式）】\n${original}\n\n【保真修复要求】\n保留当前版本的口吻和句式；把原文被删掉的事实、细节、例子、数字、结尾补回来；不要新增事实；不要恢复 AI 腔；改写后长度至少为原文的 ${lengthPercent}%，与原文的字符重合度至少为 ${bigramPercent}%。`
-    : `[Original text (use it to restore deleted information; do not copy its sentence patterns)]\n${original}\n\n[Fidelity repair requirements]\nKeep the current version's voice and sentence patterns; restore the facts, details, examples, numbers and ending that were dropped from the original; add no new facts; do not bring back the AI tone; the rewrite must be at least ${lengthPercent}% as long as the original and keep at least ${bigramPercent}% character-bigram overlap with it.`;
+    ? `【原文（用于补齐被删信息，不要照抄句式）】\n${original}\n\n【保真修复要求】\n保留当前版本的口吻和句式；把原文被删掉的事实、细节、例子、数字、结尾补回来；不要新增事实；不要恢复 AI 腔；改写后长度至少为原文的 ${lengthPercent}%，与原文的字符重合度至少为 ${bigramPercent}%。${factBlockZh}`
+    : `[Original text (use it to restore deleted information; do not copy its sentence patterns)]\n${original}\n\n[Fidelity repair requirements]\nKeep the current version's voice and sentence patterns; restore the facts, details, examples, numbers and ending that were dropped from the original; add no new facts; do not bring back the AI tone; the rewrite must be at least ${lengthPercent}% as long as the original and keep at least ${bigramPercent}% character-bigram overlap with it.${factBlockEn}`;
 }
 
 /**
@@ -243,7 +287,7 @@ function buildFidelityRepairInstructions(originalText: string, language: PromptL
  * @param initialText 改写场景的待改写原文；生成场景为 undefined
  */
 async function runPipeline(
-  options: GenerateOptions,
+  options: GenerateOptions & { qualityGate?: boolean },
   initialText: string | undefined,
   skipIfClean = false,
 ): Promise<GenerateResult> {
@@ -252,6 +296,9 @@ async function runPipeline(
   const maxRetries = normalizeMaxRetries(options.maxRetries);
   const clean = options.clean ?? true;
   const lint = options.lint ?? true;
+  const qualityGate = options.qualityGate !== false;
+  const inputFlavor =
+    initialText === undefined ? undefined : detectAiFlavor(initialText, { provider });
   // 先确定实际提示词语言（调用方覆盖或提供方默认），再用同一语言计算 lint 上限：
   // 英文按词、中文按字符；避免英文文本套用中文「字」上限被误判超长。
   const promptLanguage = options.language ?? getPromptPack(provider).meta.defaultLanguage;
@@ -280,7 +327,7 @@ async function runPipeline(
 
   // 干净文本保护：低 AI 分且 lint 无问题时跳过模型调用，原样返回，避免改出新 AI 腔。
   if (initialText !== undefined && skipIfClean) {
-    const initialFlavor = detectAiFlavor(initialText, { provider });
+    const initialFlavor = inputFlavor ?? detectAiFlavor(initialText, { provider });
     if (initialFlavor.score <= CLEAN_SKIP_AI_SCORE && pendingIssues.length === 0) {
       return {
         text: initialText,
@@ -293,6 +340,7 @@ async function runPipeline(
         attempts: 0,
         styleRetries: 0,
         cleaned: false,
+        qualityGateApplied: false,
         issues: pendingIssues,
         aiFlavor: initialFlavor,
         metrics: structureMetrics([initialText]),
@@ -367,12 +415,31 @@ async function runPipeline(
     issues = inspectText(text, provider, scene, limits, lint, promptLanguage);
   }
 
-  // 保真后处理：改写成功后若明显丢信息，额外发起一次「保真修复」调用（不占 lint 重试预算）。
+  // 质量门：改写后 AI 腔分数没有下降时回退原文；不额外调用模型。默认开启，可显式关闭。
+  let qualityGateApplied = false;
+  const applyQualityGate = (): void => {
+    if (initialText === undefined || !qualityGate || qualityGateApplied) return;
+    if (inputFlavor === undefined || aiFlavor.score < inputFlavor.score) return;
+    if (isBlankText(text) || isUnchangedRewrite(text, rawText, initialText)) return;
+    text = initialText.trim();
+    cleaned = false;
+    aiFlavor = inputFlavor;
+    issues = inspectText(text, provider, scene, limits, lint, promptLanguage);
+    issues = [...issues, NO_IMPROVEMENT_ISSUE];
+    qualityGateApplied = true;
+  };
+  applyQualityGate();
+
+  // 保真后处理：改写成功后若明显丢信息或事实不一致，额外发起一次「保真修复」调用。
+  const initialFactDiff =
+    initialText === undefined ? { missing: [], added: [] } : diffFacts(initialText, text);
+  const needsFactRepair = initialFactDiff.missing.length > 0 || initialFactDiff.added.length > 0;
   if (
     initialText !== undefined &&
+    !qualityGateApplied &&
     !isBlankText(text) &&
     !isUnchangedRewrite(text, rawText, initialText) &&
-    needsFidelityRepair(text, initialText)
+    (needsFidelityRepair(text, initialText) || needsFactRepair)
   ) {
     const beforeRepair = { text, rawText, cleaned, issues, aiFlavor };
 
@@ -383,7 +450,7 @@ async function runPipeline(
       issues,
       extraInstructions: appendExtraInstruction(
         baseRequest.extraInstructions,
-        buildFidelityRepairInstructions(initialText, prompt.language),
+        buildFidelityRepairInstructions(initialText, prompt.language, initialFactDiff),
       ),
       attempt,
     });
@@ -415,12 +482,18 @@ async function runPipeline(
       issues = inspectText(text, provider, scene, limits, lint, promptLanguage);
     }
 
+    const postRepairFactDiff = diffFacts(initialText, text);
+    issues = [...issues, ...buildFactIssues(postRepairFactDiff)];
+
     if (
       needsFidelityRepair(text, initialText) &&
       !issues.some((issue) => issue.code === 'low_fidelity')
     ) {
       issues = [...issues, LOW_FIDELITY_ISSUE];
     }
+
+    // 修复后再次检查质量门：修复结果仍未降分时回退原文。
+    applyQualityGate();
   }
 
   const result: GenerateResult = {
@@ -434,6 +507,7 @@ async function runPipeline(
     attempts: attempt,
     styleRetries: attempt - 1,
     cleaned,
+    qualityGateApplied,
     issues,
     aiFlavor,
     metrics: structureMetrics([text]),

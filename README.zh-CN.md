@@ -7,7 +7,7 @@
 [![pnpm 12](https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white)](pnpm-workspace.yaml)
 [![CI](https://github.com/shi-YangYang/remove-ai-feel/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
-让 DeepSeek 与 ChatGPT 说人话：提供方专属提示词包 + 确定性检测 + 出站清洗 + 一次重写 + 评测。
+让 DeepSeek 与 ChatGPT 说人话：提供方专属提示词包 + 确定性检测 + 出站清洗 + 编辑提示词改写 + 质量门 + 评测。
 
 [English](README.md)
 
@@ -117,20 +117,21 @@ const result = await rewriteText({
   client,
 });
 // result.text: 改写后的文本
-// result.attempts / result.styleRetries / result.issues / result.aiFlavor
+// result.attempts / result.styleRetries / result.issues / result.aiFlavor / result.qualityGateApplied
 ```
 
 可运行示例（检测清洗、提示词预览、假客户端重写）见 [`examples/`](examples/README.md)。
 
 ## 工作原理
 
-本项目把「生成前提示词约束 + 生成后确定性检测 + 一次重写 + 评测」组合起来：
+本项目把「生成前提示词约束 + 生成后确定性检测 + 编辑 + 质量门 + 评测」组合起来：
 
-1. **提示词包（生成前）**：每个提供方有独立的常驻文风契约、反模式、场景约束与采样参数。DeepSeek 侧重中文结构习惯；ChatGPT 侧重英文助手套话与格式装饰。改写使用独立的编辑契约：保留原文结构与事实，只改有 AI 腔的句子，返回编辑后的正文。
+1. **提示词包**：每个提供方有独立的常驻文风契约、反模式、场景约束与采样参数。改写使用独立的编辑契约 v2：最小编辑，至少保留原文 70% 表达，长度 90–110%，不新增事实与例子。
 2. **确定性检测（零 token）**：中英 AI 腔规则 + 结构指标（句长、短句率、逗号密度、问句、重复开头、破折号 / 列表 / 加粗），支持引号内豁免、密度归一化与 0–100 分。
 3. **出站清洗**：去除 Markdown、emoji、旁白 / 动作、助手开场与收尾、客服套话、句末句号，不改变事实。
-4. **有界编辑**：改写由编辑提示词完成。默认不做风格重试；空输出 / 原样返回恢复一次，低保真改写修复一次，不无限循环。
-5. **评测**：`pnpm benchmark` 批量运行标注 JSONL 语料，输出混淆矩阵、分组指标与确定性 JSON / Markdown 报告，提示词包升级后可对比效果。
+4. **有界编辑 + 质量门**：改写由编辑提示词完成。默认不做风格重试；空输出 / 原样返回恢复一次，低保真 / 事实缺失修复一次；改写后 AI 分不低于原文时回退原文（`no_improvement`）。正常 1 次模型调用，最多 3 次。
+5. **确定性事实检查**：对比数字、百分比、日期、引号专名与大写缩写；缺失或新增触发一次修复，并记录 `fact_loss` / `fact_gain`。
+6. **评测**：`pnpm benchmark` 批量运行标注 JSONL 语料，输出混淆矩阵、分组指标与确定性 JSON / Markdown 报告，提示词包升级后可对比效果。
 
 ## 提供方
 
@@ -143,6 +144,15 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 | 采样参数   | `thinking: disabled`、分场景 `temperature`（chat 1.1 / post 1.0 / reply 0.95 / long-form 0.9 / thought 0.85）；不设 `top_p` / penalty | `reasoning_effort`（minimal）、`verbosity`（low）、`max_tokens`；不设 `temperature` |
 
 提示词细节见 [`docs/prompt-packs.md`](docs/prompt-packs.md)，模型配置见 [`docs/providers.md`](docs/providers.md)。
+
+## 改写模型
+
+| 路径          | 模型                                               | 说明                               |
+| ------------- | -------------------------------------------------- | ---------------------------------- |
+| DeepSeek API  | `deepseek-v4.1-flash-1017`                         | 默认 API 路径；编辑提示词 + 质量门 |
+| GPT-6.3 Astra | `gpt-6.3-astra`，Codex CLI，`reasoning_effort=low` | 直接改写；不用 Flash 预生成        |
+
+GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两条路径共用编辑契约与代码层质量 / 事实门。
 
 ## 评测
 
@@ -158,6 +168,7 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 | DeepSeek-V3 三元组                    |  100 |
 | DeepSeek-R1 三元组                    |  100 |
 | benchmark 行数（AI + human）          |  400 |
+| GPT-6.3 Astra 问答三元组（独立）      |   20 |
 
 ![C-ReD DeepSeek Q&A 评测集](docs/assets/eval-cred-dataset.zh.svg)
 
@@ -188,6 +199,22 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 
 37 条干净回答零模型调用跳过，13 条有 AI 腔回答改写。编辑提示词保留原文结构与事实；默认 `maxRetries=0` 不做风格重试，空输出 / 原样返回恢复一次，低保真改写执行一次修复。逐条指标见 [`reports/cred-qa-rewrite.json`](reports/cred-qa-rewrite.json)、[`reports/cred-qa-rewrite.md`](reports/cred-qa-rewrite.md)。
 
+### GPT-6.3 Astra 实测（v2 提示词）
+
+独立运行：v2 最小编辑提示词 + `gpt-6.3-astra`，Codex CLI `reasoning_effort=low`，不用 Flash 预生成。13 条有 AI 腔的 C-ReD 回答中 11 条有效。
+
+| 指标               | GPT-6.3 Astra v2 |
+| ------------------ | ---------------: |
+| AI 腔平均分        |  8.73 → **1.82** |
+| 下降 / 原样 / 变差 |       11 / 0 / 0 |
+| 长度保留率         |           100.2% |
+| 字符 bigram 重合率 |            70.2% |
+| 空输出             |                0 |
+| 事实缺失 / 新增    |            0 / 1 |
+| 首轮成功           |           5 / 11 |
+
+报告：[`reports/gpt63-prompt-v2.md`](reports/gpt63-prompt-v2.md)。数据种子：[`gpt63-astra-qa-triples.jsonl`](tests/fixtures/corpus/external/gpt6-astra/gpt63-astra-qa-triples.jsonl)。调研：[`docs/research/gpt-6-astra.md`](docs/research/gpt-6-astra.md)。
+
 ### 复现
 
 ```bash
@@ -199,7 +226,7 @@ pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl
 
 - `@remove-ai-feel/core`：检测、清洗、结构指标、评分、lint（纯函数、零依赖）。
 - `@remove-ai-feel/prompts`：提供方提示词包、场景约束、提示词构建。
-- `@remove-ai-feel/rewriter`：DeepSeek / ChatGPT 客户端与「一次重写」管线。
+- `@remove-ai-feel/rewriter`：DeepSeek / ChatGPT 客户端、编辑改写管线、质量与事实门。
 - `@remove-ai-feel/cli`：`remove-ai-feel` / `raf` 命令行。
 
 完整导出与签名见 [`docs/api.md`](docs/api.md)；架构与目录职责见 [`docs/architecture.md`](docs/architecture.md)；检测规则与评分见 [`docs/detection-rules.md`](docs/detection-rules.md)。

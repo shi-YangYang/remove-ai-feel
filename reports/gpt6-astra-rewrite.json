@@ -1,0 +1,133 @@
+{
+  "protocol": "DREP v1.1",
+  "dataset": "C-ReD DeepSeek Q&A · 13 AI-flavored answers",
+  "model": "gpt-6-astra",
+  "prompt": "ChatGPT editor contract + length cap / no new facts",
+  "runner": "Codex CLI exec, reasoning_effort=low",
+  "date": "2026-12-13",
+  "config": {
+    "scene": "long-form",
+    "language": "zh",
+    "fallback": false,
+    "retries": 0,
+    "maxLengthRatio": 1.1
+  },
+  "summary": {
+    "count": 13,
+    "before": 9,
+    "after": 2.385,
+    "improved": 11,
+    "unchanged": 1,
+    "worse": 1,
+    "lengthRatio": 1.0223,
+    "bigram": 0.7992,
+    "empty": 0,
+    "success": 10
+  },
+  "samples": [
+    {
+      "id": "cred-qa-v3-002-ai",
+      "before": 9,
+      "after": 0,
+      "lengthRatio": 0.99,
+      "bigram": 0.89,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-v3-003-ai",
+      "before": 9,
+      "after": 0,
+      "lengthRatio": 0.99,
+      "bigram": 0.9,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-v3-010-ai",
+      "before": 8,
+      "after": 0,
+      "lengthRatio": 1.08,
+      "bigram": 0.86,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-v3-014-ai",
+      "before": 9,
+      "after": 17,
+      "lengthRatio": 1.05,
+      "bigram": 0.67,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-v3-023-ai",
+      "before": 16,
+      "after": 0,
+      "lengthRatio": 1.04,
+      "bigram": 0.77,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-002-ai",
+      "before": 7,
+      "after": 0,
+      "lengthRatio": 1.01,
+      "bigram": 0.79,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-009-ai",
+      "before": 5,
+      "after": 0,
+      "lengthRatio": 0.98,
+      "bigram": 0.88,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-012-ai",
+      "before": 6,
+      "after": 0,
+      "lengthRatio": 0.98,
+      "bigram": 0.8,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-016-ai",
+      "before": 7,
+      "after": 7,
+      "lengthRatio": 1.01,
+      "bigram": 0.79,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-020-ai",
+      "before": 8,
+      "after": 0,
+      "lengthRatio": 1.02,
+      "bigram": 0.74,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-021-ai",
+      "before": 6,
+      "after": 0,
+      "lengthRatio": 1.03,
+      "bigram": 0.82,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-023-ai",
+      "before": 16,
+      "after": 7,
+      "lengthRatio": 1.09,
+      "bigram": 0.64,
+      "empty": false
+    },
+    {
+      "id": "cred-qa-r1-025-ai",
+      "before": 11,
+      "after": 0,
+      "lengthRatio": 1.02,
+      "bigram": 0.84,
+      "empty": false
+    }
+  ]
+}

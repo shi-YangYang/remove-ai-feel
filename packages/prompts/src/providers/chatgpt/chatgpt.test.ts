@@ -343,6 +343,8 @@ describe('ChatGPT 改写提示词（编辑任务）', () => {
       'Hard requirements',
       'must return the edited body',
       'Never return an empty string',
+      'between 90% and 110%',
+      'add no new facts, examples, numbers or opinions',
       'rewrite the whole passage',
       'Example 1',
       'Example 2',
@@ -419,6 +421,8 @@ describe('ChatGPT 改写提示词（编辑任务）', () => {
     expect(system).toContain('硬性要求');
     expect(system).toContain('无论有没有找到 AI 腔');
     expect(system).toContain('不得输出空字符串');
+    expect(system).toContain('90%–110%');
+    expect(system).toContain('不新增事实、例子、数字或观点');
     expect(system).toContain('示例 1');
     expect(system).not.toContain('常驻文风契约');
     expect(system).not.toContain('像人一样写');

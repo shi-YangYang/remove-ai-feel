@@ -102,7 +102,10 @@ describe('rewriteTextWithFallback', () => {
     const primary = createFakeClient('deepseek', 'deepseek-flash', [WORSE_REWRITE]);
     const fallback = createFakeClient('deepseek', 'deepseek-pro', [INPUT_HIGH]);
 
-    const result = await rewriteTextWithFallback(rewriteOptions(primary, INPUT_MILD), fallback);
+    const result = await rewriteTextWithFallback(
+      { ...rewriteOptions(primary, INPUT_MILD), qualityGate: false },
+      fallback,
+    );
 
     expect(result.text).toBe(WORSE_REWRITE);
     expect(result.model).toBe('deepseek-flash');
