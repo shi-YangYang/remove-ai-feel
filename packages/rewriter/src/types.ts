@@ -153,6 +153,11 @@ export interface RewriteTextOptions extends GenerateOptions {
    * 用于避免把本来就干净的文本改出新 AI 腔；显式传 false 时强制改写。
    */
   skipIfClean?: boolean;
+  /**
+   * 质量门：改写后 AI 腔分数 >= 输入分数时回退原文并记录 no_improvement（默认 true）。
+   * 显式传 false 时保留改写结果；质量门本身不发起额外模型调用。
+   */
+  qualityGate?: boolean;
 }
 
 /** 管线结果：文本 + 完整可观测元数据（decision-004）。 */
@@ -174,6 +179,8 @@ export interface GenerateResult {
   styleRetries: number;
   /** 返回文本是否经过出站清洗（clean:false 或清洗为空回退时为 false）。 */
   cleaned: boolean;
+  /** 质量门是否生效并回退了原文（仅改写场景）。 */
+  qualityGateApplied?: boolean;
   /** 最后一次检测出的问题（lint:false 时为空数组）。 */
   issues: readonly LintIssue[];
   /** 最后一次 AI 腔检测结果。 */

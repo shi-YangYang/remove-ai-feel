@@ -57,6 +57,7 @@ const USAGE = `用法：remove-ai-feel rewrite [文件] [选项]
       --force                        即使文本已像人也强制改写（默认跳过 AI 分 ≤2 且无 lint 问题的文本）
       --fallback-model <模型名>      改写失败 / 未降分时用该模型从原文再改一次（多一次调用、成本增加；
                                      也可用 DEEPSEEK_FALLBACK_MODEL / OPENAI_FALLBACK_MODEL）
+      --no-quality-gate              关闭质量门（默认改写后 AI 分未下降时回退原文）
       --dry-run                      只打印提示词与请求体预览，不联网
       --json                         输出 JSON（真实调用时输出完整结果）
   -h, --help                         显示帮助
@@ -119,6 +120,7 @@ interface RewriteOptions {
   maxRetries: number;
   force: boolean;
   fallbackModel: string | undefined;
+  qualityGate: boolean;
   dryRun: boolean;
   json: boolean;
   help: boolean;
@@ -140,6 +142,7 @@ function parseRewriteOptions(args: readonly string[]): RewriteOptions {
       'max-retries': { type: 'string' },
       force: { type: 'boolean' },
       'fallback-model': { type: 'string' },
+      'no-quality-gate': { type: 'boolean' },
       'dry-run': { type: 'boolean' },
       json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
@@ -160,6 +163,7 @@ function parseRewriteOptions(args: readonly string[]): RewriteOptions {
       DEFAULT_MAX_RETRIES,
     force: values.force === true,
     fallbackModel: values['fallback-model'],
+    qualityGate: values['no-quality-gate'] !== true,
     dryRun: values['dry-run'] === true,
     json: values.json === true,
     help: values.help === true,
@@ -277,6 +281,7 @@ async function runRealRewrite(options: RewriteOptions, io: CliIo): Promise<numbe
     maxRetries: options.maxRetries,
     // 默认跳过 AI 分 ≤2 且无 lint 问题的干净文本；--force 强制改写。
     skipIfClean: !options.force,
+    qualityGate: options.qualityGate,
   };
   const result =
     fallbackClient === undefined
