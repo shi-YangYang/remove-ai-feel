@@ -149,7 +149,7 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 
 | 路径          | 模型                                               | 说明                               |
 | ------------- | -------------------------------------------------- | ---------------------------------- |
-| DeepSeek API  | `deepseek-v4.1-flash-1017`                         | 默认 API 路径；编辑提示词 + 质量门 |
+| DeepSeek API  | `deepseek-v4.1-flash`（1214 快照）                 | 默认 API 路径；编辑提示词 + 质量门 |
 | GPT-6.3 Astra | `gpt-6.3-astra`，Codex CLI，`reasoning_effort=low` | 直接改写；不用 Flash 预生成        |
 
 GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两条路径共用编辑契约与代码层质量 / 事实门。
@@ -172,7 +172,7 @@ GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两
 
 ![C-ReD DeepSeek Q&A 评测集](docs/assets/eval-cred-dataset.zh.svg)
 
-数据集中的回答由 **DeepSeek-V3** 和 **DeepSeek-R1** 生成；改写实验使用的是**编辑提示词 + `deepseek-v4.1-flash-1017`**。数据生成模型与改写栈不是同一个，结果描述的是**提示词 + 改写器**的效果，不代表 V3 / R1 的回答质量。
+数据集中的回答由 **DeepSeek-V3** 和 **DeepSeek-R1** 生成；改写实验使用的是**编辑提示词 + `deepseek-v4.1-flash`（1214 快照）**。数据生成模型与改写栈不是同一个，结果描述的是**提示词 + 改写器**的效果，不代表 V3 / R1 的回答质量。
 
 文件：[`deepseek-qa-triples.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-triples.jsonl)、[`deepseek-qa-benchmark.jsonl`](tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl)。来源、抽样与引用见 [`CRED-NOTICE.md`](tests/fixtures/corpus/external/cred/CRED-NOTICE.md)。
 
@@ -184,20 +184,21 @@ GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两
 
 ### 实测结果
 
-在 50 条 C-ReD DeepSeek Q&A 回答上做真实改写（DeepSeek-V3 生成 25 条 + DeepSeek-R1 生成 25 条；改写栈为编辑提示词 + `deepseek-v4.1-flash-1017`，2026-12-11）：
+在 50 条 C-ReD DeepSeek Q&A 回答上做真实改写（DeepSeek-V3 生成 25 条 + DeepSeek-R1 生成 25 条；改写栈为编辑提示词 + `deepseek-v4.1-flash`（1214 快照），2026-12-21）：
 
 | 指标               |      全部 50 条 | 有 AI 腔子集（13） |
 | ------------------ | --------------: | -----------------: |
-| AI 腔平均分        | 2.34 → **1.52** |    9.00 → **5.85** |
-| 下降 / 原样 / 变差 |      6 / 44 / 0 |          6 / 7 / 0 |
-| 长度保留率         |           99.7% |              98.7% |
-| 字符 bigram 重合率 |           97.2% |              89.1% |
+| AI 腔平均分        | 2.34 → **0.80** |    9.00 → **3.08** |
+| 下降 / 原样 / 变差 |      9 / 41 / 0 |          9 / 4 / 0 |
+| 质量门回退         |               4 |                  4 |
+| 长度保留率         |           99.5% |              98.0% |
+| 字符 bigram 重合率 |           98.6% |              94.6% |
 
 ![13 条有 AI 腔回答的改写效果](docs/assets/eval-rewrite.zh.svg)
 
 ![保真：长度保留与 bigram 重合](docs/assets/eval-fidelity.zh.svg)
 
-37 条干净回答零模型调用跳过，13 条有 AI 腔回答改写。编辑提示词保留原文结构与事实；默认 `maxRetries=0` 不做风格重试，空输出 / 原样返回恢复一次，低保真改写执行一次修复。逐条指标见 [`reports/cred-qa-rewrite.json`](reports/cred-qa-rewrite.json)、[`reports/cred-qa-rewrite.md`](reports/cred-qa-rewrite.md)。
+37 条干净回答零模型调用跳过，13 条有 AI 腔回答改写。编辑提示词保留原文结构与事实；默认 `maxRetries=0` 不做风格重试，质量门在分数未下降时回退原文，空输出 / 原样返回恢复一次，低保真改写执行一次修复。逐条指标见 [`reports/cred-qa-rewrite-1214.json`](reports/cred-qa-rewrite-1214.json)、[`reports/cred-qa-rewrite-1214.md`](reports/cred-qa-rewrite-1214.md)。
 
 ### GPT-6.3 Astra 实测（v2 提示词）
 
