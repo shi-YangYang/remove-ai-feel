@@ -1,6 +1,6 @@
 # DeepSeek 专属调研：怎么让 DeepSeek 说人话
 
-> 调研基础：同一作者在 `agent-town`（`docs/research/deepseek-voice.md`、spec-005、decision-013）中对 DeepSeek-V4.1-Flash-1017 的调研与真实运行数据；本项目在其基础上做通用化整理，并补充「工具包化」的映射。
+> 调研基础：同一作者在 `agent-town`（`docs/research/deepseek-voice.md`、spec-005、decision-013）中对 DeepSeek-V4.1-Flash 1214 的调研与真实运行数据；本项目在其基础上做通用化整理，并补充「工具包化」的映射。
 > 调研时间：agent-town 调研 2026-12-09；本项目整理 2026-12-10。
 > 方法：DeepSeek 官方 API 文档 / 模型页 / GitHub 官方仓库 + DeepSeek Harness（DSH）社区项目 + 中文角色扮演 / 人味插件；agent-town 真实 LLM 输出 895 条基线 + 改造后 177–189 条实测。
 > 说明：本次环境 `web_search` 因搜索凭据余额不足（HTTP 402）不可用，未能重新联网核对；以下官方参数事实沿用 agent-town 调研时的记录，使用前请以 DeepSeek 官方文档为准。
@@ -9,7 +9,7 @@
 
 1. **DeepSeek 没有「官方人味 system prompt」可用。** 官方 web/app 不设 system prompt；DeepSeek-R1 官方 README 说明温度 0.5–0.7、不使用 system prompt。V4 时代参数按官方文档场景建议。因此「去 AI 味」需要自己构建**提示词结构 + 生成后代码检测**。
 2. **DeepSeek 生态（DSH）已经形成一套成熟的「人味」工程范式**：生成前常驻文风契约 + 代码检测（零 token、可复现）+ 结构指标 + 出站清洗 + 候选 / 重写。代表项目见第二节。
-3. **V4.1-Flash-1017 的采样参数事实**（以 agent-town 调研时的官方文档 / 模型页为准）：
+3. **V4.1-Flash 1214 的采样参数事实**（以 agent-town 调研时的官方文档 / 模型页为准）：
    - 支持 thinking / non-thinking，**thinking 默认开启**；口语 / 文风场景应显式关闭。
    - 非 thinking 下 `temperature` 有效（0–2，默认 1.0）；官方 web/app 用 0.6，API 文档建议通用对话 1.3 / 创意写作 1.5（按场景选择）。
    - `deepseek-flash` 非 thinking 下 `top_p` **固定 1.0**（传值被忽略）；thinking 下范围 0.95–1.0。
@@ -105,7 +105,7 @@
 
 ## 七、参考链接
 
-- DeepSeek 模型与价格（V4.1-Flash-1017 / deepseek-flash）：<https://api-docs.deepseek.com/quick_start/pricing>
+- DeepSeek 模型与价格（V4.1-Flash-1214 / deepseek-flash）：<https://api-docs.deepseek.com/quick_start/pricing>
 - DeepSeek temperature 建议：<https://api-docs.deepseek.com/quick_start/parameter_settings>
 - DeepSeek thinking 模式参数限制：<https://api-docs.deepseek.com/guides/thinking_mode>
 - DeepSeek Chat Completions 参数（top_p / penalty）：<https://api-docs.deepseek.com/api/create-chat-completion>

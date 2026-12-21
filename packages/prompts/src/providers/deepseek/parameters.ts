@@ -2,7 +2,7 @@
  * DeepSeek 采样参数（按场景）。
  *
  * 依据 `docs/research/deepseek.md`：
- * - 口语 / 文风场景显式关闭 thinking（V4.1-Flash-1017 thinking 默认开启）；
+ * - 口语 / 文风场景显式关闭 thinking（V4.1-Flash 1214 thinking 默认开启）；
  * - 非 thinking 下 temperature 有效，按场景取 1.1 / 1.0 / 0.95 / 0.9 / 0.85；
  * - top_p 在非 thinking 下固定 1.0，frequency / presence_penalty 已废弃，
  *   因此参数对象里不设置这些字段，避免误导调用方。
