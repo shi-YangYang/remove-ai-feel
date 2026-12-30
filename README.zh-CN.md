@@ -168,6 +168,25 @@ GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两
 
 Ali 订阅提供 GLM、DeepSeek、Qwen；OpenCode Go 提供 GLM-5.3-Flash、MiniMax、GPT。13 个型号都已真实调用；2 题矩阵共 26 次调用，HTTP 26/26 成功、1 条空输出（GLM-5.4）。说明见 [`docs/models.md`](docs/models.md)，结果见 [`reports/model-matrix.md`](reports/model-matrix.md)。
 
+### 跑分总榜
+
+每个型号取 5 道公共题（按来源分层）：先生成普通 AI 回答作为基线，再用该型号自己的编辑提示词改写。0–100 分由 45% AI 腔降幅、20% 长度保真、20% bigram、15% 事实保真组成；空输出 / 失败记 0。
+
+| 家族     | 基线 | 型号规则优化后 |
+| -------- | ---: | -------------: |
+| GLM      | 42.5 |       **88.1** |
+| DeepSeek | 37.1 |       **65.4** |
+| Qwen     | 49.9 |       **97.3** |
+| MiniMax  | 60.9 |       **83.4** |
+| ChatGPT  | 55.4 |       **97.7** |
+
+总榜：[`reports/model-scoreboard.md`](reports/model-scoreboard.md)。家族明细：[`reports/family-glm.md`](reports/family-glm.md)、[`family-deepseek.md`](reports/family-deepseek.md)、[`family-qwen.md`](reports/family-qwen.md)、[`family-minimax.md`](reports/family-minimax.md)、[`family-chatgpt.md`](reports/family-chatgpt.md)。评分说明：[`docs/model-scoring.md`](docs/model-scoring.md)。
+
+```bash
+corepack pnpm models:score -- --family qwen --limit 5
+corepack pnpm models:merge
+```
+
 公共数据集为 **1,200 条真实问题 + 真人回复**（HC3，CC BY-SA 4.0），finance / medicine / open_qa / reddit_eli5 / wiki_csai 五个来源各 240 条，不含模型回答，所有模型版本共用：[`datasets/public-qa/questions-human.jsonl`](datasets/public-qa/questions-human.jsonl)、[`NOTICE.md`](datasets/public-qa/NOTICE.md)。
 
 ```bash

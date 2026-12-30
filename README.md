@@ -168,6 +168,25 @@ Model prompt engineering lives in one tree, `packages/prompts/src/models/<family
 
 The Ali subscription provides GLM, DeepSeek and Qwen; OpenCode Go provides GLM-5.3-Flash, MiniMax and GPT. All 13 models were called through their real endpoints; the 2-question matrix ran 26 calls with 26/26 HTTP success and 1 empty output (GLM-5.4). See [`docs/models.md`](docs/models.md) and [`reports/model-matrix.md`](reports/model-matrix.md).
 
+### Scoreboard
+
+Each model gets 5 public questions (stratified by source): generate a baseline assistant answer, then rewrite it with that model version's own prompt. The 0–100 score is 45% AI-score drop, 20% length fidelity, 20% bigram, 15% fact fidelity; empty/error rows score 0.
+
+| Family   | Baseline | After per-model rules |
+| -------- | -------: | --------------------: |
+| GLM      |     42.5 |              **88.1** |
+| DeepSeek |     37.1 |              **65.4** |
+| Qwen     |     49.9 |              **97.3** |
+| MiniMax  |     60.9 |              **83.4** |
+| ChatGPT  |     55.4 |              **97.7** |
+
+Full ranking: [`reports/model-scoreboard.md`](reports/model-scoreboard.md). Family details: [`reports/family-glm.md`](reports/family-glm.md), [`family-deepseek.md`](reports/family-deepseek.md), [`family-qwen.md`](reports/family-qwen.md), [`family-minimax.md`](reports/family-minimax.md), [`family-chatgpt.md`](reports/family-chatgpt.md). Protocol: [`docs/model-scoring.md`](docs/model-scoring.md).
+
+```bash
+corepack pnpm models:score -- --family qwen --limit 5
+corepack pnpm models:merge
+```
+
 The shared public dataset is **1,200 real question + human-reply pairs** from HC3 (CC BY-SA 4.0), 240 per source across finance, medicine, open_qa, reddit_eli5 and wiki_csai. It contains no model answers and is shared by every model version: [`datasets/public-qa/questions-human.jsonl`](datasets/public-qa/questions-human.jsonl), [`NOTICE.md`](datasets/public-qa/NOTICE.md).
 
 ```bash
