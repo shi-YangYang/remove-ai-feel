@@ -21,3 +21,7 @@ export {
   buildHumanizePrompt,
   buildRewritePrompt,
 } from './registry.ts';
+
+export * from './models/types.ts';
+export { MODEL_SPECS, getModelSpec, listModelSpecs, listModelFamilies } from './models/registry.ts';
+export { buildModelPrompt, buildModelSystem } from './models/shared.ts';

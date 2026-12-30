@@ -10,6 +10,7 @@ import { runBenchmark } from './commands/benchmark.ts';
 import { runClean } from './commands/clean.ts';
 import { runEval } from './commands/eval.ts';
 import { runLint } from './commands/lint.ts';
+import { runModels } from './commands/models.ts';
 import { runPrompt } from './commands/prompt.ts';
 import { runProviders } from './commands/providers.ts';
 import { runRewrite } from './commands/rewrite.ts';
@@ -32,6 +33,7 @@ const GLOBAL_USAGE = `remove-ai-feel ${CLI_VERSION} — 让 DeepSeek 与 ChatGPT
   score      结构指标 + 文风评分 + 目标对照（离线）
   prompt     预览提供方提示词与采样参数（离线）
   providers  列出提示词包、默认模型、环境变量与场景参数（离线）
+  models     列出多模型家族 / 型号提示词工程（离线）
   eval       在标注语料上评测检测准确率（离线）
   benchmark  按配置批量评测数据集，生成报告与 SVG 结果图（离线）
   rewrite    调用模型生成 / 改写，不达标最多重写一次（默认需密钥；--dry-run 不联网）
@@ -120,6 +122,8 @@ export async function runCli(argv: readonly string[], io: Partial<CliIo> = {}): 
         return await runPrompt(rest, resolved);
       case 'providers':
         return await runProviders(rest, resolved);
+      case 'models':
+        return await runModels(rest, resolved);
       case 'eval':
         return await runEval(rest, resolved);
       case 'benchmark':

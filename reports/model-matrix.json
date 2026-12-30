@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-30",
+  "dataset": "datasets/public-qa/questions-human.jsonl",
+  "limit": 1,
+  "models": [
+    {
+      "model": "glm-5.4",
+      "family": "glm",
+      "provider": "ali",
+      "apiModel": "glm-5.4",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 7713
+    },
+    {
+      "model": "glm-5.3",
+      "family": "glm",
+      "provider": "ali",
+      "apiModel": "glm-5.3",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 4356
+    },
+    {
+      "model": "glm-5.3-flash",
+      "family": "glm",
+      "provider": "opencode-go",
+      "apiModel": "glm-5.3-flash",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 4040
+    },
+    {
+      "model": "deepseek-v4.1-flash-1214",
+      "family": "deepseek",
+      "provider": "ali",
+      "apiModel": "deepseek-v4.1-flash-1214",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 1921
+    },
+    {
+      "model": "deepseek-v4.1-flash-1017",
+      "family": "deepseek",
+      "provider": "ali",
+      "apiModel": "deepseek-v4.1-flash-1017",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 2523
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "family": "deepseek",
+      "provider": "ali",
+      "apiModel": "deepseek-v4-pro",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 23673
+    },
+    {
+      "model": "qwen4-max",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen4-max",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 4201
+    },
+    {
+      "model": "qwen3.8-max",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen3.8-max",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 7399
+    },
+    {
+      "model": "qwen3.8-flash",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen3.8-flash",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 8653
+    },
+    {
+      "model": "qwen3.7-plus",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen3.7-plus",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 15386
+    },
+    {
+      "model": "minimax-m3",
+      "family": "minimax",
+      "provider": "opencode-go",
+      "apiModel": "minimax-m3",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 5550
+    },
+    {
+      "model": "gpt-6-luna",
+      "family": "chatgpt",
+      "provider": "opencode-go",
+      "apiModel": "gpt-6-luna",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 3597
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "family": "chatgpt",
+      "provider": "opencode-go",
+      "apiModel": "gpt-5.6-luna",
+      "calls": 1,
+      "ok": 1,
+      "empty": 0,
+      "avgLatencyMs": 3575
+    }
+  ],
+  "results": [
+    {
+      "model": "glm-5.4",
+      "family": "glm",
+      "provider": "ali",
+      "apiModel": "glm-5.4",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 7713,
+      "content": "There is most likely an error in the WSJ's data.  Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though!  E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "glm-5.3",
+      "family": "glm",
+      "provider": "ali",
+      "apiModel": "glm-5.3",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 4356,
+      "content": "There is most likely an error in the WSJ's data.  Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though!  E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "glm-5.3-flash",
+      "family": "glm",
+      "provider": "opencode-go",
+      "apiModel": "glm-5.3-flash",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 4040,
+      "content": "There is most likely an error in the WSJ's data. Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though! E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "deepseek-v4.1-flash-1214",
+      "family": "deepseek",
+      "provider": "ali",
+      "apiModel": "deepseek-v4.1-flash-1214",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 1921,
+      "content": "There is most likely an error in the WSJ's data.  Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though!  E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "deepseek-v4.1-flash-1017",
+      "family": "deepseek",
+      "provider": "ali",
+      "apiModel": "deepseek-v4.1-flash-1017",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 2523,
+      "content": "There is most likely an error in the WSJ's data. Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though. E-mail WSJ; perhaps they will be grateful."
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "family": "deepseek",
+      "provider": "ali",
+      "apiModel": "deepseek-v4-pro",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 23673,
+      "content": "There is most likely an error in the WSJ's data.  Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though!  E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "qwen4-max",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen4-max",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 4201,
+      "content": "There is most likely an error in the WSJ's data. As of 8/31/11, Yahoo! Finance reports a P/E of 15 for the Russell 2000 and 13 for the S&P 500 (about the same as WSJ). Good catch, though! E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "qwen3.8-max",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen3.8-max",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 7399,
+      "content": "There is most likely an error in the WSJ's data.  Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though!  E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "qwen3.8-flash",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen3.8-flash",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 8653,
+      "content": "There is most likely an error in the WSJ's data. Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11. It reports the S&P 500 P/E to be 13, about the same as WSJ. Good catch, though! E-mail WSJ. Perhaps they will be grateful."
+    },
+    {
+      "model": "qwen3.7-plus",
+      "family": "qwen",
+      "provider": "ali",
+      "apiModel": "qwen3.7-plus",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 15386,
+      "content": "There is most likely an error in the WSJ's data.  Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though!  E-mail WSJ, perhaps they will be grateful."
+    },
+    {
+      "model": "minimax-m3",
+      "family": "minimax",
+      "provider": "opencode-go",
+      "apiModel": "minimax-m3",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 5550,
+      "content": "<think>We need edit only answer. Preserve facts etc. Original English. Need remove AI-ish? It is pretty natural. User asks direct final. We can make minimal edits maybe fix \"as of 8/31/11\" to \"as of August 31, 2011\" but that's expansion length. At least 70% expression. Preserve ending. Maybe no need; return original exactly. But perhaps grammatical \"on the Russell 2000\" should be \"for\". Yet minimal edit. Need output only.</think>\n\nThere is most likely an error in the WSJ's data. Yahoo! Finance reports the P/E for the Russell 2000 to be 15 as of 8/31/11 and the S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though! E-mail WSJ; perhaps they will be grateful."
+    },
+    {
+      "model": "gpt-6-luna",
+      "family": "chatgpt",
+      "provider": "opencode-go",
+      "apiModel": "gpt-6-luna",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 3597,
+      "content": "There is most likely an error in the WSJ's data.  Yahoo! Finance reports the P/E on the Russell 2000 to be 15 as of 8/31/11 and S&P 500 P/E to be 13 (about the same as WSJ). Good catch, though!  E-mail WSJ, perhaps they will be grateful.\n\nQuestion: Historical P/E ratios of small-cap vs. large-cap stocks?"
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "family": "chatgpt",
+      "provider": "opencode-go",
+      "apiModel": "gpt-5.6-luna",
+      "questionId": "hc3-finance-0001",
+      "ok": true,
+      "empty": false,
+      "latencyMs": 3575,
+      "content": "There is most likely an error in the WSJ's data. Yahoo! Finance reports the P/E on the Russell 2000 as 15 as of 8/31/11 and the S&P 500 P/E as 13 (about the same as WSJ). Good catch, though! E-mail WSJ; perhaps they will be grateful."
+    }
+  ]
+}
