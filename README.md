@@ -154,6 +154,27 @@ See [`docs/prompt-packs.md`](docs/prompt-packs.md) for prompt content details an
 
 The GPT-6.3 path is run through Codex CLI and does not use Flash to pre-generate or pre-rewrite. Both paths share the editor contract and the code-level quality / fact gates.
 
+## Multi-model matrix
+
+Model prompt engineering lives in one tree, `packages/prompts/src/models/<family>/<version>/prompt.ts`. Shared editor rules live in `models/shared.ts`; every model version keeps its own rules, API id and parameters.
+
+| Family   | Model versions                                                            |
+| -------- | ------------------------------------------------------------------------- |
+| GLM      | `glm-5.4`, `glm-5.3`, `glm-5.3-flash`                                     |
+| DeepSeek | `deepseek-v4.1-flash-1214`, `deepseek-v4.1-flash-1017`, `deepseek-v4-pro` |
+| Qwen     | `qwen4-max`, `qwen3.8-max`, `qwen3.8-flash`, `qwen3.7-plus`               |
+| MiniMax  | `minimax-m3`                                                              |
+| ChatGPT  | `gpt-6-luna`, `gpt-5.6-luna`                                              |
+
+The Ali subscription provides GLM, DeepSeek and Qwen; OpenCode Go provides GLM-5.3-Flash, MiniMax and GPT. All 13 models were called through their real endpoints; the 2-question matrix ran 26 calls with 26/26 HTTP success and 1 empty output (GLM-5.4). See [`docs/models.md`](docs/models.md) and [`reports/model-matrix.md`](reports/model-matrix.md).
+
+The shared public dataset is **1,200 real question + human-reply pairs** from HC3 (CC BY-SA 4.0), 240 per source across finance, medicine, open_qa, reddit_eli5 and wiki_csai. It contains no model answers and is shared by every model version: [`datasets/public-qa/questions-human.jsonl`](datasets/public-qa/questions-human.jsonl), [`NOTICE.md`](datasets/public-qa/NOTICE.md).
+
+```bash
+corepack pnpm models                 # list model families / versions
+corepack pnpm models:real -- --limit 2   # real calls against the public dataset
+```
+
 ## Evaluation
 
 Evaluation follows **DREP v1.1** (De-AI Rewrite Evaluation Protocol): dataset definition, frozen configuration, rewrite metrics, rule-coverage self-check, fidelity checks and recorded artifacts. Full protocol: [`docs/evaluation-protocol.md`](docs/evaluation-protocol.md).

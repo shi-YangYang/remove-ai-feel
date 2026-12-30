@@ -154,6 +154,27 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 
 GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两条路径共用编辑契约与代码层质量 / 事实门。
 
+## 多模型矩阵
+
+模型提示词工程统一放在 `packages/prompts/src/models/<family>/<version>/prompt.ts`，共享编辑规则在 `models/shared.ts`；每个型号保留自己的规则、API 模型 id 与参数。
+
+| 家族     | 型号                                                                      |
+| -------- | ------------------------------------------------------------------------- |
+| GLM      | `glm-5.4`、`glm-5.3`、`glm-5.3-flash`                                     |
+| DeepSeek | `deepseek-v4.1-flash-1214`、`deepseek-v4.1-flash-1017`、`deepseek-v4-pro` |
+| Qwen     | `qwen4-max`、`qwen3.8-max`、`qwen3.8-flash`、`qwen3.7-plus`               |
+| MiniMax  | `minimax-m3`                                                              |
+| ChatGPT  | `gpt-6-luna`、`gpt-5.6-luna`                                              |
+
+Ali 订阅提供 GLM、DeepSeek、Qwen；OpenCode Go 提供 GLM-5.3-Flash、MiniMax、GPT。13 个型号都已真实调用；2 题矩阵共 26 次调用，HTTP 26/26 成功、1 条空输出（GLM-5.4）。说明见 [`docs/models.md`](docs/models.md)，结果见 [`reports/model-matrix.md`](reports/model-matrix.md)。
+
+公共数据集为 **1,200 条真实问题 + 真人回复**（HC3，CC BY-SA 4.0），finance / medicine / open_qa / reddit_eli5 / wiki_csai 五个来源各 240 条，不含模型回答，所有模型版本共用：[`datasets/public-qa/questions-human.jsonl`](datasets/public-qa/questions-human.jsonl)、[`NOTICE.md`](datasets/public-qa/NOTICE.md)。
+
+```bash
+corepack pnpm models                 # 列出模型家族 / 型号
+corepack pnpm models:real -- --limit 2   # 用公共数据集真实调用
+```
+
 ## 评测
 
 评测遵循 **DREP v1.1**（De-AI Rewrite Evaluation Protocol）：数据集定义、配置冻结、改写指标、规则覆盖自查、保真检查与产物记录。完整协议见 [`docs/evaluation-protocol.md`](docs/evaluation-protocol.md)。
