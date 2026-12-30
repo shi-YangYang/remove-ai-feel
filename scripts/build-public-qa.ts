@@ -51,6 +51,7 @@ for (const source of [...bySource.keys()].sort()) {
       .map((a) => a.trim())
       .filter(Boolean)
       .sort((a, b) => b.length - a.length)[0];
+    if (!answer) continue;
     const language = /[\u4e00-\u9fff]/u.test(row.question) ? 'zh' : 'en';
     const index = out.filter((r) => r.source === source).length + 1;
     out.push({

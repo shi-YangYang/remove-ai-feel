@@ -4,7 +4,13 @@ import { buildModelPrompt } from './shared.ts';
 
 describe('多模型版本工程', () => {
   it('覆盖 glm / deepseek / qwen / minimax / chatgpt 五个家族', () => {
-    expect(listModelFamilies().sort()).toEqual(['chatgpt', 'deepseek', 'glm', 'minimax', 'qwen']);
+    expect([...listModelFamilies()].sort()).toEqual([
+      'chatgpt',
+      'deepseek',
+      'glm',
+      'minimax',
+      'qwen',
+    ]);
   });
 
   it('每个型号 id 唯一，目录 id 与 apiModel 一致', () => {
