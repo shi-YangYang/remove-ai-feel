@@ -183,7 +183,7 @@ Each model gets 5 public questions (stratified by source): generate a baseline a
 Full ranking: [`reports/model-scoreboard.md`](reports/model-scoreboard.md). Family details: [`reports/family-glm.md`](reports/family-glm.md), [`family-deepseek.md`](reports/family-deepseek.md), [`family-qwen.md`](reports/family-qwen.md), [`family-minimax.md`](reports/family-minimax.md), [`family-chatgpt.md`](reports/family-chatgpt.md). Protocol: [`docs/model-scoring.md`](docs/model-scoring.md).
 
 ```bash
-corepack pnpm models:score -- --family qwen --limit 5
+corepack pnpm models:score -- --family qwen --limit 100
 corepack pnpm models:merge
 ```
 

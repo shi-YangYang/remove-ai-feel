@@ -65,7 +65,9 @@ const arg = (name: string, fallback: string): string => {
   const value = i >= 0 ? process.argv[i + 1] : undefined;
   return value ? value : fallback;
 };
-const LIMIT = Number(arg('--limit', '5'));
+const LIMIT = Number(arg('--limit', '100'));
+const SAMPLE = arg('--sample', 'random');
+const SEED = Number(arg('--seed', '20261230'));
 const FAMILY = arg('--family', '');
 const OUT = arg('--output', 'reports/model-scoreboard.json');
 const DATASET = arg('--dataset', 'datasets/public-qa/questions-human.jsonl');
@@ -183,17 +185,31 @@ for (const row of allRows) {
   grouped.set(row.source, list);
 }
 const rows: QaRow[] = [];
-for (let i = 0; rows.length < LIMIT; i++) {
-  let added = false;
-  for (const list of grouped.values()) {
-    const item = list[i];
-    if (item) {
-      rows.push(item);
-      added = true;
-      if (rows.length >= LIMIT) break;
-    }
+if (SAMPLE === 'random') {
+  const arr = [...allRows];
+  let state = SEED >>> 0;
+  const random = () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j]!, arr[i]!];
   }
-  if (!added) break;
+  rows.push(...arr.slice(0, LIMIT));
+} else {
+  for (let i = 0; rows.length < LIMIT; i++) {
+    let added = false;
+    for (const list of grouped.values()) {
+      const item = list[i];
+      if (item) {
+        rows.push(item);
+        added = true;
+        if (rows.length >= LIMIT) break;
+      }
+    }
+    if (!added) break;
+  }
 }
 const results: RowResult[] = [];
 for (const spec of specs) {

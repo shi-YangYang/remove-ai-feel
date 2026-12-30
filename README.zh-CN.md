@@ -183,7 +183,7 @@ Ali 订阅提供 GLM、DeepSeek、Qwen；OpenCode Go 提供 GLM-5.3-Flash、Mini
 总榜：[`reports/model-scoreboard.md`](reports/model-scoreboard.md)。家族明细：[`reports/family-glm.md`](reports/family-glm.md)、[`family-deepseek.md`](reports/family-deepseek.md)、[`family-qwen.md`](reports/family-qwen.md)、[`family-minimax.md`](reports/family-minimax.md)、[`family-chatgpt.md`](reports/family-chatgpt.md)。评分说明：[`docs/model-scoring.md`](docs/model-scoring.md)。
 
 ```bash
-corepack pnpm models:score -- --family qwen --limit 5
+corepack pnpm models:score -- --family qwen --limit 100
 corepack pnpm models:merge
 ```
 

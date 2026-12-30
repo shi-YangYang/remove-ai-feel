@@ -8,7 +8,7 @@
 2. 用该型号 `models/<family>/<version>/prompt.ts` 的专属编辑提示词改写 baseline；
 3. 对改写结果计算四项分数，失败/空输出记 0。
 
-数据集：`datasets/public-qa/questions-human.jsonl`（1,200 条真实问题 + 真人回复，HC3，CC BY-SA 4.0）。每次按 source 交错抽样，避免只抽到 finance。
+数据集：`datasets/public-qa/questions-human.jsonl`（1,200 条真实问题 + 真人回复，HC3，CC BY-SA 4.0）。默认从 1,200 条中**随机抽 100 条**（固定 seed 20261230，可复现）；可用 `--sample stratified` 按来源分层。
 
 ## 公式（0–100）
 
@@ -26,7 +26,7 @@ AI 腔分使用 `detectAiFlavor` 的默认画像（用于统一横向比较；�
 ## 运行
 
 ```bash
-node scripts/score-models.ts --family glm --limit 5 --output reports/scoreboard-glm.json
+node scripts/score-models.ts --family glm --limit 100 --output reports/scoreboard-glm.json
 # 或全量：
 node scripts/score-models.ts --limit 5 --output reports/model-scoreboard.raw.json
 node scripts/merge-scoreboards.ts   # 合并 reports/scoreboard-*.json 为总榜
