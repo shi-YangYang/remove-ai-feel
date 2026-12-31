@@ -112,7 +112,9 @@ async function chat(
           messages,
           temperature: spec.parameters.temperature ?? 0.7,
           max_tokens: maxTokens,
-          ...(spec.id === 'minimax-m3' ? { reasoning_effort: 'low' } : {}),
+          ...(spec.id === 'minimax-m3' || spec.id === 'deepseek-v4.1-flash-1214'
+            ? { reasoning_effort: 'low' }
+            : {}),
         }),
       });
       const data = JSON.parse(await response.text()) as {

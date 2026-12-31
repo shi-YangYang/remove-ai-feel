@@ -69,6 +69,9 @@ const LIMIT = Number(arg('--limit', '100'));
 const SAMPLE = arg('--sample', 'random');
 const SEED = Number(arg('--seed', '20261230'));
 const FAMILY = arg('--family', '');
+const MODEL = arg('--model', '');
+const PROVIDER_OVERRIDE = arg('--provider', '');
+const API_MODEL_OVERRIDE = arg('--api-model', '');
 const OUT = arg('--output', 'reports/model-scoreboard.json');
 const DATASET = arg('--dataset', 'datasets/public-qa/questions-human.jsonl');
 function dshRef(name: string): string {
@@ -84,7 +87,13 @@ const keys = {
   ali: process.env.ALI_API_KEY || dshRef('ALI_API_KEY'),
   'opencode-go': process.env.OPENCODE_GO_API_KEY || dshRef('OPENCODE_GO_API_KEY'),
 };
-const specs = MODEL_SPECS.filter((spec) => !FAMILY || spec.family === FAMILY);
+const specs = MODEL_SPECS.filter(
+  (spec) => (!FAMILY || spec.family === FAMILY) && (!MODEL || spec.id === MODEL),
+).map((spec) => ({
+  ...spec,
+  ...(PROVIDER_OVERRIDE ? { provider: PROVIDER_OVERRIDE as typeof spec.provider } : {}),
+  ...(API_MODEL_OVERRIDE ? { apiModel: API_MODEL_OVERRIDE } : {}),
+}));
 const base = {
   ali: 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
   'opencode-go': 'https://opencode.ai/inference/go/v1',
@@ -116,7 +125,9 @@ async function chat(
         messages,
         temperature: spec.parameters.temperature ?? 0.7,
         max_tokens: maxTokens,
-        ...(spec.id === 'minimax-m3' ? { reasoning_effort: 'low' } : {}),
+        ...(spec.id === 'minimax-m3' || spec.id === 'deepseek-v4.1-flash-1214'
+          ? { reasoning_effort: 'low' }
+          : {}),
       }),
     });
     const data = JSON.parse(await response.text()) as {

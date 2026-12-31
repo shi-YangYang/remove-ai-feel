@@ -180,6 +180,8 @@ Each model gets 5 public questions (stratified by source): generate a baseline a
 | MiniMax  |     60.9 |              **83.4** |
 | ChatGPT  |     55.4 |              **97.7** |
 
+![Model scoreboard table](docs/assets/eval-models.svg)
+
 Full ranking: [`reports/model-scoreboard.md`](reports/model-scoreboard.md). Family details: [`reports/family-glm.md`](reports/family-glm.md), [`family-deepseek.md`](reports/family-deepseek.md), [`family-qwen.md`](reports/family-qwen.md), [`family-minimax.md`](reports/family-minimax.md), [`family-chatgpt.md`](reports/family-chatgpt.md). Protocol: [`docs/model-scoring.md`](docs/model-scoring.md).
 
 ```bash
