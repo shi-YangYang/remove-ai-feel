@@ -7,7 +7,7 @@
 
 ## 一、结论摘要
 
-1. **当前接入：C-ReD DeepSeek Q&A 子集**（ACL 2026 Findings；200 组三元组 / 400 行 benchmark，见 [`cred-rewrite-eval.md`](cred-rewrite-eval.md) 与 `tests/fixtures/corpus/external/cred/CRED-NOTICE.md`）。HC3 中文版曾用于外部交叉验证，已按 decision-010 删除：仓库不再保留其样本、转换脚本或 NOTICE。
+1. **当前接入：C-ReD DeepSeek Q&A 子集**（ACL 2026 Findings；200 组三元组 / 400 行 benchmark，见 [`cred-deepseek-qa.md`](cred-deepseek-qa.md) 与 `tests/fixtures/corpus/external/cred/CRED-NOTICE.md`）。HC3 中文版曾用于外部交叉验证，已按 decision-010 删除：仓库不再保留其样本、转换脚本或 NOTICE。
 2. **重要修正：`Hello-SimpleAI/HC3` 下的 medicine / open_qa 是英文子集，不是中文子集。** 实测其 `medicine.jsonl` 首行为英文医疗问答（2,683,640 B），`open_qa.jsonl` 首行为英文（2,910,828 B）；中文内容位于独立仓库 `Hello-SimpleAI/HC3-Chinese`。任务交接中的「约 2.7MB / 2.9MB 中文子集」实际对应英文文件体积。
 3. **许可证需要逐子集判断**：HC3 整体为 CC BY-SA 4.0，但数据集声明「源数据许可更严格时以其为准」。中文 `medicine` 子集源自 CC BY-NC 4.0 的 Chinese Medical Dialogue，`open_qa` 源数据为 MIT；这是移除前的调研结论，当前仓库不再保存 HC3 样本。
 4. **可核实的中文公开 AI 文本检测数据集非常少**：本次调研中只有 HC3-Chinese 具备完整中文问答对与清晰许可证；CHEAT 等中文相关数据集的数据入口/许可证在本环境未能核实。C-ReD 作为中文检测基准由用户指定接入（见第五节）。
@@ -242,7 +242,7 @@
 | 平均 AI 腔分        | 2.88   | AI 行                          |
 | 平均人类文本分      | 3.72   | human 行                       |
 
-该数据集在 `eval/benchmark.config.json` 中为 `gate: false`，不参与总体判定与退出码；结果由 `pnpm benchmark` 重新生成。
+该数据集在 `config/benchmark.json` 中为 `gate: false`，不参与总体判定与退出码；结果由 `pnpm benchmark` 重新生成。
 
 ### 5.5 局限
 

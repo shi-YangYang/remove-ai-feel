@@ -26,4 +26,4 @@ result/
 
 - `result/scoreboards/model-scoreboard-all.md`：全模型总表（含 ≥90 达标标记）
 - `result/scoreboards/model-scoreboard-full.md`：当前 1200 题快照
-- `result/reports/gpt63-batch.json`：GPT-6.3 100 题批量指标
+- `result/reports/gpt-6.3-batch.json`：GPT-6.3 100 题批量指标

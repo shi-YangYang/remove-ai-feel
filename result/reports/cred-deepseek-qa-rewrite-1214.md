@@ -28,4 +28,4 @@
 - 模型 API id 为 `deepseek-v4.1-flash`；当前服务将该别名解析为 1214 版本。
 - 37 条干净回答零模型调用跳过；13 条有 AI 腔回答改写。
 - 13 条中 9 条下降、4 条原样、0 条变差；4 条原样为质量门回退（分数未下降）。
-- 无事实缺失/新增，无低保真；逐条指标见 `reports/cred-qa-rewrite-1214.json`。
+- 无事实缺失/新增，无低保真；逐条指标见 `reports/cred-deepseek-qa-rewrite-1214.json`。

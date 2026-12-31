@@ -101,12 +101,12 @@ pnpm raf -- eval tests/fixtures/corpus/external/cred/deepseek-qa-benchmark.jsonl
 
 ```bash
 pnpm benchmark
-# 等价于 node packages/cli/src/index.ts benchmark --config eval/benchmark.config.json
+# 等价于 node packages/cli/src/index.ts benchmark --config config/benchmark.json
 ```
 
 ### 配置格式
 
-`eval/benchmark.config.json`（相对路径以**配置文件所在目录**为基准解析，绝对路径原样使用）：
+`config/benchmark.json`（相对路径以**配置文件所在目录**为基准解析，绝对路径原样使用）：
 
 ```json
 {
@@ -162,7 +162,7 @@ pnpm benchmark
 
 ```bash
 pnpm benchmark                                             # 一键评测（默认配置）
-pnpm raf -- benchmark --config eval/benchmark.config.json   # 等价 CLI 用法
+pnpm raf -- benchmark --config config/benchmark.json   # 等价 CLI 用法
 pnpm raf -- benchmark --config my.config.json --json        # 输出 JSON 报告到 stdout
 ```
 
@@ -171,7 +171,7 @@ pnpm raf -- benchmark --config my.config.json --json        # 输出 JSON 报告
 ### 加入自己的测试集
 
 1. 按「语料格式」准备 JSONL（`id` / `text` / `label` 必填，`provider` / `language` / `scene` / `note` 可选）。
-2. 在 `eval/benchmark.config.json` 的 `datasets[]` 增加一项，填 `id` / `name` / `corpus` / `provider`，可选 `gate`（缺省 true；真实 / 外部交叉验证集用 false）、`chart` 与 `thresholds`。
+2. 在 `config/benchmark.json` 的 `datasets[]` 增加一项，填 `id` / `name` / `corpus` / `provider`，可选 `gate`（缺省 true；真实 / 外部交叉验证集用 false）、`chart` 与 `thresholds`。
 3. 运行 `pnpm benchmark`；未达标时按报告中的混淆矩阵与分组定位样本，调整语料或规则后重跑。**不要为了通过而修改阈值或伪造语料。**
 
 ## C-ReD DeepSeek Q&A 子集（唯一评测数据）
@@ -207,7 +207,7 @@ pnpm raf -- benchmark --config my.config.json --json        # 输出 JSON 报告
 - **流程**：`rewriteText` 对每条文本执行「检测 → 清洗 → 编辑」；AI 腔分数 ≤2 且无 lint 问题时跳过（零模型调用）；默认不做风格重试；空输出 / 原样返回恢复一次；改写后长度 / bigram / 事实异常执行一次保真修复；分数未下降时质量门回退原文。
 - **指标**：改写前后 AI 腔均分、句长 / 短句占比（对照同题 human）、长度保留率、bigram 重合率、lint 通过率、原样 / 空输出 / 失败数。
 - **产物**：改写结果与一次性评测数字需要真实模型调用，只写本地报告（默认 `samples/rewrite/real-rewrite.*`），**不提交仓库**；仓库不保留自采样或改写结果数据集。
-- **复现**：`pnpm sample:real --provider deepseek --count 20 --rewrite`（需要密钥；采样输出默认写 `samples/`，已被 `.gitignore` 忽略）。协议要求记录模型、日期、采样参数与失败样本，见 [`docs/evaluation-protocol.md`](evaluation-protocol.md) 与 [`docs/research/cred-rewrite-eval.md`](research/cred-rewrite-eval.md)。
+- **复现**：`pnpm sample:real --provider deepseek --count 20 --rewrite`（需要密钥；采样输出默认写 `samples/`，已被 `.gitignore` 忽略）。协议要求记录模型、日期、采样参数与失败样本，见 [`docs/evaluation-protocol.md`](evaluation-protocol.md) 与 [`docs/research/cred-deepseek-qa.md`](research/cred-deepseek-qa.md)。
 
 ## 指标定义
 

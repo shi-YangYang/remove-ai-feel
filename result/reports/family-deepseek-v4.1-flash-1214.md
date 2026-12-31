@@ -20,4 +20,4 @@
 - `maxOutputTokens` 2048 → 4096；OpenCode 调用 `reasoning_effort=low`。
 - 仍残余 11/100 空输出，说明 1214 的思考耗尽输出预算问题未完全消除。
 
-数据：[reports/scoreboard-deepseek-1214.json](scoreboard-deepseek-1214.json)
+数据：[reports/scoreboard-deepseek-v4.1-flash-1214.json](scoreboard-deepseek-v4.1-flash-1214.json)

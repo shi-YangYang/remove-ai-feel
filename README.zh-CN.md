@@ -111,7 +111,7 @@ corepack pnpm models:merge
 
 ## 贡献
 
-问题与 Bug 反馈请通过 GitHub Issues；PR 指向 `dev`，`main` 为发布分支。
+问题与 Bug 反馈请通过 GitHub Issues；PR 指向 `dev`，`main` 为发布分支；目录与命名规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ## 许可证
 

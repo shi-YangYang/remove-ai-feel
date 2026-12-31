@@ -302,7 +302,7 @@ describe('loadBenchmarkConfig', () => {
   });
 
   it('仓库真实配置可加载，引用的语料文件存在、图表与产物指向预期目录', async () => {
-    const config = await loadBenchmarkConfig(join(REPO_ROOT, 'eval/benchmark.config.json'));
+    const config = await loadBenchmarkConfig(join(REPO_ROOT, 'config/benchmark.json'));
     expect(config.title.length).toBeGreaterThan(0);
     expect(config.datasets.length).toBeGreaterThanOrEqual(1);
     // 产物与图表父目录应存在（写盘时还会自动创建缺失目录）。

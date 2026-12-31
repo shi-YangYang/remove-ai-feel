@@ -111,7 +111,7 @@ Full API: [`docs/api.md`](docs/api.md). Architecture: [`docs/architecture.md`](d
 
 ## Contributing
 
-Questions and bug reports are welcome via GitHub Issues. Pull requests target `dev`; `main` is the release branch.
+Questions and bug reports are welcome via GitHub Issues. Pull requests target `dev`; `main` is the release branch. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for repository conventions.
 
 ## License
 
