@@ -93,7 +93,7 @@ Score: 45% AI-score reduction + 20% length fidelity + 20% bigram overlap + 15% f
 
 ![Model scoreboard](docs/assets/eval-models.svg)
 
-Per-question results for every model: [`result/raw/`](result/raw). Protocol and commands: [`docs/model-scoring.md`](docs/model-scoring.md). Full scoreboard: [`result/model-scoreboard-all.md`](result/model-scoreboard-all.md).
+Per-question results for every model: [`result/raw/`](result/raw). Protocol and commands: [`docs/model-scoring.md`](docs/model-scoring.md). Full scoreboard: [`result/scoreboards/model-scoreboard-all.md`](result/scoreboards/model-scoreboard-all.md).
 
 ```bash
 corepack pnpm models:score -- --family qwen --limit 100

@@ -68,7 +68,7 @@ tests/fixtures/corpus/
 - C-ReD 仓库当前**没有显式 LICENSE**；本仓库只保存 200 组抽样、引用与 [`CRED-NOTICE.md`](../tests/fixtures/corpus/external/cred/CRED-NOTICE.md)，再分发 / 商用前需自行核对原仓库条款。
 
 benchmark 的条数、AI / human 比例与实测指标以
-[`result/benchmark.md`](../result/benchmark.md) / [`result/benchmark.json`](../result/benchmark.json)
+[`result/benchmark/benchmark.md`](../result/benchmark/benchmark.md) / [`result/benchmark/benchmark.json`](../result/benchmark/benchmark.json)
 为准（产物随语料 / 规则更新重新生成，不在此处长期写死数字）。新增评测数据前必须先记录 Decision，并说明来源、许可证与分层归属。
 
 ## 命令
@@ -121,8 +121,8 @@ pnpm benchmark
     }
   ],
   "outputs": {
-    "json": "../result/benchmark.json",
-    "markdown": "../result/benchmark.md"
+    "json": "../result/benchmark/benchmark.json",
+    "markdown": "../result/benchmark/benchmark.md"
   }
 }
 ```
@@ -145,15 +145,15 @@ pnpm benchmark
 ### gate：门槛数据集与 report-only
 
 - `gate: true`（缺省）：参与**总体 `passed` 与命令退出码**，其阈值是回归保护线（防止指标退化），不单独等同于质量目标。
-- `gate: false`：**report-only**。仍会逐条评测并写入 `result/benchmark.json` / `result/benchmark.md`（如配置 `chart` 则照常出图，图上标注 `report-only（不参与总体判定）`），但不影响总体 `passed` 与退出码；JSON 中每个数据集带 `gate` / `reportOnly` 字段，CLI 摘要标注 `[gate]` / `[report-only]`。用于真实数据交叉验证与限制记录，不对外作为质量结论。
+- `gate: false`：**report-only**。仍会逐条评测并写入 `result/benchmark/benchmark.json` / `result/benchmark/benchmark.md`（如配置 `chart` 则照常出图，图上标注 `report-only（不参与总体判定）`），但不影响总体 `passed` 与退出码；JSON 中每个数据集带 `gate` / `reportOnly` 字段，CLI 摘要标注 `[gate]` / `[report-only]`。用于真实数据交叉验证与限制记录，不对外作为质量结论。
 - 若全部数据集都是 report-only，总体判定视为通过（退出码 0），报告明确标注「没有 gate 数据集」。
 
 **当前唯一数据集 `cred-deepseek-qa` 为 report-only、不配置 chart**：规则检测器在真实 DeepSeek Q&A 文本上 recall 为 0，按质量门槛会持续失败；report-only 保留真实结果，同时不阻塞 CI。需要正式回归门槛时，先记录 Decision 再新增 gate 数据集。
 
 ### 产物
 
-- `result/benchmark.json`：完整指标（五项指标、混淆矩阵、平均分、10 桶分数分布、按 scene / language 分组、阈值与 PASS/FAIL、每个数据集的 `gate` / `reportOnly`）；
-- `result/benchmark.md`：摘要表（含「用途」列）+ 数据集说明 + 指标 + 混淆矩阵 + 分组 + 阈值判定。
+- `result/benchmark/benchmark.json`：完整指标（五项指标、混淆矩阵、平均分、10 桶分数分布、按 scene / language 分组、阈值与 PASS/FAIL、每个数据集的 `gate` / `reportOnly`）；
+- `result/benchmark/benchmark.md`：摘要表（含「用途」列）+ 数据集说明 + 指标 + 混淆矩阵 + 分组 + 阈值判定。
 - 结果图：只有配置了 `chart` 的数据集才生成手写 SVG（数据集规模、五项指标条形、2×3 混淆矩阵、AI vs human 分数分布与生成命令脚注）。当前配置不出图。
 
 产物确定性：不含时间戳、随机数或运行环境绝对路径，同一输入两次运行字节一致；JSON / Markdown 同时保持 Prettier 可校验格式，可作为长期回归基线提交仓库。
@@ -221,7 +221,7 @@ pnpm raf -- benchmark --config my.config.json --json        # 输出 JSON 报告
 - **平均分**：分别给出 AI 类与 human 类的平均 `score`（0–100），用于观察区分度。
 - **混淆矩阵**：label × verdict 的计数表（2×3）。`benchmark` 额外输出 10 桶分数分布（0–9 … 90–100）与按 `scene` / `language` 分组的 accuracy / recall / FPR；未标注 scene 归入「未标注」，未标注 language 使用检测器判定语言。
 
-CLI 的 `eval` 输出 recall / FPR / accuracy / AI 与 human 平均分及 2×3 混淆矩阵；precision、F1、分数分布、按 scene / language 分组与阈值判定由 `benchmark` 输出。`tests/integration/corpus.test.ts` 断言 C-ReD 子集的结构、配对、去重与标签合法，并断言 human 误报率 ≤ 20%；**不再断言人工语料时代的 80% 检出率**——真实 Q&A 数据上的 recall 由 `result/benchmark.md` 如实记录。
+CLI 的 `eval` 输出 recall / FPR / accuracy / AI 与 human 平均分及 2×3 混淆矩阵；precision、F1、分数分布、按 scene / language 分组与阈值判定由 `benchmark` 输出。`tests/integration/corpus.test.ts` 断言 C-ReD 子集的结构、配对、去重与标签合法，并断言 human 误报率 ≤ 20%；**不再断言人工语料时代的 80% 检出率**——真实 Q&A 数据上的 recall 由 `result/benchmark/benchmark.md` 如实记录。
 
 ## 结构指标与目标对照
 

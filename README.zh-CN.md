@@ -93,7 +93,7 @@ const cleaned = cleanOutbound('**总结**：很高兴为您服务，希望有帮
 
 ![模型跑分总榜](docs/assets/eval-models.zh.svg)
 
-逐题问答：[`result/raw/`](result/raw)。评分说明：[`docs/model-scoring.md`](docs/model-scoring.md)。总榜：[`result/model-scoreboard-all.md`](result/model-scoreboard-all.md)。
+逐题问答：[`result/raw/`](result/raw)。评分说明：[`docs/model-scoring.md`](docs/model-scoring.md)。总榜：[`result/scoreboards/model-scoreboard-all.md`](result/scoreboards/model-scoreboard-all.md)。
 
 ```bash
 corepack pnpm models:score -- --family qwen --limit 100

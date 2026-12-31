@@ -114,7 +114,7 @@ eval/benchmark.config.json（title / datasets / outputs；dataset 含 gate? / ch
   → metrics.ts：逐条 detectAiFlavor（provider = 样本 provider ?? 数据集 provider）
        → 五项指标 / 混淆矩阵 / 平均分 / 10 桶分布 / 场景与语言分组 / 阈值 PASS-FAIL
        → 结果标记 gate / reportOnly（gate: false 仅报告，不参与总体判定与退出码）
-  → report.ts 写出确定性 result/benchmark.json 与 result/benchmark.md（仅 gate 数据集决定总体 passed）
+  → report.ts 写出确定性 result/benchmark/benchmark.json 与 result/benchmark/benchmark.md（仅 gate 数据集决定总体 passed）
   → chart.ts 为配置了 chart 的数据集写出 docs/assets/*.svg（含 report-only 时标注用途）
   → 控制台摘要；gate 全部达标 exit 0，存在 gate 未达标 exit 1（产物仍写出）
 ```
