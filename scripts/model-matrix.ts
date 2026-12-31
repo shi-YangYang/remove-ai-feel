@@ -143,7 +143,8 @@ const output = {
   models: summary,
   results,
 };
-const outPath = process.argv[process.argv.indexOf('--output') + 1] ?? 'result/model-matrix.json';
+const outPath =
+  process.argv[process.argv.indexOf('--output') + 1] ?? 'result/reports/model-matrix.json';
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, JSON.stringify(output, null, 2) + '\n');
 console.log(JSON.stringify(summary, null, 2));

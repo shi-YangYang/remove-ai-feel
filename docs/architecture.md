@@ -71,7 +71,7 @@ packages/core        检测 / 清洗 / 结构指标 / 评分 / lint（纯函数�
 CLI 只做 I/O 与参数校验，业务逻辑全部在包内；`runCli(argv, io)` 可在进程内测试，不依赖子进程。
 `benchmark` 模块只依赖 core 的 `detectAiFlavor` 与 CLI 自身 I/O，不改变 `eval` 命令与公共契约：
 
-- `benchmark/config.ts`：读取 `eval/benchmark.config.json`，严格校验并**以配置文件目录**解析相对路径；`datasets[].gate` 缺省 true，显式 false 为 report-only；
+- `benchmark/config.ts`：读取 `config/benchmark.json`，严格校验并**以配置文件目录**解析相对路径；`datasets[].gate` 缺省 true，显式 false 为 report-only；
 - `benchmark/metrics.ts`：逐条检测后聚合五项指标、2×3 混淆矩阵、平均分、10 桶分数分布、按场景 / 语言分组与阈值判定，并在结果上标记 `gate` / `reportOnly`；
 - `benchmark/chart.ts`：纯字符串手写 SVG（深色主题 + 五项指标条 / 混淆矩阵热力块 / 分数分布直方图 + 生成命令脚注），文本 XML 转义、无时间戳与随机数，report-only 数据集在图上标注用途；
 - `benchmark/report.ts`：确定性 JSON / Markdown 报告与产物写盘（目录自动创建，写盘错误映射 exit 2）；总体 `passed` 只由 gate 数据集决定；
@@ -108,13 +108,13 @@ CLI 只做 I/O 与参数校验，业务逻辑全部在包内；`runCli(argv, io)
 ### 配置驱动评测（benchmark）
 
 ```text
-eval/benchmark.config.json（title / datasets / outputs；dataset 含 gate? / chart? / thresholds?）
+config/benchmark.json（title / datasets / outputs；dataset 含 gate? / chart? / thresholds?）
   → benchmark/config.ts 严格校验，相对路径按配置文件目录解析（错误 exit 2，未写任何产物）
   → 逐数据集读取 JSONL → io.parseCorpus 校验（错误 exit 2，不写 partial 产物）
   → metrics.ts：逐条 detectAiFlavor（provider = 样本 provider ?? 数据集 provider）
        → 五项指标 / 混淆矩阵 / 平均分 / 10 桶分布 / 场景与语言分组 / 阈值 PASS-FAIL
        → 结果标记 gate / reportOnly（gate: false 仅报告，不参与总体判定与退出码）
-  → report.ts 写出确定性 result/benchmark.json 与 result/benchmark.md（仅 gate 数据集决定总体 passed）
+  → report.ts 写出确定性 result/benchmark/benchmark.json 与 result/benchmark/benchmark.md（仅 gate 数据集决定总体 passed）
   → chart.ts 为配置了 chart 的数据集写出 docs/assets/*.svg（含 report-only 时标注用途）
   → 控制台摘要；gate 全部达标 exit 0，存在 gate 未达标 exit 1（产物仍写出）
 ```
@@ -134,7 +134,7 @@ eval/benchmark.config.json（title / datasets / outputs；dataset 含 gate? / ch
 1. **新增提供方**：在 prompts 新增 `providers/<id>/` 并实现 `PromptPack`，在 `PROVIDER_IDS` / `PROMPT_PACKS` / 客户端工厂登记；core 增加对应画像（可选）与规则限定。
 2. **新增 AI 腔规则**：在 core 的 `rules-zh.ts` / `rules-en.ts` 增加规则（id、权重、正则、示例），补单测与语料样本；若阈值变化需同步 `STYLE_PROFILES` 与文档。
 3. **新增 CLI 命令**：在 `src/commands/` 增加命令模块并在 `cli.ts` 注册；业务逻辑下沉到包，命令层只做 I/O。
-4. **新增评测数据集 / 结果图**：在 `eval/benchmark.config.json` 的 `datasets[]` 增加数据集（`corpus` / `provider`，可选 `chart` / `thresholds`），运行 `pnpm benchmark` 重新生成产物；无需改 benchmark 代码。详细格式见 [`docs/evaluation.md`](evaluation.md)。
+4. **新增评测数据集 / 结果图**：在 `config/benchmark.json` 的 `datasets[]` 增加数据集（`corpus` / `provider`，可选 `chart` / `thresholds`），运行 `pnpm benchmark` 重新生成产物；无需改 benchmark 代码。详细格式见 [`docs/evaluation.md`](evaluation.md)。
 5. **Web 演练场 / MCP / DSH 插件**：直接消费 rewriter 的管线与 core 的检测 API；路线见 `constitution/roadmap.md`。
 
 ## 测试策略

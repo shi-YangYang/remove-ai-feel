@@ -1,5 +1,5 @@
 /**
- * benchmark 配置：读取 `eval/benchmark.config.json` 并做严格校验。
+ * benchmark 配置：读取 `config/benchmark.json` 并做严格校验。
  *
  * 约定（spec-002 FR-1 / decision-005 / spec-003 FR-6）：
  * - 配置声明 title、datasets[]（id / name / corpus / provider / chart? / thresholds? / gate?）与 outputs；

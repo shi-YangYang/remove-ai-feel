@@ -33,9 +33,9 @@
 
 文件：
 
-- [`gpt63-astra-qa-triples.jsonl`](../../tests/fixtures/corpus/external/gpt6-astra/gpt63-astra-qa-triples.jsonl)：20 组，GPT-6.3 Astra
-- [`gpt6-astra-qa-triples.jsonl`](../../tests/fixtures/corpus/external/gpt6-astra/gpt6-astra-qa-triples.jsonl)：3 组，早期 GPT-6 Astra 种子
-- [`NOTICE.md`](../../tests/fixtures/corpus/external/gpt6-astra/NOTICE.md)
+- [`gpt-6.3-astra-qa-triples.jsonl`](../../tests/fixtures/corpus/external/gpt-6-astra/gpt-6.3-astra-qa-triples.jsonl)：20 组，GPT-6.3 Astra
+- [`gpt-6-astra-qa-triples.jsonl`](../../tests/fixtures/corpus/external/gpt-6-astra/gpt-6-astra-qa-triples.jsonl)：3 组，早期 GPT-6 Astra 种子
+- [`NOTICE.md`](../../tests/fixtures/corpus/external/gpt-6-astra/NOTICE.md)
 
 结构：
 
@@ -83,7 +83,7 @@
 | 事实缺失 / 新增                              |      0 / 1 |
 | 首轮成功（分数下降 + 长度≥90% + bigram≥70%） |     5 / 11 |
 
-逐条指标：[`result/gpt63-prompt-v2.json`](../../result/gpt63-prompt-v2.json)、[`result/gpt63-prompt-v2.md`](../../result/gpt63-prompt-v2.md)。
+逐条指标：[`result/reports/gpt-6.3-prompt-v2.json`](../../result/reports/gpt-6.3-prompt-v2.json)、[`result/reports/gpt-6.3-prompt-v2.md`](../../result/reports/gpt-6.3-prompt-v2.md)。
 
 ### 与 v1 对比
 

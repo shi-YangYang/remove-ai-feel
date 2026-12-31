@@ -2,8 +2,8 @@
 
 ## 文件
 
-- `gpt63-astra-qa-triples.jsonl`：20 组，GPT-6.3 Astra
-- `gpt6-astra-qa-triples.jsonl`：3 组，早期 GPT-6 Astra 种子
+- `gpt-6.3-astra-qa-triples.jsonl`：20 组，GPT-6.3 Astra
+- `gpt-6-astra-qa-triples.jsonl`：3 组，早期 GPT-6 Astra 种子
 
 ## 生成
 

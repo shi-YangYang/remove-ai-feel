@@ -106,7 +106,7 @@ pnpm benchmark
 pnpm sample:real --provider deepseek --count 20 --rewrite
 ```
 
-C-ReD 子集来自公开仓库抽样，数据版本、抽样规则与模型版本记录在 `CRED-NOTICE.md` 与 `docs/research/cred-rewrite-eval.md`；本协议不要求把完整 C-ReD 或改写输出提交到本仓库。
+C-ReD 子集来自公开仓库抽样，数据版本、抽样规则与模型版本记录在 `CRED-NOTICE.md` 与 `docs/research/cred-deepseek-qa.md`；本协议不要求把完整 C-ReD 或改写输出提交到本仓库。
 
 ## 8. 与行业实践的关系
 

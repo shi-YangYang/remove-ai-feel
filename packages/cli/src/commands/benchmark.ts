@@ -29,8 +29,8 @@ import { CliError } from '../errors.ts';
 import { parseCorpus, readTextFile, writeJson, writeLine } from '../io.ts';
 import type { CliIo } from '../io.ts';
 
-/** 默认配置文件（相对当前工作目录；位于仓库根时即 `eval/benchmark.config.json`）。 */
-const DEFAULT_CONFIG_PATH = 'eval/benchmark.config.json';
+/** 默认配置文件（相对当前工作目录；位于仓库根时即 `config/benchmark.json`）。 */
+const DEFAULT_CONFIG_PATH = 'config/benchmark.json';
 
 /** 命令用法。 */
 const USAGE = `用法：remove-ai-feel benchmark [选项]

@@ -67,7 +67,7 @@ benchmark 字段：`id`（`cred-qa-<pair_id>-ai` / `-human`）、`text`、`label
 
 - 规则型检测器在真实社区问答文本上几乎不命中 DeepSeek 回答，说明它只能做「显式 AI 腔表面特征」自查，不是通用 AIGC 检测器；
 - 低 recall 不影响改写主任务：改写仍按检测结果决定是否处理，但评测结论不宣称检测能力；
-- 该数据集在 `eval/benchmark.config.json` 中为 `gate: false`（report-only），避免把真实数据的低指标变成 CI 失败；报告仍完整写出指标与混淆矩阵。
+- 该数据集在 `config/benchmark.json` 中为 `gate: false`（report-only），避免把真实数据的低指标变成 CI 失败；报告仍完整写出指标与混淆矩阵。
 
 ## 改写评测方法与阈值
 

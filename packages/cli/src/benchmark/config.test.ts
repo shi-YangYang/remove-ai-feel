@@ -302,7 +302,7 @@ describe('loadBenchmarkConfig', () => {
   });
 
   it('仓库真实配置可加载，引用的语料文件存在、图表与产物指向预期目录', async () => {
-    const config = await loadBenchmarkConfig(join(REPO_ROOT, 'eval/benchmark.config.json'));
+    const config = await loadBenchmarkConfig(join(REPO_ROOT, 'config/benchmark.json'));
     expect(config.title.length).toBeGreaterThan(0);
     expect(config.datasets.length).toBeGreaterThanOrEqual(1);
     // 产物与图表父目录应存在（写盘时还会自动创建缺失目录）。
@@ -317,8 +317,8 @@ describe('loadBenchmarkConfig', () => {
         await expect(access(dirname(dataset.chart))).resolves.toBeUndefined();
       }
     }
-    expect(config.outputs.json.endsWith('result/benchmark.json')).toBe(true);
-    expect(config.outputs.markdown.endsWith('result/benchmark.md')).toBe(true);
+    expect(config.outputs.json.endsWith('result/benchmark/benchmark.json')).toBe(true);
+    expect(config.outputs.markdown.endsWith('result/benchmark/benchmark.md')).toBe(true);
 
     const byId = new Map(config.datasets.map((dataset) => [dataset.id, dataset]));
     // spec-008 / decision-010：只保留 C-ReD DeepSeek Q&A 子集，gate false、无 chart。

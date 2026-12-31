@@ -20,7 +20,7 @@ const arg = (n: string, f: string) => {
 const LIMIT = Number(arg('--limit', '100'));
 const BATCH = Number(arg('--batch-size', '10'));
 const SEED = Number(arg('--seed', '20261230'));
-const OUT = arg('--output', 'result/gpt63-batch.json');
+const OUT = arg('--output', 'result/reports/gpt-6.3-batch.json');
 const MODEL = arg('--model', 'gpt-6.3-astra');
 const rowsAll = readFileSync('datasets/public-qa/questions-human.jsonl', 'utf8')
   .trim()
@@ -40,7 +40,7 @@ for (let i = rows.length - 1; i > 0; i--) {
 }
 const chosen = rows.slice(0, LIMIT);
 const spec = getModelSpec(MODEL);
-const work = mkdtempSync(join(tmpdir(), 'gpt63-batch-'));
+const work = mkdtempSync(join(tmpdir(), 'gpt-6.3-batch-'));
 
 function stripFence(s: string): string {
   return s

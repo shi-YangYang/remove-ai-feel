@@ -23,4 +23,4 @@
 - 13 条全部降分、0 条变差、0 条空输出；质量门未触发。
 - 长度 103.6%、bigram 62.5%，说明改写更激进；1 条新增事实。
 - 4/13 同时满足「分数下降 + 长度≥90% + bigram≥70%」，主要被 bigram 拉低。
-- 逐条指标见 `reports/gpt63-astra-rewrite.json`。
+- 逐条指标见 `reports/gpt-6.3-astra-rewrite.json`。

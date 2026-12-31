@@ -17,4 +17,4 @@
 - 10 题/请求显著减少调用次数：100 题只需 20 次 Codex 调用（baseline 10 + rewrite 10），不再需要 200 次单题调用。
 - 本批结果为 100 题随机样本，不是 1200 题全量。
 
-数据：[reports/gpt63-batch.json](gpt63-batch.json)、[reports/gpt63-batch-v2.json](gpt63-batch-v2.json)
+数据：[reports/gpt-6.3-batch.json](gpt-6.3-batch.json)、[reports/gpt-6.3-batch-v2.json](gpt-6.3-batch-v2.json)
