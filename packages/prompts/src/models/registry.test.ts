@@ -36,7 +36,7 @@ describe('多模型版本工程', () => {
 
   it('型号对应的 provider 是 ali 或 opencode-go', () => {
     for (const spec of listModelSpecs()) {
-      expect(['ali', 'opencode-go']).toContain(spec.provider);
+      expect(['ali', 'opencode-go', 'codex']).toContain(spec.provider);
     }
     expect(getModelSpec('minimax-m3').provider).toBe('opencode-go');
     expect(getModelSpec('deepseek-v4.1-flash-1214').provider).toBe('ali');

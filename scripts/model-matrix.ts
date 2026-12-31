@@ -37,11 +37,13 @@ const dataset = readFileSync('datasets/public-qa/questions-human.jsonl', 'utf8')
   .slice(0, LIMIT);
 const KEY = {
   ali: process.env.ALI_API_KEY ?? '',
+  codex: '',
   'opencode-go': process.env.OPENCODE_GO_API_KEY ?? '',
 };
 const BASE = {
   ali: 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
   'opencode-go': 'https://opencode.ai/inference/go/v1',
+  codex: '',
 };
 const results: Result[] = [];
 const session = crypto.randomUUID();
@@ -111,7 +113,7 @@ async function call(spec: (typeof MODEL_SPECS)[number], row: QaRow): Promise<Res
   }
 }
 
-for (const spec of MODEL_SPECS) {
+for (const spec of MODEL_SPECS.filter((s) => s.provider !== 'codex')) {
   for (const row of dataset) {
     const result = await call(spec, row);
     results.push(result);

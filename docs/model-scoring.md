@@ -32,6 +32,8 @@ node scripts/score-models.ts --limit 5 --output reports/model-scoreboard.raw.jso
 node scripts/merge-scoreboards.ts   # 合并 reports/scoreboard-*.json 为总榜
 ```
 
+GPT-6.3 Astra 通过本机 Codex CLI 跑分时，使用 `node scripts/codex-batch-score.ts --limit 100 --batch-size 10`，每个请求发送 **10 道题**（baseline / rewrite 各一批），100 题只需 20 次调用，减少请求次数。
+
 脚本自动读取本机 `~/.dsh/.credentials.yaml` 的 `ALI_API_KEY` / `OPENCODE_GO_API_KEY`；也支持同名环境变量。密钥不写入仓库、不打印。
 
 ## 模型提示词工程

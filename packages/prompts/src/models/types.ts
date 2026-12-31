@@ -2,7 +2,7 @@
 export type ModelFamily = 'glm' | 'deepseek' | 'qwen' | 'minimax' | 'chatgpt';
 
 /** 本机 DSH 的两个 OpenAI-compatible 订阅入口。 */
-export type ModelApiProvider = 'ali' | 'opencode-go';
+export type ModelApiProvider = 'ali' | 'opencode-go' | 'codex';
 
 export interface ModelParameters {
   temperature?: number;

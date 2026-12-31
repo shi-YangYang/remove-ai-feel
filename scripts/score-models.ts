@@ -85,10 +85,14 @@ function dshRef(name: string): string {
 }
 const keys = {
   ali: process.env.ALI_API_KEY || dshRef('ALI_API_KEY'),
+  codex: '',
   'opencode-go': process.env.OPENCODE_GO_API_KEY || dshRef('OPENCODE_GO_API_KEY'),
 };
 const specs = MODEL_SPECS.filter(
-  (spec) => (!FAMILY || spec.family === FAMILY) && (!MODEL || spec.id === MODEL),
+  (spec) =>
+    spec.provider !== 'codex' &&
+    (!FAMILY || spec.family === FAMILY) &&
+    (!MODEL || spec.id === MODEL),
 ).map((spec) => ({
   ...spec,
   ...(PROVIDER_OVERRIDE ? { provider: PROVIDER_OVERRIDE as typeof spec.provider } : {}),
@@ -97,6 +101,7 @@ const specs = MODEL_SPECS.filter(
 const base = {
   ali: 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
   'opencode-go': 'https://opencode.ai/inference/go/v1',
+  codex: '',
 };
 const session = crypto.randomUUID();
 

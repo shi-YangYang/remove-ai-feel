@@ -13,6 +13,7 @@ import qwen37plus from './qwen/qwen3.7-plus/prompt.ts';
 import minimax from './minimax/minimax-m3/prompt.ts';
 import gpt6 from './chatgpt/gpt-6-luna/prompt.ts';
 import gpt56 from './chatgpt/gpt-5.6-luna/prompt.ts';
+import gpt63 from './chatgpt/gpt-6.3-astra/prompt.ts';
 
 export const MODEL_SPECS: readonly ModelSpec[] = [
   glm54,
@@ -28,6 +29,7 @@ export const MODEL_SPECS: readonly ModelSpec[] = [
   minimax,
   gpt6,
   gpt56,
+  gpt63,
 ];
 
 export function getModelSpec(id: string): ModelSpec {

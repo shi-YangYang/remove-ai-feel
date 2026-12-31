@@ -77,11 +77,13 @@ function dshRef(name: string): string {
 }
 const keys = {
   ali: process.env.ALI_API_KEY || dshRef('ALI_API_KEY'),
+  codex: '',
   'opencode-go': process.env.OPENCODE_GO_API_KEY || dshRef('OPENCODE_GO_API_KEY'),
 };
 const bases = {
   ali: 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
   'opencode-go': 'https://opencode.ai/inference/go/v1',
+  codex: '',
 };
 const session = crypto.randomUUID();
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

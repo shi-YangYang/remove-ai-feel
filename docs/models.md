@@ -52,3 +52,9 @@ node scripts/model-matrix.ts --limit 2 --output reports/model-matrix.json
 node packages/cli/src/index.ts models
 node packages/cli/src/index.ts models --json
 ```
+
+## Codex GPT-6.3 Astra 批量跑分
+
+`node scripts/codex-batch-score.ts --limit 100 --batch-size 10 --output reports/gpt63-batch.json`
+
+使用本机 Codex CLI `gpt-6.3-astra` low；一个请求发 10 道题。
