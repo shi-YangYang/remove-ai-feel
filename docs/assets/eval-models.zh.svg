@@ -1,106 +1,114 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="561" viewBox="0 0 1120 561" role="img" aria-label="模型跑分总榜 · 当前 1200 题快照">
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="582" viewBox="0 0 1220 582" role="img" aria-label="全模型跑分总表 · ≥90 达标">
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#111c31"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="0.5" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
-<rect width="1120" height="561" rx="18" fill="url(#bg)"/>
-<text x="28" y="44" font-family="'SF Pro Display','PingFang SC',system-ui,sans-serif" font-size="26" font-weight="700" fill="url(#a)">模型跑分总榜 · 当前 1200 题快照</text>
-<text x="28" y="70" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">按有效样本均分排序；黄色=尚未满 1200（Ali 配额导致）</text>
-<text x="28" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">排名</text>
-<text x="86" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">模型</text>
-<text x="360" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">有效/1200</text>
-<text x="470" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">均分</text>
-<text x="560" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">AI分 前→后</text>
-<text x="700" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">长度</text>
-<text x="850" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">bigram</text>
-<line x1="28" y1="104" x2="1092" y2="104" stroke="#1e293b"/>
-<text x="28" y="130" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1</text>
-<text x="86" y="130" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">gpt-6-luna</text>
-<text x="360" y="130" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1200</text>
-<text x="470" y="130" font-family="system-ui,sans-serif" font-size="13" fill="#22d3ee" font-weight="700">97.1</text>
-<text x="560" y="130" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">5.2→0.1</text>
-<text x="700" y="130" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">97.8%</text>
-<text x="850" y="130" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">94.4%</text>
-<text x="28" y="161" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">2</text>
-<text x="86" y="161" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">qwen3.8-max</text>
-<text x="360" y="161" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">737</text>
-<text x="470" y="161" font-family="system-ui,sans-serif" font-size="13" fill="#fbbf24" font-weight="700">96.3</text>
-<text x="560" y="161" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">4.1→0.0</text>
-<text x="700" y="161" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">97.1%</text>
-<text x="850" y="161" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">91.9%</text>
-<text x="28" y="192" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">3</text>
-<text x="86" y="192" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">qwen3.7-plus</text>
-<text x="360" y="192" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">966</text>
-<text x="470" y="192" font-family="system-ui,sans-serif" font-size="13" fill="#fbbf24" font-weight="700">96.2</text>
-<text x="560" y="192" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">2.2→0.1</text>
-<text x="700" y="192" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">97.5%</text>
-<text x="850" y="192" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">93.8%</text>
-<text x="28" y="223" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">4</text>
-<text x="86" y="223" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">gpt-5.6-luna</text>
-<text x="360" y="223" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1200</text>
-<text x="470" y="223" font-family="system-ui,sans-serif" font-size="13" fill="#22d3ee" font-weight="700">95.8</text>
-<text x="560" y="223" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">5.0→0.1</text>
-<text x="700" y="223" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">96.8%</text>
-<text x="850" y="223" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">90.8%</text>
-<text x="28" y="254" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">5</text>
-<text x="86" y="254" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">qwen3.8-flash</text>
-<text x="360" y="254" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1200</text>
-<text x="470" y="254" font-family="system-ui,sans-serif" font-size="13" fill="#22d3ee" font-weight="700">95.5</text>
-<text x="560" y="254" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">3.7→0.0</text>
-<text x="700" y="254" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">95.7%</text>
-<text x="850" y="254" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">91.5%</text>
-<text x="28" y="285" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">6</text>
-<text x="86" y="285" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">glm-5.4</text>
-<text x="360" y="285" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">824</text>
-<text x="470" y="285" font-family="system-ui,sans-serif" font-size="13" fill="#fbbf24" font-weight="700">94.2</text>
-<text x="560" y="285" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">4.0→0.1</text>
-<text x="700" y="285" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">95.8%</text>
-<text x="850" y="285" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">89.6%</text>
-<text x="28" y="316" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">7</text>
-<text x="86" y="316" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">qwen4-max</text>
-<text x="360" y="316" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1200</text>
-<text x="470" y="316" font-family="system-ui,sans-serif" font-size="13" fill="#22d3ee" font-weight="700">93.6</text>
-<text x="560" y="316" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">2.4→0.1</text>
-<text x="700" y="316" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">95.2%</text>
-<text x="850" y="316" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">92.4%</text>
-<text x="28" y="347" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">8</text>
-<text x="86" y="347" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">glm-5.3-flash</text>
-<text x="360" y="347" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1200</text>
-<text x="470" y="347" font-family="system-ui,sans-serif" font-size="13" fill="#22d3ee" font-weight="700">92.7</text>
-<text x="560" y="347" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">4.6→0.4</text>
-<text x="700" y="347" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">96.2%</text>
-<text x="850" y="347" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">91.2%</text>
-<text x="28" y="378" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">9</text>
-<text x="86" y="378" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">glm-5.3</text>
-<text x="360" y="378" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1155</text>
-<text x="470" y="378" font-family="system-ui,sans-serif" font-size="13" fill="#fbbf24" font-weight="700">84.9</text>
-<text x="560" y="378" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">3.6→0.7</text>
-<text x="700" y="378" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">95.1%</text>
-<text x="850" y="378" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">88.9%</text>
-<text x="28" y="409" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">10</text>
-<text x="86" y="409" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">deepseek-v4.1-flash-1214</text>
-<text x="360" y="409" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1044</text>
-<text x="470" y="409" font-family="system-ui,sans-serif" font-size="13" fill="#fbbf24" font-weight="700">82.4</text>
-<text x="560" y="409" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">4.1→0.2</text>
-<text x="700" y="409" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">87.0%</text>
-<text x="850" y="409" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">85.3%</text>
-<text x="28" y="440" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">11</text>
-<text x="86" y="440" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">deepseek-v4.1-flash-1017</text>
-<text x="360" y="440" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1005</text>
-<text x="470" y="440" font-family="system-ui,sans-serif" font-size="13" fill="#fbbf24" font-weight="700">81.8</text>
-<text x="560" y="440" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">4.6→0.1</text>
-<text x="700" y="440" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">83.5%</text>
-<text x="850" y="440" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">82.9%</text>
-<text x="28" y="471" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">12</text>
-<text x="86" y="471" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">minimax-m3</text>
-<text x="360" y="471" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">1200</text>
-<text x="470" y="471" font-family="system-ui,sans-serif" font-size="13" fill="#22d3ee" font-weight="700">74.5</text>
-<text x="560" y="471" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">4.3→0.4</text>
-<text x="700" y="471" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">117.2%</text>
-<text x="850" y="471" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">90.4%</text>
-<text x="28" y="502" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">13</text>
-<text x="86" y="502" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">deepseek-v4-pro</text>
-<text x="360" y="502" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">872</text>
-<text x="470" y="502" font-family="system-ui,sans-serif" font-size="13" fill="#fbbf24" font-weight="700">66.0</text>
-<text x="560" y="502" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">3.1→1.0</text>
-<text x="700" y="502" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">81.2%</text>
-<text x="850" y="502" font-family="system-ui,sans-serif" font-size="13" fill="#cbd5e1" font-weight="400">84.1%</text>
-<text x="28" y="535" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">有效均分不计错误/空输出；完整 1200 有效题：6/13 个型号</text>
-</svg>
+<rect width="1220" height="582" rx="18" fill="url(#bg)"/>
+<text x="24" y="44" font-family="'SF Pro Display','PingFang SC',system-ui,sans-serif" font-size="26" font-weight="700" fill="url(#a)">全模型跑分总表 · ≥90 达标</text>
+<text x="24" y="70" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">5题分按完整5题优化跑分；≥90 不再改提示词；1200为当前快照有效题（未满标黄）</text>
+<text x="22" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">#</text>
+<text x="58" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">模型</text>
+<text x="335" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">家族</text>
+<text x="445" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">5题分</text>
+<text x="545" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">1200有效</text>
+<text x="655" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">1200均分</text>
+<text x="780" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">状态</text>
+<text x="930" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">备注</text>
+<line x1="24" y1="108" x2="1196" y2="108" stroke="#1e293b"/>
+<text x="22" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1</text>
+<text x="58" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen4-max</text>
+<text x="335" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">98.4</text>
+<text x="545" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">93.6</text>
+<text x="780" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">2</text>
+<text x="58" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">gpt-6-luna</text>
+<text x="335" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">chatgpt</text>
+<text x="445" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">98.0</text>
+<text x="545" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">97.1</text>
+<text x="780" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">3</text>
+<text x="58" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen3.8-max</text>
+<text x="335" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.8</text>
+<text x="545" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">737</text>
+<text x="655" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">96.3</text>
+<text x="780" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">4</text>
+<text x="58" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen3.8-flash</text>
+<text x="335" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.8</text>
+<text x="545" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">95.5</text>
+<text x="780" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">5</text>
+<text x="58" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">gpt-5.6-luna</text>
+<text x="335" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">chatgpt</text>
+<text x="445" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.4</text>
+<text x="545" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">95.8</text>
+<text x="780" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">6</text>
+<text x="58" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">gpt-6.3-astra*</text>
+<text x="335" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">chatgpt</text>
+<text x="445" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.4*</text>
+<text x="545" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">—</text>
+<text x="655" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">—</text>
+<text x="780" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="930" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">* 100题批量</text>
+<text x="22" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">7</text>
+<text x="58" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm-5.3-flash</text>
+<text x="335" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm</text>
+<text x="445" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.1</text>
+<text x="545" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">92.7</text>
+<text x="780" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">8</text>
+<text x="58" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen3.7-plus</text>
+<text x="335" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">95.2</text>
+<text x="545" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">966</text>
+<text x="655" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">96.2</text>
+<text x="780" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">9</text>
+<text x="58" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm-5.4</text>
+<text x="335" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm</text>
+<text x="445" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">93.8</text>
+<text x="545" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">824</text>
+<text x="655" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">94.2</text>
+<text x="780" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">达标</text>
+<text x="22" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">10</text>
+<text x="58" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">minimax-m3</text>
+<text x="335" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">minimax</text>
+<text x="445" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">83.4</text>
+<text x="545" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">74.5</text>
+<text x="780" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">继续</text>
+<text x="22" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">11</text>
+<text x="58" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek-v4.1-flash-1214</text>
+<text x="335" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek</text>
+<text x="445" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">78.1</text>
+<text x="545" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">1044</text>
+<text x="655" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">82.4</text>
+<text x="780" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">继续</text>
+<text x="22" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">12</text>
+<text x="58" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm-5.3</text>
+<text x="335" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm</text>
+<text x="445" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">73.2</text>
+<text x="545" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">1155</text>
+<text x="655" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">84.9</text>
+<text x="780" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">继续</text>
+<text x="22" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">13</text>
+<text x="58" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek-v4-pro</text>
+<text x="335" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek</text>
+<text x="445" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">64.2</text>
+<text x="545" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">872</text>
+<text x="655" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">66.0</text>
+<text x="780" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">继续</text>
+<text x="22" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">14</text>
+<text x="58" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek-v4.1-flash-1017</text>
+<text x="335" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek</text>
+<text x="445" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">53.8</text>
+<text x="545" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">1005</text>
+<text x="655" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">81.8</text>
+<text x="780" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">继续</text>
+<text x="24" y="558" font-family="system-ui,sans-serif" font-size="11.5" fill="#64748b">* GPT-6.3 Astra 为 100 题批量分；5题分来自完整 5 题优化跑分；1200均分只取有效样本。</text></svg>

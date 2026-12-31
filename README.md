@@ -182,6 +182,8 @@ Each model gets 5 public questions (stratified by source): generate a baseline a
 
 ![Model scoreboard table](docs/assets/eval-models.svg)
 
+**Score rule:** a complete 5-question score **≥90 means done — no further prompt changes**; below 90 stays in optimization. The all-model table (including GPT-6.3 Astra's 100-question batch score and the current 1200-question snapshot valid counts) is in [`reports/model-scoreboard-all.md`](reports/model-scoreboard-all.md).
+
 Full ranking: [`reports/model-scoreboard.md`](reports/model-scoreboard.md). Family details: [`reports/family-glm.md`](reports/family-glm.md), [`family-deepseek.md`](reports/family-deepseek.md), [`family-qwen.md`](reports/family-qwen.md), [`family-minimax.md`](reports/family-minimax.md), [`family-chatgpt.md`](reports/family-chatgpt.md). Protocol: [`docs/model-scoring.md`](docs/model-scoring.md).
 
 ```bash

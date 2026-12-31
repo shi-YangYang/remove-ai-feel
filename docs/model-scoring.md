@@ -44,3 +44,7 @@ GPT-6.3 Astra 通过本机 Codex CLI 跑分时，使用 `node scripts/codex-batc
 
 - 各家族：`reports/scoreboard-<family>.json` / `reports/family-<family>.md`
 - 总榜：`reports/model-scoreboard.md` / `reports/model-scoreboard.json`
+
+## 达标阈值
+
+完整的 5 题跑分 **≥90 视为达标，不再改该型号提示词**；低于 90 才继续优化。全模型汇总见 `reports/model-scoreboard-all.md`。

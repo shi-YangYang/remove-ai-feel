@@ -182,6 +182,8 @@ Ali 订阅提供 GLM、DeepSeek、Qwen；OpenCode Go 提供 GLM-5.3-Flash、Mini
 
 ![模型跑分总榜](docs/assets/eval-models.zh.svg)
 
+**判定规则：完整的 5 题跑分 ≥90 视为达标，不再继续改提示词；低于 90 才继续优化。** 含 GPT-6.3 Astra 100 题批量分、1200 题当前快照有效题数的全模型表见 [`reports/model-scoreboard-all.md`](reports/model-scoreboard-all.md)。
+
 总榜：[`reports/model-scoreboard.md`](reports/model-scoreboard.md)。家族明细：[`reports/family-glm.md`](reports/family-glm.md)、[`family-deepseek.md`](reports/family-deepseek.md)、[`family-qwen.md`](reports/family-qwen.md)、[`family-minimax.md`](reports/family-minimax.md)、[`family-chatgpt.md`](reports/family-chatgpt.md)。评分说明：[`docs/model-scoring.md`](docs/model-scoring.md)。
 
 ```bash
