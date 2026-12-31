@@ -12,7 +12,7 @@
  * - 标签：label / provider / language / scene 合法；
  * - 检测器：能在真实 Q&A 文本上运行且 human 误报率受控。
  *
- * 真实 Q&A 文本上规则检测器的 recall 很低（结果见 `reports/benchmark.md`）。
+ * 真实 Q&A 文本上规则检测器的 recall 很低（结果见 `result/benchmark.md`）。
  * 这是真实数据与规则覆盖的现状：benchmark 已改为 report-only（gate false），
  * 测试不再沿用人工构造语料时代的「AI 检出率 ≥ 80%」断言。
  */

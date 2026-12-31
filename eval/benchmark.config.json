@@ -10,7 +10,7 @@
     }
   ],
   "outputs": {
-    "json": "../reports/benchmark.json",
-    "markdown": "../reports/benchmark.md"
+    "json": "../result/benchmark.json",
+    "markdown": "../result/benchmark.md"
   }
 }

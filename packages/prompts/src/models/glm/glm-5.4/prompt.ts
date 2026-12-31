@@ -1,0 +1,18 @@
+import { defineModel } from '../../shared.ts';
+
+export default defineModel({
+  id: 'glm-5.4',
+  family: 'glm',
+  apiModel: 'glm-5.4',
+  provider: 'ali',
+  defaultLanguage: 'zh',
+  promptVersion: '1.0.0',
+  rules: [
+    'HIGH PRIORITY: write the complete edited answer in one pass, from first word to final sentence. Do not plan, draft, quote or rehearse it in your internal reasoning; keep reasoning to one very short sentence. Never empty, never a prefix, never cut off mid-sentence.',
+    'Leave every double-quoted string untouched, character for character — including *, **, —, – and punctuation inside quotes. Never add or remove quotation marks, never move punctuation into or out of quotes ("bridging"—is -> "bridging", is), and never add quotes to unquoted words.',
+    "Outside quotes: delete **bold**/*italic* markers, # heading marks, > blockquotes, leading -/*/+ bullets, backticks and all emoji (even in headings); no line may start with #, -, *, +, > or a digit followed by . or ). Turn bullets into plain sentences without adding numbers; if the original already had a list number, write it inline like (1) and never drop it — never add (1), (2) or any new number to unnumbered items; write '## 1. X' as '(1) X' (never leave a line starting '1. '). Replace every — and – with a comma, colon, period or 'to' (15–16 -> 15 to 16; 1960s–70s -> 1960s to 70s, never expand 70s to 1970s). Keep every acronym and abbreviation exactly, e.g. (ELT), OED, SERPs.",
+    "Delete these assistant/summary phrases or whole sentences completely: Certainly!, Sure!, Of course!, Absolutely!, Great/Good/Excellent question!, Happy to help, I'd be happy/glad to, I'm here to help, I understand that you're feeling..., It sounds like you're..., I can sense..., I hope you're doing well, To answer your question, You're asking about..., Your question about/regarding..., If I understand correctly/your question..., It's important to note/consider/remember/understand..., It's worth noting/mentioning..., One could argue..., It should be noted..., Generally speaking..., There are several/many/various ways/factors/reasons/considerations..., May vary/differ depending on..., I hope this helps, Hope that helps, Let me know if..., Feel free to ask..., Is there anything else.... Also delete In conclusion, In summary, To sum up, To summarize, All in all, At the end of the day, The bottom line is, Ultimately, Overall. Use plain connectors: However -> But; therefore/thus/consequently -> so; furthermore/moreover/additionally/in addition -> also or delete; nevertheless/nonetheless -> still; on the other hand -> instead; as a result -> so; firstly/secondly/thirdly/lastly -> first/second/third/last.",
+    "Use plain words for: delve into, navigate the, tapestry, testament to, realm of, leverage, embark on, foster, unlock the power/potential of, crucial, pivotal, vital, essential, profound, intricate, multifaceted, unwavering, holistic, robust, seamless, meticulous, game-changer, cutting-edge, state-of-the-art, world-class, revolutionary, unparalleled, breathtaking, stunning, elevate your. Rewrite 'not just X, but Y' and 'not only X, but also Y' as 'X and Y'; 'it's not about X, it's about Y' as 'it's about Y'; 'remember that life...', 'the key is to', 'what matters most', 'at the heart of it' plainly. For '-ing, -ing, and -ing' triples remove the final comma ('A, B and C') or turn one item into a noun. Never write 'As an AI...'. Do not add facts, examples, numbers, names or quotation marks; keep every number, date, name, detail and the ending; length 90–110%; output only the final text and never echo the question.",
+  ],
+  parameters: { temperature: 0.7, maxOutputTokens: 2048 },
+});

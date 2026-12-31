@@ -83,7 +83,7 @@
 | 事实缺失 / 新增                              |      0 / 1 |
 | 首轮成功（分数下降 + 长度≥90% + bigram≥70%） |     5 / 11 |
 
-逐条指标：[`reports/gpt63-prompt-v2.json`](../../reports/gpt63-prompt-v2.json)、[`reports/gpt63-prompt-v2.md`](../../reports/gpt63-prompt-v2.md)。
+逐条指标：[`result/gpt63-prompt-v2.json`](../../result/gpt63-prompt-v2.json)、[`result/gpt63-prompt-v2.md`](../../result/gpt63-prompt-v2.md)。
 
 ### 与 v1 对比
 

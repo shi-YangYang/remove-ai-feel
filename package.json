@@ -24,7 +24,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm typecheck && pnpm format:check && pnpm test",
-    "sample:real": "node --env-file-if-exists=.env scripts/sample-real.ts"
+    "sample:real": "node --env-file-if-exists=.env scripts/sample-real.ts",
+    "build:public-qa": "node scripts/build-public-qa.ts",
+    "models": "node packages/cli/src/index.ts models",
+    "models:real": "node scripts/model-matrix.ts",
+    "models:score": "node scripts/score-models.ts",
+    "models:merge": "node scripts/merge-scoreboards.ts"
   },
   "devDependencies": {
     "@remove-ai-feel/cli": "workspace:*",

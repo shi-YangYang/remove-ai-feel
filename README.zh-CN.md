@@ -154,6 +154,50 @@ DeepSeek 与 ChatGPT 的默认语言、主要 AI 味与参数能力不同，因�
 
 GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两条路径共用编辑契约与代码层质量 / 事实门。
 
+## 多模型矩阵
+
+模型提示词工程统一放在 `packages/prompts/src/models/<family>/<version>/prompt.ts`，共享编辑规则在 `models/shared.ts`；每个型号保留自己的规则、API 模型 id 与参数。
+
+| 家族     | 型号                                                                      |
+| -------- | ------------------------------------------------------------------------- |
+| GLM      | `glm-5.4`、`glm-5.3`、`glm-5.3-flash`                                     |
+| DeepSeek | `deepseek-v4.1-flash-1214`、`deepseek-v4.1-flash-1017`、`deepseek-v4-pro` |
+| Qwen     | `qwen4-max`、`qwen3.8-max`、`qwen3.8-flash`、`qwen3.7-plus`               |
+| MiniMax  | `minimax-m3`                                                              |
+| ChatGPT  | `gpt-6-luna`、`gpt-5.6-luna`                                              |
+
+Ali 订阅提供 GLM、DeepSeek、Qwen；OpenCode Go 提供 GLM-5.3-Flash、MiniMax、GPT。13 个型号都已真实调用；2 题矩阵共 26 次调用，HTTP 26/26 成功、1 条空输出（GLM-5.4）。说明见 [`docs/models.md`](docs/models.md)，结果见 [`result/model-matrix.md`](result/model-matrix.md)。
+
+### 跑分总榜
+
+每个型号取 5 道公共题（按来源分层）：先生成普通 AI 回答作为基线，再用该型号自己的编辑提示词改写。0–100 分由 45% AI 腔降幅、20% 长度保真、20% bigram、15% 事实保真组成；空输出 / 失败记 0。
+
+| 家族     | 基线 | 型号规则优化后 |
+| -------- | ---: | -------------: |
+| GLM      | 42.5 |       **88.1** |
+| DeepSeek | 37.1 |       **65.4** |
+| Qwen     | 49.9 |       **97.3** |
+| MiniMax  | 60.9 |       **83.4** |
+| ChatGPT  | 55.4 |       **97.7** |
+
+![模型跑分总榜](docs/assets/eval-models.zh.svg)
+
+**判定规则：完整的 5 题跑分 ≥90 视为达标，不再继续改提示词；低于 90 才继续优化。** 含 GPT-6.3 Astra 100 题批量分、1200 题当前快照有效题数的全模型表见 [`result/model-scoreboard-all.md`](result/model-scoreboard-all.md)。
+
+总榜：[`result/model-scoreboard.md`](result/model-scoreboard.md)。家族明细：[`result/family-glm.md`](result/family-glm.md)、[`family-deepseek.md`](result/family-deepseek.md)、[`family-qwen.md`](result/family-qwen.md)、[`family-minimax.md`](result/family-minimax.md)、[`family-chatgpt.md`](result/family-chatgpt.md)。评分说明：[`docs/model-scoring.md`](docs/model-scoring.md)。
+
+```bash
+corepack pnpm models:score -- --family qwen --limit 100
+corepack pnpm models:merge
+```
+
+公共数据集为 **1,200 条真实问题 + 真人回复**（HC3，CC BY-SA 4.0），finance / medicine / open_qa / reddit_eli5 / wiki_csai 五个来源各 240 条，不含模型回答，所有模型版本共用：[`datasets/public-qa/questions-human.jsonl`](datasets/public-qa/questions-human.jsonl)、[`NOTICE.md`](datasets/public-qa/NOTICE.md)。
+
+```bash
+corepack pnpm models                 # 列出模型家族 / 型号
+corepack pnpm models:real -- --limit 2   # 用公共数据集真实调用
+```
+
 ## 评测
 
 评测遵循 **DREP v1.1**（De-AI Rewrite Evaluation Protocol）：数据集定义、配置冻结、改写指标、规则覆盖自查、保真检查与产物记录。完整协议见 [`docs/evaluation-protocol.md`](docs/evaluation-protocol.md)。
@@ -178,7 +222,7 @@ GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两
 
 ### 协议
 
-- `pnpm benchmark` 评测 400 行 benchmark，输出 [`reports/benchmark.json`](reports/benchmark.json) 与 [`reports/benchmark.md`](reports/benchmark.md)：accuracy、precision、recall、FPR、分数分布、混淆矩阵与分组指标。
+- `pnpm benchmark` 评测 400 行 benchmark，输出 [`result/benchmark.json`](result/benchmark.json) 与 [`result/benchmark.md`](result/benchmark.md)：accuracy、precision、recall、FPR、分数分布、混淆矩阵与分组指标。
 - 改写评测用同一批 C-ReD 问题与 DeepSeek 回答作为输入，统计改写前后 AI 腔分数、句子结构、长度保留率与字符 bigram 重合率，并保留每条样本。
 - 干净文本跳过；低于保真阈值的改写执行一次修复；可选 `--fallback-model` 作为独立条件记录。
 
@@ -198,7 +242,7 @@ GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两
 
 ![保真：长度保留与 bigram 重合](docs/assets/eval-fidelity.zh.svg)
 
-37 条干净回答零模型调用跳过，13 条有 AI 腔回答改写。编辑提示词保留原文结构与事实；默认 `maxRetries=0` 不做风格重试，质量门在分数未下降时回退原文，空输出 / 原样返回恢复一次，低保真改写执行一次修复。逐条指标见 [`reports/cred-qa-rewrite-1214.json`](reports/cred-qa-rewrite-1214.json)、[`reports/cred-qa-rewrite-1214.md`](reports/cred-qa-rewrite-1214.md)。
+37 条干净回答零模型调用跳过，13 条有 AI 腔回答改写。编辑提示词保留原文结构与事实；默认 `maxRetries=0` 不做风格重试，质量门在分数未下降时回退原文，空输出 / 原样返回恢复一次，低保真改写执行一次修复。逐条指标见 [`result/cred-qa-rewrite-1214.json`](result/cred-qa-rewrite-1214.json)、[`result/cred-qa-rewrite-1214.md`](result/cred-qa-rewrite-1214.md)。
 
 ### GPT-6.3 Astra 实测（v2 提示词）
 
@@ -214,7 +258,7 @@ GPT-6.3 路径通过 Codex CLI 运行，不用 Flash 预生成或预改写。两
 | 事实缺失 / 新增    |            0 / 1 |
 | 首轮成功           |           5 / 11 |
 
-报告：[`reports/gpt63-prompt-v2.md`](reports/gpt63-prompt-v2.md)。数据种子：[`gpt63-astra-qa-triples.jsonl`](tests/fixtures/corpus/external/gpt6-astra/gpt63-astra-qa-triples.jsonl)。调研：[`docs/research/gpt-6-astra.md`](docs/research/gpt-6-astra.md)。
+报告：[`result/gpt63-prompt-v2.md`](result/gpt63-prompt-v2.md)。数据种子：[`gpt63-astra-qa-triples.jsonl`](tests/fixtures/corpus/external/gpt6-astra/gpt63-astra-qa-triples.jsonl)。调研：[`docs/research/gpt-6-astra.md`](docs/research/gpt-6-astra.md)。
 
 ### 复现
 

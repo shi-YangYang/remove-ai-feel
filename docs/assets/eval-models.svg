@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="582" viewBox="0 0 1220 582" role="img" aria-label="All-model scoreboard · ≥90 = done">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#111c31"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="0.5" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+<rect width="1220" height="582" rx="18" fill="url(#bg)"/>
+<text x="24" y="44" font-family="'SF Pro Display','PingFang SC',system-ui,sans-serif" font-size="26" font-weight="700" fill="url(#a)">All-model scoreboard · ≥90 = done</text>
+<text x="24" y="70" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">5q score = complete 5-question optimization; ≥90 = no more prompt changes; 1200 = current valid snapshot (amber = incomplete)</text>
+<text x="22" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">#</text>
+<text x="58" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">Model</text>
+<text x="335" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">Family</text>
+<text x="445" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">5q score</text>
+<text x="545" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">1200 valid</text>
+<text x="655" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">1200 score</text>
+<text x="780" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">Status</text>
+<text x="930" y="98" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">Note</text>
+<line x1="24" y1="108" x2="1196" y2="108" stroke="#1e293b"/>
+<text x="22" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1</text>
+<text x="58" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen4-max</text>
+<text x="335" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">98.4</text>
+<text x="545" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">93.6</text>
+<text x="780" y="137" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">2</text>
+<text x="58" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">gpt-6-luna</text>
+<text x="335" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">chatgpt</text>
+<text x="445" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">98.0</text>
+<text x="545" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">97.1</text>
+<text x="780" y="166" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">3</text>
+<text x="58" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen3.8-max</text>
+<text x="335" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.8</text>
+<text x="545" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">737</text>
+<text x="655" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">96.3</text>
+<text x="780" y="195" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">4</text>
+<text x="58" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen3.8-flash</text>
+<text x="335" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.8</text>
+<text x="545" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">95.5</text>
+<text x="780" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">5</text>
+<text x="58" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">gpt-5.6-luna</text>
+<text x="335" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">chatgpt</text>
+<text x="445" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.4</text>
+<text x="545" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">95.8</text>
+<text x="780" y="253" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">6</text>
+<text x="58" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">gpt-6.3-astra*</text>
+<text x="335" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">chatgpt</text>
+<text x="445" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.4*</text>
+<text x="545" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">—</text>
+<text x="655" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">—</text>
+<text x="780" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="930" y="282" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">* 100题批量</text>
+<text x="22" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">7</text>
+<text x="58" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm-5.3-flash</text>
+<text x="335" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm</text>
+<text x="445" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">97.1</text>
+<text x="545" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">92.7</text>
+<text x="780" y="311" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">8</text>
+<text x="58" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen3.7-plus</text>
+<text x="335" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">qwen</text>
+<text x="445" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">95.2</text>
+<text x="545" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">966</text>
+<text x="655" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">96.2</text>
+<text x="780" y="340" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">9</text>
+<text x="58" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm-5.4</text>
+<text x="335" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm</text>
+<text x="445" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">93.8</text>
+<text x="545" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">824</text>
+<text x="655" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">94.2</text>
+<text x="780" y="369" font-family="system-ui,sans-serif" font-size="12.5" fill="#22d3ee" font-weight="700">done</text>
+<text x="22" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">10</text>
+<text x="58" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">minimax-m3</text>
+<text x="335" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">minimax</text>
+<text x="445" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">83.4</text>
+<text x="545" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">1200</text>
+<text x="655" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">74.5</text>
+<text x="780" y="398" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">improve</text>
+<text x="22" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">11</text>
+<text x="58" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek-v4.1-flash-1214</text>
+<text x="335" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek</text>
+<text x="445" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">78.1</text>
+<text x="545" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">1044</text>
+<text x="655" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">82.4</text>
+<text x="780" y="427" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">improve</text>
+<text x="22" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">12</text>
+<text x="58" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm-5.3</text>
+<text x="335" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">glm</text>
+<text x="445" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">73.2</text>
+<text x="545" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">1155</text>
+<text x="655" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">84.9</text>
+<text x="780" y="456" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">improve</text>
+<text x="22" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">13</text>
+<text x="58" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek-v4-pro</text>
+<text x="335" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek</text>
+<text x="445" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">64.2</text>
+<text x="545" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">872</text>
+<text x="655" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">66.0</text>
+<text x="780" y="485" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">improve</text>
+<text x="22" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">14</text>
+<text x="58" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek-v4.1-flash-1017</text>
+<text x="335" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">deepseek</text>
+<text x="445" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">53.8</text>
+<text x="545" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="400">1005</text>
+<text x="655" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#cbd5e1" font-weight="400">81.8</text>
+<text x="780" y="514" font-family="system-ui,sans-serif" font-size="12.5" fill="#fbbf24" font-weight="700">improve</text>
+<text x="24" y="558" font-family="system-ui,sans-serif" font-size="11.5" fill="#64748b">* GPT-6.3 Astra is a 100-question batch score; 5q scores are complete 5-question optimization runs; 1200 mean uses valid rows only.</text></svg>
