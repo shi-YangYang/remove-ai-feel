@@ -26,10 +26,10 @@ AI 腔分使用 `detectAiFlavor` 的默认画像（用于统一横向比较；�
 ## 运行
 
 ```bash
-node scripts/score-models.ts --family glm --limit 100 --output reports/scoreboard-glm.json
+node scripts/score-models.ts --family glm --limit 100 --output result/scoreboard-glm.json
 # 或全量：
-node scripts/score-models.ts --limit 5 --output reports/model-scoreboard.raw.json
-node scripts/merge-scoreboards.ts   # 合并 reports/scoreboard-*.json 为总榜
+node scripts/score-models.ts --limit 5 --output result/model-scoreboard.raw.json
+node scripts/merge-scoreboards.ts   # 合并 result/scoreboard-*.json 为总榜
 ```
 
 GPT-6.3 Astra 通过本机 Codex CLI 跑分时，使用 `node scripts/codex-batch-score.ts --limit 100 --batch-size 10`，每个请求发送 **10 道题**（baseline / rewrite 各一批），100 题只需 20 次调用，减少请求次数。
@@ -42,9 +42,9 @@ GPT-6.3 Astra 通过本机 Codex CLI 跑分时，使用 `node scripts/codex-batc
 
 ## 结果
 
-- 各家族：`reports/scoreboard-<family>.json` / `reports/family-<family>.md`
-- 总榜：`reports/model-scoreboard.md` / `reports/model-scoreboard.json`
+- 各家族：`result/scoreboard-<family>.json` / `result/family-<family>.md`
+- 总榜：`result/model-scoreboard.md` / `result/model-scoreboard.json`
 
 ## 达标阈值
 
-完整的 5 题跑分 **≥90 视为达标，不再改该型号提示词**；低于 90 才继续优化。全模型汇总见 `reports/model-scoreboard-all.md`。
+完整的 5 题跑分 **≥90 视为达标，不再改该型号提示词**；低于 90 才继续优化。全模型汇总见 `result/model-scoreboard-all.md`。

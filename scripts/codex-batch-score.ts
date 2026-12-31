@@ -20,12 +20,14 @@ const arg = (n: string, f: string) => {
 const LIMIT = Number(arg('--limit', '100'));
 const BATCH = Number(arg('--batch-size', '10'));
 const SEED = Number(arg('--seed', '20261230'));
-const OUT = arg('--output', 'reports/gpt63-batch.json');
+const OUT = arg('--output', 'result/gpt63-batch.json');
 const MODEL = arg('--model', 'gpt-6.3-astra');
 const rowsAll = readFileSync('datasets/public-qa/questions-human.jsonl', 'utf8')
   .trim()
   .split('\n')
-  .map((l) => JSON.parse(l) as { id: string; question: string; source: string });
+  .map(
+    (l) => JSON.parse(l) as { id: string; question: string; human_reply: string; source: string },
+  );
 let state = SEED >>> 0;
 const rnd = () => {
   state = (state * 1664525 + 1013904223) >>> 0;

@@ -2,7 +2,7 @@
  * 多模型跑分：公共问题 → 模型原始回答 → 型号专属编辑提示词 → 四项评分。
  *
  * 需要环境变量 ALI_API_KEY / OPENCODE_GO_API_KEY；不在仓库保存密钥。
- * 用法：node scripts/score-models.ts --limit 3 --output reports/model-scoreboard.json
+ * 用法：node scripts/score-models.ts --limit 3 --output result/model-scoreboard.json
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -72,7 +72,7 @@ const FAMILY = arg('--family', '');
 const MODEL = arg('--model', '');
 const PROVIDER_OVERRIDE = arg('--provider', '');
 const API_MODEL_OVERRIDE = arg('--api-model', '');
-const OUT = arg('--output', 'reports/model-scoreboard.json');
+const OUT = arg('--output', 'result/model-scoreboard.json');
 const DATASET = arg('--dataset', 'datasets/public-qa/questions-human.jsonl');
 function dshRef(name: string): string {
   try {

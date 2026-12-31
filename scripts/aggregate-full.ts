@@ -1,4 +1,4 @@
-/** 汇总 reports/full/<family>/*.jsonl 的全量 1200 题结果，生成总榜。 */
+/** 汇总 result/full/<family>/*.jsonl 的全量 1200 题结果，生成总榜。 */
 import { readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,7 +16,7 @@ interface Row {
   empty: boolean;
   error?: string;
 }
-const root = 'reports/full';
+const root = 'result/full';
 const groups = new Map<string, { family: string; rows: Row[]; file: string; mtime: number }>();
 for (const family of readdirSync(root)) {
   const dir = join(root, family);
@@ -76,7 +76,7 @@ const ranking = [...groups.entries()]
   })
   .sort((a, b) => b.score - a.score);
 const out = { date: new Date().toISOString().slice(0, 10), totalModels: ranking.length, ranking };
-writeFileSync('reports/model-scoreboard-full.json', JSON.stringify(out, null, 2) + '\n');
+writeFileSync('result/model-scoreboard-full.json', JSON.stringify(out, null, 2) + '\n');
 const lines = [
   '# 多模型全量 1200 题跑分',
   '',
@@ -92,7 +92,7 @@ lines.push(
   '',
   '数据：`datasets/public-qa/questions-human.jsonl` 全部 1200 条；每个型号生成 baseline 后用该型号编辑提示词改写。',
 );
-writeFileSync('reports/model-scoreboard-full.md', lines.join('\n') + '\n');
+writeFileSync('result/model-scoreboard-full.md', lines.join('\n') + '\n');
 console.log(
   JSON.stringify(
     ranking.map((m) => ({

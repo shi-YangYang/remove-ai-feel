@@ -41,7 +41,7 @@ packages/prompts/src/models/
 ```bash
 export ALI_API_KEY=...
 export OPENCODE_GO_API_KEY=...
-node scripts/model-matrix.ts --limit 2 --output reports/model-matrix.json
+node scripts/model-matrix.ts --limit 2 --output result/model-matrix.json
 ```
 
 矩阵对每个型号调用真实 API，记录 ok / empty / 延迟 / 原文与输出。
@@ -55,6 +55,6 @@ node packages/cli/src/index.ts models --json
 
 ## Codex GPT-6.3 Astra 批量跑分
 
-`node scripts/codex-batch-score.ts --limit 100 --batch-size 10 --output reports/gpt63-batch.json`
+`node scripts/codex-batch-score.ts --limit 100 --batch-size 10 --output result/gpt63-batch.json`
 
 使用本机 Codex CLI `gpt-6.3-astra` low；一个请求发 10 道题。

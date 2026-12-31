@@ -317,8 +317,8 @@ describe('loadBenchmarkConfig', () => {
         await expect(access(dirname(dataset.chart))).resolves.toBeUndefined();
       }
     }
-    expect(config.outputs.json.endsWith('reports/benchmark.json')).toBe(true);
-    expect(config.outputs.markdown.endsWith('reports/benchmark.md')).toBe(true);
+    expect(config.outputs.json.endsWith('result/benchmark.json')).toBe(true);
+    expect(config.outputs.markdown.endsWith('result/benchmark.md')).toBe(true);
 
     const byId = new Map(config.datasets.map((dataset) => [dataset.id, dataset]));
     // spec-008 / decision-010：只保留 C-ReD DeepSeek Q&A 子集，gate false、无 chart。

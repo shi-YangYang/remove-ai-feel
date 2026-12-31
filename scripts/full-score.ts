@@ -4,7 +4,7 @@
  * 用法：
  *   node scripts/full-score.ts --model glm-5.4 --concurrency 4
  *   node scripts/full-score.ts --family qwen --concurrency 4
- * 结果：reports/full/<family>/<model>.jsonl（每条一行，已有 id 自动跳过）。
+ * 结果：result/full/<family>/<model>.jsonl（每条一行，已有 id 自动跳过）。
  * 凭据：优先 ALI_API_KEY / OPENCODE_GO_API_KEY，缺省读取 ~/.dsh/.credentials.yaml；不打印密钥。
  */
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -59,7 +59,7 @@ const MODEL = arg('--model', '');
 const LIMIT = Number(arg('--limit', '1200'));
 const CONCURRENCY = Number(arg('--concurrency', '4'));
 const PROVIDER_OVERRIDE = arg('--provider', '');
-const OUT_DIR = arg('--out-dir', 'reports/full');
+const OUT_DIR = arg('--out-dir', 'result/full');
 const DATASET = arg('--dataset', 'datasets/public-qa/questions-human.jsonl');
 const specs = MODEL_SPECS.filter(
   (s) => (!FAMILY || s.family === FAMILY) && (!MODEL || s.id === MODEL),

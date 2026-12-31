@@ -1,11 +1,11 @@
-/** 合并各家族真实跑分，生成总榜（reports/model-scoreboard.json / .md）。 */
+/** 合并各家族真实跑分，生成总榜（result/model-scoreboard.json / .md）。 */
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const files = readdirSync('reports')
   .filter((name) => /^scoreboard-.+\.json$/.test(name))
   .sort();
-if (files.length === 0) throw new Error('没有 reports/scoreboard-*.json');
+if (files.length === 0) throw new Error('没有 result/scoreboard-*.json');
 const boards = files.map((name) => ({
   name,
   data: JSON.parse(readFileSync(join('reports', name), 'utf8')) as {
@@ -24,7 +24,7 @@ const report = {
   ranking,
   results: boards.flatMap((b) => b.data.results),
 };
-writeFileSync('reports/model-scoreboard.json', JSON.stringify(report, null, 2) + '\n');
+writeFileSync('result/model-scoreboard.json', JSON.stringify(report, null, 2) + '\n');
 const lines = [
   '# 多模型真实跑分总榜',
   '',
@@ -43,5 +43,5 @@ lines.push(
   '评分公式：45% AI 腔降幅 + 20% 长度保真 + 20% bigram + 15% 事实保真；失败/空输出记 0。',
   '',
 );
-writeFileSync('reports/model-scoreboard.md', lines.join('\n'));
+writeFileSync('result/model-scoreboard.md', lines.join('\n'));
 console.log(`merged ${files.length} boards, ${ranking.length} models`);

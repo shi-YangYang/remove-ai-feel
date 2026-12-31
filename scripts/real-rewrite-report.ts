@@ -44,7 +44,7 @@ function inlineJson(value: unknown): string {
 /**
  * 按 Prettier 的 JSON 排版习惯渲染值：能放下就单行，放不下则逐项换行。
  *
- * 目的：生成的报告产物同时是合法 JSON 且通过 `pnpm format:check`（reports/ 未被忽略），
+ * 目的：生成的报告产物同时是合法 JSON 且通过 `pnpm format:check`（result/ 未被忽略），
  * 不依赖 Prettier 运行时。规则与 Prettier 一致：空数组 / 空对象为 `[]` / `{}`；
  * 非空单行形式为 `[a, b]` / `{ "k": v }`；超出 100 列时逐项换行、2 空格缩进。
  *
